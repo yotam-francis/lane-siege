@@ -659,7 +659,7 @@ let AC=null,master=null,NB=null,sfxBus=null;
 function applyVol(){if(!AC)return;if(sfxBus)sfxBus.gain.value=ST().sfx;if(MU.volG)MU.volG.gain.value=ST().mus}const lastT={};
 let comp=null,rev=null;
 const MUSIC={outskirts:{root:57,sc:[0,3,5,7,10],bpm:112},horde:{root:55,sc:[0,2,3,7,8],bpm:128},minefield:{root:52,sc:[0,3,5,6,7,10],bpm:120},barricades:{root:50,sc:[0,2,3,5,7,8],bpm:116},
-  depot:{root:57,sc:[0,2,4,7,9],bpm:124},stampede:{root:53,sc:[0,3,5,7,10],bpm:140},nightfall:{root:50,sc:[0,1,3,5,7,8],bpm:96},frost:{root:59,sc:[0,2,3,7,10],bpm:104}};
+  depot:{root:57,sc:[0,2,4,7,9],bpm:124},stampede:{root:53,sc:[0,3,5,7,10],bpm:140},nightfall:{root:50,sc:[0,1,3,5,7,8],bpm:96},frost:{root:59,sc:[0,2,3,7,10],bpm:104},menu:{root:60,sc:[0,2,4,7,9],bpm:118}};
 let MU={on:0,id:null,step:0,next:0,timer:null,g:null};
 const mhz=n=>440*Math.pow(2,(n-69)/12);
 function muNote(f,t,d,type,v,o){o=o||{};const os=AC.createOscillator(),gn=AC.createGain();os.type=type;os.frequency.setValueAtTime(f,t);if(o.det)os.detune.value=o.det;
@@ -671,21 +671,23 @@ function muHat(t,v){muNoise(t,.045,v,'highpass',7500)}
 function muKick(t,v){const os=AC.createOscillator(),gn=AC.createGain();os.frequency.setValueAtTime(130,t);os.frequency.exponentialRampToValueAtTime(42,t+.12);gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.0001,t+.22);os.connect(gn);gn.connect(MU.g);os.start(t);os.stop(t+.25)}
 function muSnare(t,v){muNoise(t,.14,v,'bandpass',1900,.8);muNote(190,t,.06,'triangle',v*.6)}
 const PROG=[0,5,3,4];
-function musicFor(id){if(!AC||save.mute){musicStop();return}ambFor(id);if(MU.id===id&&MU.on)return;MU.id=id;MU.on=1;MU.step=0;MU.next=AC.currentTime+.05;
+function musicFor(id){if(!AC||save.mute){musicStop();return}if(id==='menu'){ambStop();MU.int=1}else ambFor(id);if(MU.id===id&&MU.on)return;MU.id=id;MU.on=1;MU.step=0;MU.next=AC.currentTime+.05;
   if(!MU.g){MU.volG=AC.createGain();MU.volG.gain.value=ST().mus;MU.volG.connect(master);MU.bus=AC.createGain();MU.bus.connect(MU.volG);MU.lpf=AC.createBiquadFilter();MU.lpf.type='lowpass';MU.lpf.frequency.value=4200;MU.lpf.connect(MU.bus);MU.g=AC.createGain();MU.g.gain.value=.15;MU.g.connect(MU.lpf)}
   if(!MU.timer)MU.timer=setInterval(()=>{if(!MU.on||!AC)return;const m=MUSIC[MU.id]||MUSIC.outskirts,sp=60/m.bpm/4,I=MU.int||0,sc=m.sc,L=sc.length;
     const deg=(k)=>m.root+sc[((k%L)+L)%L]+12*Math.floor(k/L);
-    while(MU.next<AC.currentTime+.15){const st=MU.step%128,bar=Math.floor(st/16)%4,b=st%16,ch=PROG[bar]%L,t=MU.next;
-      // pad: the bar's chord, soft attack, filtered saws
-      if(b===0)for(const k of [0,2,4])muNote(mhz(deg(ch+k)-12),t,sp*15,'sawtooth',.045,{a:sp*3,lp:900,lp2:500,det:k*4-4});
-      // bass: roots, busier when it gets tense
-      if(b%4===0||I>=2&&b%2===0)muNote(mhz(deg(ch)-24+(I>=2&&b%8===6?12:0)),t,sp*(I>=2?1.6:3.2),'triangle',.42,{lp:600});
-      // drums
-      if(I>=1){if(b===0||b===8||I>=2&&b===10)muKick(t,.55);if(b===4||b===12)muSnare(t,.22)}
-      if(b%2===0)muHat(t,(b%4===0?.07:.035)*(I?1.3:1));else if(I>=2)muHat(t,.025);
-      // arpeggio through the chord, then a lead line on top for bosses
-      if(I>=1&&b%2===0){const ar=[0,2,4,7,4,2,0,2][(b/2)%8];muNote(mhz(deg(ch+ar)),t,sp*1.5,'square',.035,{lp:2400})}
-      if(I>=2&&b%4===2){muNote(mhz(deg(ch+4+(bar%2)*2)+12),t,sp*2.6,'square',.03,{lp:3200,det:6});muNote(mhz(deg(ch+4+(bar%2)*2)+12),t,sp*2.6,'square',.02,{lp:3200,det:-8})}
+    while(MU.next<AC.currentTime+.15){const st=MU.step%128,bar=Math.floor(st/16)%4,b=st%16,ch=PROG[bar]%L,sw=(b%2)?sp*.14:0,t=MU.next+sw,R0=deg(ch)-24;
+      // bopping groove: four-on-the-floor kick, offbeat open hats, clap on 2 and 4
+      if(b%4===0)muKick(t,I?.6:.45);if(b===14&&bar===3)muKick(t,.35);
+      if(b===4||b===12)muSnare(t,I?.24:.13);
+      if(b%4===2)muNoise(t,.11,I?.09:.06,'highpass',6000);else if(b%2===1&&I>=1)muHat(t,.03);
+      // bouncing octave bass: root, octave hop, fifth pickup
+      const BS=[0,null,12,0,null,0,12,null,0,null,12,0,null,7,12,null][b];
+      if(BS!=null)muNote(mhz(R0+BS),t,sp*.9,'square',.16,{lp:700,lp2:260,q:4});
+      // short chord stabs on the off-beats
+      if(b===6||b===14||I>=2&&b===10)for(const k of [0,2,4])muNote(mhz(deg(ch+k)),t,sp*.7,'sawtooth',.03,{lp:2600,lp2:900,det:k*5-5});
+      // the hook: a 2-bar melody that answers itself, doubled an octave up when things heat up
+      const HK=[7,null,7,null,8,7,null,5,null,null,4,null,5,null,7,null, 7,null,7,null,9,null,8,7,null,5,null,4,null,2,null,null][(bar%2)*16+b];
+      if(HK!=null&&(I>=1||bar>=2)){const f=mhz(deg(HK));muNote(f,t,sp*1.3,'square',.04,{lp:3400,det:5});muNote(f,t,sp*1.3,'square',.028,{lp:3400,det:-7});if(I>=2)muNote(f*2,t,sp*1.1,'triangle',.03)}
       MU.next+=sp;MU.step++}
     if(MU.lpf)MU.lpf.frequency.setTargetAtTime(MU.muf?650:I>=2?6500:I?4600:2600,AC.currentTime,MU.muf?.25:.8)},40)}
 // region ambience: a filtered noise bed with a slow wobble, plus a few occasional sounds
@@ -705,7 +707,7 @@ function audioInit(){if(AC)return;try{AC=new(window.AudioContext||window.webkitA
   master.connect(comp);comp.connect(AC.destination);sfxBus=AC.createGain();sfxBus.gain.value=ST().sfx;sfxBus.connect(master);setTimeout(sxWarm,50);NB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);{const a=NB.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
   const len=AC.sampleRate*1.3,ir=AC.createBuffer(2,len,AC.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
   const cv2=AC.createConvolver();cv2.buffer=ir;rev=AC.createGain();rev.gain.value=.1;rev.connect(cv2);cv2.connect(comp)}catch(e){}}
-addEventListener('pointerdown',audioInit);addEventListener('keydown',audioInit);
+addEventListener('pointerdown',()=>{const f=!AC;audioInit();if(f&&state==='menu')musicFor('menu')});addEventListener('keydown',audioInit);
 function thr(k,ms){const n=performance.now();if(n-(lastT[k]||0)<ms)return false;lastT[k]=n;return true}
 const out=(g,wet,x)=>{const dst=sfxBus||master;if(x!=null&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=Math.max(-.65,Math.min(.65,(x/W-.5)*1.3));g.connect(p);p.connect(dst)}else g.connect(dst);if(wet&&rev){const w=AC.createGain();w.gain.value=wet;g.connect(w);w.connect(rev)}};
 // tone: oscillator with pitch sweep, soft attack and exponential tail
@@ -1202,7 +1204,7 @@ cv.addEventListener('pointerdown',e=>{drag=e.clientX;cv.setPointerCapture(e.poin
 cv.addEventListener('pointermove',e=>{if(drag===null||!R)return;R.tx+=(e.clientX-drag)/scale*1.25;drag=e.clientX});
 addEventListener('pointerup',()=>drag=null);
 const keys={};
-addEventListener('keydown',e=>{keys[e.key]=1;if(e.key===' '){e.preventDefault();useSkill()}if(e.key==='Escape'||e.key==='p')state==='paused'?resume():pauseRun()});
+addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;keys[e.key]=1;if(e.key===' '){e.preventDefault();useSkill()}if(e.key==='Escape'||e.key==='p')state==='paused'?resume():pauseRun()});
 addEventListener('keyup',e=>keys[e.key]=0);
 skillBtn.onclick=useSkill;pauseBtn.onclick=()=>pauseRun();
 function pauseRun(){if(state!=='play')return;state='paused';skillBtn.hidden=pauseBtn.hidden=true;checkpoint();showPause()}
@@ -2214,7 +2216,7 @@ function thumbArt(rid){const key='th'+rid;if(SCN[key])return SCN[key];
 // ---------- screens ----------
 function show(html){ov.hidden=false;panel.innerHTML=html;panel.scrollTop=0}
 function nextStage(){const i=CLV.findIndex(l=>!save.cstars[l.i]);return i<0?null:CLV[i]}
-function menu(){musicStop();
+function menu(){musicFor('menu');
   state='menu';skillBtn.hidden=pauseBtn.hidden=true;const nx=nextStage();
   show(`<h1>Lane<em>Siege</em></h1>
   <div class="stats"><span>Rank ${save.rank}</span><span class="medal">${save.medals} medals</span></div>
@@ -2225,7 +2227,7 @@ function menu(){musicStop();
   <div class="duo"><button class="${ptsLeft()>0?'':'ghost'}" data-a="store">${bi('perk','Skill Tree')}${ptsLeft()>0?`<span class="badge">${ptsLeft()}</span>`:''}</button><button class="ghost" data-a="cmds">${bi('squad',CMDS[save.cmd].n)}</button></div>
   <div class="duo"><button class="ghost" data-a="codex">${bi('book','Codex')}</button><button class="ghost" data-a="style">${bi('shirt','Style')}</button></div>
   <div class="duo">${heatOpen()?`<button class="ghost" data-a="heat">${bi('fire','Heat '+heatVal())}</button>`:''}${muteBtn()}</div>
-  <p class="hint">Drag or ← → to move · Space for skill · P to pause</p><button class="ghost" data-a="reset" style="opacity:.7">Reset progress</button>`);
+  <p class="hint">Drag or ← → to move · Space for skill · P to pause</p><button class="ghost" data-a="saves" style="opacity:.7">Transfer save</button><button class="ghost" data-a="reset" style="opacity:.7">Reset progress</button>`);
 }
 function mapScreen(){
   state='map';skillBtn.hidden=pauseBtn.hidden=true;
@@ -2548,6 +2550,9 @@ panel.addEventListener('click',e=>{
   if(a==='cosbuy'){const [c2,id]=k.split(':'),it=COS[c2].items[id];if(it.m&&save.medals>=it.m&&!save.cosOwn[k]&&(!it.req||it.req())){save.medals-=it.m;save.cosOwn[k]=1;save.cos[c2]=id;applyCos();persist();SFX.good()}styleScreen();return}
   if(a==='cossel'){const [c2,id]=k.split(':');if(cosOpen(c2,id)){save.cos[c2]=id;applyCos();persist()}styleScreen();return}
   if(a==='relic'){if(+k>=0){const x=relicOpts[+k];R.relics.push(x.id);if(x.f)x.f(R.mods,R);save.relicSeen[x.id]=1;toast('Relic: '+x.n,'#ffb020')}if(R.shopRet){R.shopRet=0;shopScreen()}else forkScreen();return}
+  if(a==='saves'){state='saves';persist();const code=btoa(unescape(encodeURIComponent(JSON.stringify(save))));show(`<h2>Transfer save</h2><p class="sub">Copy this code and paste it into Lane Siege on another device or browser. Loading a code replaces the progress here.</p><textarea id="svout" readonly style="width:100%;box-sizing:border-box;height:70px;border-radius:14px;border:2px solid var(--ink2);background:var(--ink);color:var(--text);font:12px monospace;padding:8px;user-select:text;-webkit-user-select:text;touch-action:auto;resize:none">${code}</textarea><button class="big" data-a="svcopy">Copy my code</button><textarea id="svin" placeholder="Paste a save code here" style="width:100%;box-sizing:border-box;height:70px;border-radius:14px;border:2px solid var(--ink2);background:var(--ink);color:var(--text);font:12px monospace;padding:8px;user-select:text;-webkit-user-select:text;touch-action:auto;resize:none"></textarea><p class="sub" id="svmsg"></p><button class="ghost" data-a="svload">Load pasted code</button><button class="ghost" data-a="menu">Back</button>`);return}
+  if(a==='svcopy'){const t=document.getElementById('svout'),m=document.getElementById('svmsg');const ok=()=>{m.textContent='Copied.'};if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(ok,()=>{t.select();document.execCommand('copy');ok()});else{t.select();document.execCommand('copy');ok()}return}
+  if(a==='svload'){const m=document.getElementById('svmsg');try{const s=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('svin').value.replace(/\s/g,'')))));if(!s||typeof s!=='object'||s.up===undefined)throw 0;localStorage.setItem('lanesiege',JSON.stringify(s));location.reload()}catch(e){m.textContent='That code is not a valid Lane Siege save.'}return}
   if(a==='reset'){state='reset';show(`<h2>Reset progress?</h2><p class="sub">Erases rank, skill tree, campaign progress, medals, cosmetics and the Codex on this device. This cannot be undone.</p><button class="big" style="background:var(--coral);box-shadow:0 5px 0 #b8323a" data-a="wipe">Erase everything</button><button class="ghost" data-a="menu">Keep my progress</button>`);return}
   if(a==='wipe'){try{localStorage.removeItem('lanesiege')}catch(e){}location.reload();return}
   if(a==='map'){if(!PORT.zwalker)makePortraits();mapScreen();return}
