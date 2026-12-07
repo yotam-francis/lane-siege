@@ -694,13 +694,18 @@ function muKick(t,v,sp){muOsc(165,t,.26,'sine',v,MU.g,{f2:46,fd:.09});muNz(t,.01
   const p=MU.pump.gain;p.setValueAtTime(.32,t);p.linearRampToValueAtTime(1,t+Math.min(.2,sp*2.4))}
 function muSnare(t,v){muNz(t,.17,v,'bandpass',1900,.6);muNz(t,.07,v*.7,'highpass',6500);muOsc(230,t,.07,'triangle',v*.55,MU.g,{f2:160})}
 function muHat(t,v,open){muNz(t,open?.13:.03,v,'highpass',open?7000:9000)}
+function muWob(t,n,sp,rate){const d=sp*8,f=mhz(n),fl=AC.createBiquadFilter(),gn=AC.createGain();fl.type='lowpass';fl.Q.value=9;
+  const per=sp*rate*2;for(let k=0;k*per<d-.001;k++){const a=t+k*per;fl.frequency.setValueAtTime(140,a);fl.frequency.exponentialRampToValueAtTime(2600,a+per*.45);fl.frequency.exponentialRampToValueAtTime(140,a+per*.95)}
+  gn.gain.setValueAtTime(.0001,t);gn.gain.linearRampToValueAtTime(.5,t+.01);gn.gain.setValueAtTime(.5,t+d-.04);gn.gain.linearRampToValueAtTime(.0001,t+d);
+  for(const [ty,mul,dt] of [['sawtooth',1,-14],['sawtooth',1,14],['square',.5,0]]){const o=AC.createOscillator();o.type=ty;o.frequency.value=f*mul;o.detune.value=dt;o.connect(fl);o.start(t);o.stop(t+d+.02)}
+  fl.connect(gn);gn.connect(MU.ws)}
 function musicFor(id){if(!AC||save.mute){musicStop();return}if(id==='menu'){ambStop();MU.int=1}else ambFor(id);if(MU.id===id&&MU.on)return;MU.id=id;MU.on=1;MU.step=0;MU.next=AC.currentTime+.06;
   if(!MU.g){MU.volG=AC.createGain();MU.volG.gain.value=ST().mus;MU.volG.connect(master);MU.bus=AC.createGain();MU.bus.connect(MU.volG);
     MU.lpf=AC.createBiquadFilter();MU.lpf.type='lowpass';MU.lpf.frequency.value=12000;MU.lpf.connect(MU.bus);MU.g=AC.createGain();MU.g.gain.value=.3;MU.g.connect(MU.lpf);
     MU.pump=AC.createGain();MU.pump.connect(MU.g);
     // lead bus with a dotted-eighth echo, the classic action-game shimmer
     MU.lead=AC.createGain();MU.lead.connect(MU.pump);MU.dl=AC.createDelay(1.5);const fb=AC.createGain(),df=AC.createBiquadFilter(),wet=AC.createGain();
-    fb.gain.value=.33;df.type='lowpass';df.frequency.value=2800;wet.gain.value=.3;MU.lead.connect(MU.dl);MU.dl.connect(df);df.connect(fb);fb.connect(MU.dl);df.connect(wet);wet.connect(MU.pump)}
+    fb.gain.value=.33;df.type='lowpass';df.frequency.value=2800;wet.gain.value=.3;MU.ws=AC.createWaveShaper();{const N=1024,cv=new Float32Array(N);for(let i=0;i<N;i++){const x=i/(N-1)*2-1;cv[i]=Math.tanh(x*9)/Math.tanh(9)}MU.ws.curve=cv;MU.ws.oversample='2x'}MU.wg=AC.createGain();MU.wg.gain.value=.2;MU.ws.connect(MU.wg);MU.wg.connect(MU.pump);MU.lead.connect(MU.dl);MU.dl.connect(df);df.connect(fb);fb.connect(MU.dl);df.connect(wet);wet.connect(MU.pump)}
   MU.dl.delayTime.setValueAtTime(60/MUSIC[id].bpm*.75,AC.currentTime);
   if(!MU.timer)MU.timer=setInterval(()=>{if(!MU.on||!AC)return;const m=MUSIC[MU.id]||MUSIC.outskirts,sp=60/m.bpm/4,I=MU.int||0,T=m.tr;
     while(MU.next<AC.currentTime+.15){const st=MU.step%256,bar=st>>4,b=st&15,t=MU.next,c=CH[SONGCH[bar]],fill=bar%8===7&&b>=12;
@@ -712,7 +717,8 @@ function musicFor(id){if(!AC||save.mute){musicStop();return}if(id==='menu'){ambS
       if(b%4===2)muHat(t,.13,1);else if(I>=1||b%2===0)muHat(t,b%2?.045:.075);
       if(st%128===0&&I>=1)muNz(t,1.4,.11,'highpass',4500);
       // galloping bass: root root octave root on 8ths, 16ths when it gets intense; saw + square sub, plucky filter
-      if(!(fill&&b>12)&&(b%2===0||I>=2)){const n=c.b+T+([0,0,12,0,0,0,12,0][b>>1]);const v=b%2?.2:.32;
+      if(I>=2&&b%8===0&&!(fill&&b>=8))muWob(t,c.b+T-12+([0,0,0,12,0,0,0,7][((bar&3)<<1)|(b>>3)]),sp,[2,1,4/3,1][((bar&1)<<1)|(b>>3)]);
+      if(I<2&&!(fill&&b>12)&&b%2===0||I>=2&&b%2===0&&b%8>=6&&!fill){const n=c.b+T+([0,0,12,0,0,0,12,0][b>>1]);const v=b%2?.2:.32;
         muOsc(mhz(n),t,sp*1.1,'sawtooth',v,MU.pump,{lp:2200,lp2:320,ld:sp*1.2,q:3});muOsc(mhz(n-12),t,sp*1.3,'square',v*.5,MU.pump,{lp:400})}
       // fast chiptune arpeggio over the chord
       {const nn=c.n,seq=[nn[0],nn[1],nn[2],nn[0]+12,nn[2]+12,nn[0]+12,nn[2],nn[1]];muOsc(mhz(seq[b%8]+12+T),t,sp*.8,'square',I?.045:.06,MU.pump,{lp:3600,lp2:1400})}
