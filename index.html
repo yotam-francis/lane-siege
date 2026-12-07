@@ -658,38 +658,70 @@ const twDur=k=>(8+(R?R.mods.tw:0))*(R?R.mods.twMul:1), twPow=k=>R&&R.wevo&&R.wev
 let AC=null,master=null,NB=null,sfxBus=null;
 function applyVol(){if(!AC)return;if(sfxBus)sfxBus.gain.value=ST().sfx;if(MU.volG)MU.volG.gain.value=ST().mus}const lastT={};
 let comp=null,rev=null;
-const MUSIC={outskirts:{root:57,sc:[0,3,5,7,10],bpm:112},horde:{root:55,sc:[0,2,3,7,8],bpm:128},minefield:{root:52,sc:[0,3,5,6,7,10],bpm:120},barricades:{root:50,sc:[0,2,3,5,7,8],bpm:116},
-  depot:{root:57,sc:[0,2,4,7,9],bpm:124},stampede:{root:53,sc:[0,3,5,7,10],bpm:140},nightfall:{root:50,sc:[0,1,3,5,7,8],bpm:96},frost:{root:59,sc:[0,2,3,7,10],bpm:104},menu:{root:60,sc:[0,2,4,7,9],bpm:118}};
+// ---------- soundtrack: a driving A-minor chiptune anthem, transposed and re-tempoed per region ----------
+// tr = semitones from A minor. root/sc/PROG stay for the stingers, which play chord tones in key.
+const MUSIC={outskirts:{tr:0,bpm:144},horde:{tr:-2,bpm:152},minefield:{tr:-5,bpm:146},barricades:{tr:-7,bpm:140},
+  depot:{tr:2,bpm:148},stampede:{tr:-4,bpm:166},nightfall:{tr:-7,bpm:132},frost:{tr:2,bpm:138},menu:{tr:3,bpm:128}};
+for(const k in MUSIC){MUSIC[k].root=57+MUSIC[k].tr;MUSIC[k].sc=[0,2,3,5,7,8,10]}
+const PROG=[0,5,2,6];
 let MU={on:0,id:null,step:0,next:0,timer:null,g:null};
 const mhz=n=>440*Math.pow(2,(n-69)/12);
-function muNote(f,t,d,type,v,o){o=o||{};const os=AC.createOscillator(),gn=AC.createGain();os.type=type;os.frequency.setValueAtTime(f,t);if(o.det)os.detune.value=o.det;
-  const at=o.a||.005;gn.gain.setValueAtTime(.0001,t);gn.gain.linearRampToValueAtTime(v,t+at);gn.gain.exponentialRampToValueAtTime(.0001,t+at+d);
-  if(o.lp){const f2=AC.createBiquadFilter();f2.type='lowpass';f2.frequency.setValueAtTime(o.lp,t);if(o.lp2)f2.frequency.exponentialRampToValueAtTime(o.lp2,t+d);f2.Q.value=o.q||1;os.connect(f2);f2.connect(gn)}else os.connect(gn);
-  gn.connect(MU.g);os.start(t);os.stop(t+at+d+.05)}
-function muNoise(t,d,v,type,f,q){if(!NB)return;const s=AC.createBufferSource(),fl=AC.createBiquadFilter(),gn=AC.createGain();s.buffer=NB;fl.type=type;fl.frequency.value=f;fl.Q.value=q||1;gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl);fl.connect(gn);gn.connect(MU.g);s.start(t,Math.random());s.stop(t+d+.05)}
-function muHat(t,v){muNoise(t,.045,v,'highpass',7500)}
-function muKick(t,v){const os=AC.createOscillator(),gn=AC.createGain();os.frequency.setValueAtTime(130,t);os.frequency.exponentialRampToValueAtTime(42,t+.12);gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.0001,t+.22);os.connect(gn);gn.connect(MU.g);os.start(t);os.stop(t+.25)}
-function muSnare(t,v){muNoise(t,.14,v,'bandpass',1900,.8);muNote(190,t,.06,'triangle',v*.6)}
-const PROG=[0,5,3,4];
-function musicFor(id){if(!AC||save.mute){musicStop();return}if(id==='menu'){ambStop();MU.int=1}else ambFor(id);if(MU.id===id&&MU.on)return;MU.id=id;MU.on=1;MU.step=0;MU.next=AC.currentTime+.05;
-  if(!MU.g){MU.volG=AC.createGain();MU.volG.gain.value=ST().mus;MU.volG.connect(master);MU.bus=AC.createGain();MU.bus.connect(MU.volG);MU.lpf=AC.createBiquadFilter();MU.lpf.type='lowpass';MU.lpf.frequency.value=4200;MU.lpf.connect(MU.bus);MU.g=AC.createGain();MU.g.gain.value=.15;MU.g.connect(MU.lpf)}
-  if(!MU.timer)MU.timer=setInterval(()=>{if(!MU.on||!AC)return;const m=MUSIC[MU.id]||MUSIC.outskirts,sp=60/m.bpm/4,I=MU.int||0,sc=m.sc,L=sc.length;
-    const deg=(k)=>m.root+sc[((k%L)+L)%L]+12*Math.floor(k/L);
-    while(MU.next<AC.currentTime+.15){const st=MU.step%128,bar=Math.floor(st/16)%4,b=st%16,ch=PROG[bar]%L,sw=(b%2)?sp*.14:0,t=MU.next+sw,R0=deg(ch)-24;
-      // bopping groove: four-on-the-floor kick, offbeat open hats, clap on 2 and 4
-      if(b%4===0)muKick(t,I?.6:.45);if(b===14&&bar===3)muKick(t,.35);
-      if(b===4||b===12)muSnare(t,I?.24:.13);
-      if(b%4===2)muNoise(t,.11,I?.09:.06,'highpass',6000);else if(b%2===1&&I>=1)muHat(t,.03);
-      // bouncing octave bass: root, octave hop, fifth pickup
-      const BS=[0,null,12,0,null,0,12,null,0,null,12,0,null,7,12,null][b];
-      if(BS!=null)muNote(mhz(R0+BS),t,sp*.9,'square',.16,{lp:700,lp2:260,q:4});
-      // short chord stabs on the off-beats
-      if(b===6||b===14||I>=2&&b===10)for(const k of [0,2,4])muNote(mhz(deg(ch+k)),t,sp*.7,'sawtooth',.03,{lp:2600,lp2:900,det:k*5-5});
-      // the hook: a 2-bar melody that answers itself, doubled an octave up when things heat up
-      const HK=[7,null,7,null,8,7,null,5,null,null,4,null,5,null,7,null, 7,null,7,null,9,null,8,7,null,5,null,4,null,2,null,null][(bar%2)*16+b];
-      if(HK!=null&&(I>=1||bar>=2)){const f=mhz(deg(HK));muNote(f,t,sp*1.3,'square',.04,{lp:3400,det:5});muNote(f,t,sp*1.3,'square',.028,{lp:3400,det:-7});if(I>=2)muNote(f*2,t,sp*1.1,'triangle',.03)}
+// 16 bars: A section (hook) then B section (lift). Chords: bass root + voicing.
+const CH={Am:{b:45,n:[57,60,64]},F:{b:41,n:[57,60,65]},C:{b:48,n:[55,60,64]},G:{b:43,n:[55,59,62]},E:{b:40,n:[56,59,64]}};
+const SONGCH=['Am','F','C','G','Am','F','C','E','F','G','Am','Am','F','G','E','E'];
+// lead, one bar per line, 16 sixteenths: note starts it, '-' holds, '.' rests (3-3-2 syncopation drives the hook)
+const SONGLEAD=[
+ 'A5 - . A5 - . G5 . A5 - - - E5 - . .','F5 - . F5 - . E5 . F5 - - - C5 - . .',
+ 'E5 - . G5 - . C6 . B5 - - - G5 - . .','D5 - . G5 - . B5 . A5 - G5 - D5 - . .',
+ 'A5 - . A5 - . G5 . A5 - - - E5 - . .','F5 - . F5 - . E5 . F5 - - - C5 - . .',
+ 'E5 - . G5 - . C6 . D6 - - - E6 - . .','D6 - . C6 - . B5 . G#5 - - - B5 - - -',
+ 'C6 - - - - - - - A5 - C6 - - - D6 -','D6 - - - - - - - B5 - D6 - - - E6 -',
+ 'E6 - - - - - - - - - - - D6 - C6 -','A5 - - - - - - - E5 - A5 - C6 - B5 -',
+ 'C6 - . A5 - . C6 . F6 - - - E6 - D6 -','D6 - . B5 - . D6 . G6 - - - F6 - E6 -',
+ 'E6 - - - - - - - G#5 - B5 - E6 - - -','B5 - - - - - - - . . . . . . . .'];
+const LEAD=SONGLEAD.map(s=>{const tk=s.split(' '),o=[];const NN={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+  tk.forEach((x,i)=>{if(x==='-'){if(o.length)o[o.length-1].l++}else if(x!=='.'){const m=x.match(/^([A-G])(#?)(\d)$/);o.push({s:i,l:1,n:12*(+m[3]+1)+NN[m[1]]+(m[2]?1:0)})}});return o});
+function muOsc(f,t,d,type,v,dest,o){o=o||{};const os=AC.createOscillator(),gn=AC.createGain();os.type=type;os.frequency.setValueAtTime(f,t);if(o.det)os.detune.value=o.det;
+  if(o.f2)os.frequency.exponentialRampToValueAtTime(o.f2,t+(o.fd||d));
+  const a=o.a||.004,hold=o.hold||0;gn.gain.setValueAtTime(.0001,t);gn.gain.linearRampToValueAtTime(v,t+a);if(hold)gn.gain.setValueAtTime(v,t+a+hold);gn.gain.exponentialRampToValueAtTime(.0001,t+a+hold+d);
+  let src=os;if(o.lp){const fl=AC.createBiquadFilter();fl.type='lowpass';fl.Q.value=o.q||.8;fl.frequency.setValueAtTime(o.lp,t);if(o.lp2)fl.frequency.exponentialRampToValueAtTime(o.lp2,t+a+(o.ld||d));os.connect(fl);src=fl}
+  if(o.vib&&hold>.18){const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=5.6;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*.012,t+.25);l.connect(lg);lg.connect(os.frequency);l.start(t);l.stop(t+a+hold+d+.05)}
+  src.connect(gn);gn.connect(dest);os.start(t);os.stop(t+a+hold+d+.05)}
+function muNz(t,d,v,type,f,q,dest){if(!NB)return;const s=AC.createBufferSource(),fl=AC.createBiquadFilter(),gn=AC.createGain();s.buffer=NB;fl.type=type;fl.frequency.value=f;fl.Q.value=q||.7;
+  gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl);fl.connect(gn);gn.connect(dest||MU.g);s.start(t,Math.random()*1.5);s.stop(t+d+.05)}
+// punchy kick that also pumps everything melodic (sidechain feel)
+function muKick(t,v,sp){muOsc(165,t,.26,'sine',v,MU.g,{f2:46,fd:.09});muNz(t,.012,v*.35,'highpass',2500);
+  const p=MU.pump.gain;p.setValueAtTime(.32,t);p.linearRampToValueAtTime(1,t+Math.min(.2,sp*2.4))}
+function muSnare(t,v){muNz(t,.17,v,'bandpass',1900,.6);muNz(t,.07,v*.7,'highpass',6500);muOsc(230,t,.07,'triangle',v*.55,MU.g,{f2:160})}
+function muHat(t,v,open){muNz(t,open?.13:.03,v,'highpass',open?7000:9000)}
+function musicFor(id){if(!AC||save.mute){musicStop();return}if(id==='menu'){ambStop();MU.int=1}else ambFor(id);if(MU.id===id&&MU.on)return;MU.id=id;MU.on=1;MU.step=0;MU.next=AC.currentTime+.06;
+  if(!MU.g){MU.volG=AC.createGain();MU.volG.gain.value=ST().mus;MU.volG.connect(master);MU.bus=AC.createGain();MU.bus.connect(MU.volG);
+    MU.lpf=AC.createBiquadFilter();MU.lpf.type='lowpass';MU.lpf.frequency.value=12000;MU.lpf.connect(MU.bus);MU.g=AC.createGain();MU.g.gain.value=.3;MU.g.connect(MU.lpf);
+    MU.pump=AC.createGain();MU.pump.connect(MU.g);
+    // lead bus with a dotted-eighth echo, the classic action-game shimmer
+    MU.lead=AC.createGain();MU.lead.connect(MU.pump);MU.dl=AC.createDelay(1.5);const fb=AC.createGain(),df=AC.createBiquadFilter(),wet=AC.createGain();
+    fb.gain.value=.33;df.type='lowpass';df.frequency.value=2800;wet.gain.value=.3;MU.lead.connect(MU.dl);MU.dl.connect(df);df.connect(fb);fb.connect(MU.dl);df.connect(wet);wet.connect(MU.pump)}
+  MU.dl.delayTime.setValueAtTime(60/MUSIC[id].bpm*.75,AC.currentTime);
+  if(!MU.timer)MU.timer=setInterval(()=>{if(!MU.on||!AC)return;const m=MUSIC[MU.id]||MUSIC.outskirts,sp=60/m.bpm/4,I=MU.int||0,T=m.tr;
+    while(MU.next<AC.currentTime+.15){const st=MU.step%256,bar=st>>4,b=st&15,t=MU.next,c=CH[SONGCH[bar]],fill=bar%8===7&&b>=12;
+      // drums: four on the floor, backbeat, 16th hats with open off-beats, snare roll into every 8th bar
+      if(b%4===0&&!(fill&&b>12))muKick(t,.75,sp);
+      if(b===4||b===12&&!fill)muSnare(t,.38);
+      if(fill)muSnare(t,.16+.09*(b-12));
+      if(I>=2&&(b===7||b===15)&&!fill)muSnare(t,.1);
+      if(b%4===2)muHat(t,.13,1);else if(I>=1||b%2===0)muHat(t,b%2?.045:.075);
+      if(st%128===0&&I>=1)muNz(t,1.4,.11,'highpass',4500);
+      // galloping bass: root root octave root on 8ths, 16ths when it gets intense; saw + square sub, plucky filter
+      if(!(fill&&b>12)&&(b%2===0||I>=2)){const n=c.b+T+([0,0,12,0,0,0,12,0][b>>1]);const v=b%2?.2:.32;
+        muOsc(mhz(n),t,sp*1.1,'sawtooth',v,MU.pump,{lp:2200,lp2:320,ld:sp*1.2,q:3});muOsc(mhz(n-12),t,sp*1.3,'square',v*.5,MU.pump,{lp:400})}
+      // fast chiptune arpeggio over the chord
+      {const nn=c.n,seq=[nn[0],nn[1],nn[2],nn[0]+12,nn[2]+12,nn[0]+12,nn[2],nn[1]];muOsc(mhz(seq[b%8]+12+T),t,sp*.8,'square',I?.045:.06,MU.pump,{lp:3600,lp2:1400})}
+      // the hook: supersaw lead, doubled an octave down when it's intense
+      if(I>=1)for(const L of LEAD[bar])if(L.s===b){const f=mhz(L.n+T),hold=Math.max(0,L.l*sp-sp*.55),o={lp:5200,lp2:3000,ld:hold+.2,hold,vib:1};
+        muOsc(f,t,.12,'sawtooth',.07,MU.lead,Object.assign({det:-9},o));muOsc(f,t,.12,'sawtooth',.07,MU.lead,Object.assign({det:9},o));muOsc(f,t,.12,'square',.045,MU.lead,o);
+        if(I>=2)muOsc(f/2,t,.12,'sawtooth',.045,MU.lead,o)}
       MU.next+=sp;MU.step++}
-    if(MU.lpf)MU.lpf.frequency.setTargetAtTime(MU.muf?650:I>=2?6500:I?4600:2600,AC.currentTime,MU.muf?.25:.8)},40)}
+    if(MU.lpf)MU.lpf.frequency.setTargetAtTime(MU.muf?650:I>=1?12000:7000,AC.currentTime,MU.muf?.25:.8)},40)}
 // region ambience: a filtered noise bed with a slow wobble, plus a few occasional sounds
 const AMB={outskirts:{f:520,q:.6,v:.02,lfo:.07},horde:{f:320,q:.9,v:.028,lfo:.05},minefield:{f:170,q:.7,v:.032,lfo:.04},barricades:{f:900,q:.4,v:.016,lfo:.1},
   depot:{f:1800,q:.4,v:.01,lfo:.2,hum:58},stampede:{f:700,q:.6,v:.026,lfo:.15},nightfall:{f:1300,q:2,v:.01,lfo:.06,ev:'chirp'},frost:{f:900,q:3.5,v:.034,lfo:.11}};
