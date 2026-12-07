@@ -662,7 +662,17 @@ let comp=null,rev=null;
 // tr = semitones from C major. root/sc/PROG stay for the stingers, which play chord tones in key.
 const MUSIC={outskirts:{tr:2,bpm:132},horde:{tr:-1,bpm:140},minefield:{tr:-3,bpm:136},barricades:{tr:5,bpm:130},
   depot:{tr:0,bpm:138},stampede:{tr:3,bpm:150},nightfall:{tr:-5,bpm:126},frost:{tr:4,bpm:128},menu:{tr:0,bpm:124}};
-for(const k in MUSIC){MUSIC[k].root=60+MUSIC[k].tr;MUSIC[k].sc=[0,2,4,5,7,9,11]}
+// each place keeps the tune but gets its own instruments and feel
+const STY={menu:{},outskirts:{},
+  horde:{lead:'saw',bass:'saw',perc:'clap',hat16:1},
+  minefield:{lead:'stac',arp:'tri',perc:'rim'},
+  barricades:{lead:'pulse',perc:'march',bass:'bounce'},
+  depot:{lead:'saw',bass:'saw',perc:'clank',arp:'tri'},
+  stampede:{lead:'saw',bass:'gallop',hat16:1},
+  nightfall:{lead:'soft',arp:'bell',minor:1,echo:.38,kick:.55},
+  frost:{lead:'bell',arp:'bell',echo:.42,hatV:.6}};
+for(const k in MUSIC){MUSIC[k].root=60+MUSIC[k].tr;MUSIC[k].sc=STY[k].minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11]}
+const mnr=(n,on)=>on&&[4,9,11].includes(((n%12)+12)%12)?n-1:n;
 const PROG=[0,4,5,3];
 let MU={on:0,id:null,step:0,next:0,timer:null,g:null};
 const mhz=n=>440*Math.pow(2,(n-69)/12);
@@ -694,6 +704,7 @@ function muKick(t,v,sp){muOsc(160,t,.22,'sine',v,MU.g,{f2:50,fd:.08});muNz(t,.01
   const p=MU.pump.gain;p.setValueAtTime(.45,t);p.linearRampToValueAtTime(1,t+Math.min(.18,sp*2.2))}
 // clap: three quick noise bursts then a short tail
 function muClap(t,v){for(const k of [0,.011,.022])muNz(t+k,.02,v*.8,'bandpass',1500,1.2);muNz(t+.03,.13,v,'bandpass',1300,.9)}
+function muSnare(t,v){muNz(t,.15,v,'bandpass',1900,.6);muNz(t,.06,v*.6,'highpass',6500);muOsc(220,t,.06,'triangle',v*.5,MU.g,{f2:160})}
 function muHat(t,v,open){muNz(t,open?.11:.03,v,'highpass',open?7000:9000)}
 function musicFor(id){if(!AC||save.mute){musicStop();return}if(id==='menu'){ambStop();MU.int=1}else ambFor(id);if(MU.id===id&&MU.on)return;MU.id=id;MU.on=1;MU.step=0;MU.next=AC.currentTime+.06;
   if(!MU.g){MU.volG=AC.createGain();MU.volG.gain.value=ST().mus;MU.volG.connect(master);MU.bus=AC.createGain();MU.bus.connect(MU.volG);
@@ -701,24 +712,34 @@ function musicFor(id){if(!AC||save.mute){musicStop();return}if(id==='menu'){ambS
     MU.pump=AC.createGain();MU.pump.connect(MU.g);
     // lead bus with a light dotted-eighth echo
     MU.lead=AC.createGain();MU.lead.connect(MU.pump);MU.dl=AC.createDelay(1.5);const fb=AC.createGain(),df=AC.createBiquadFilter(),wet=AC.createGain();
-    fb.gain.value=.25;df.type='lowpass';df.frequency.value=3000;wet.gain.value=.2;MU.lead.connect(MU.dl);MU.dl.connect(df);df.connect(fb);fb.connect(MU.dl);df.connect(wet);wet.connect(MU.pump)}
-  MU.dl.delayTime.setValueAtTime(60/MUSIC[id].bpm*.75,AC.currentTime);
-  if(!MU.timer)MU.timer=setInterval(()=>{if(!MU.on||!AC)return;const m=MUSIC[MU.id]||MUSIC.outskirts,sp=60/m.bpm/4,I=MU.int||0,T=m.tr;
+    fb.gain.value=.25;df.type='lowpass';df.frequency.value=3000;wet.gain.value=.2;MU.wet=wet;MU.fb=fb;MU.lead.connect(MU.dl);MU.dl.connect(df);df.connect(fb);fb.connect(MU.dl);df.connect(wet);wet.connect(MU.pump)}
+  MU.dl.delayTime.setValueAtTime(60/MUSIC[id].bpm*.75,AC.currentTime);{const e=STY[id].echo||.2;MU.wet.gain.setValueAtTime(e,AC.currentTime);MU.fb.gain.setValueAtTime(e>.3?.38:.25,AC.currentTime)}
+  if(!MU.timer)MU.timer=setInterval(()=>{if(!MU.on||!AC)return;const m=MUSIC[MU.id]||MUSIC.outskirts,sp=60/m.bpm/4,I=MU.int||0,T=m.tr,S=STY[MU.id]||{},M=n=>mnr(n,S.minor);
     while(MU.next<AC.currentTime+.15){const st=MU.step%256,bar=st>>4,b=st&15,t=MU.next,c=CH[SONGCH[bar]],fill=bar%8===7&&b>=12;
       // drums: four on the floor, claps on 2 and 4, open hats on the off-beats, a little clap roll into every 8th bar
-      if(b%4===0)muKick(t,.7,sp);
-      if((b===4||b===12)&&!fill)muClap(t,.3);
+      if(b%4===0)muKick(t,S.kick||.7,sp);
+      if((b===4||b===12)&&!fill){if(S.perc==='march')muSnare(t,.34);else muClap(t,S.minor?.22:.3)}
+      if(S.perc==='march'&&!fill&&(b===2||b===10||b===11||b===15))muSnare(t,.07);
+      if(S.perc==='clank'&&(b===6||b===14)){muNz(t,.09,.16,'bandpass',3200,14);muOsc(1180,t,.05,'square',.025,MU.g)}
+      if(S.perc==='rim'&&b%4===3)muOsc(1750,t,.025,'triangle',.09,MU.g);
       if(fill&&b%2===1)muClap(t,.14+.05*(b-12));
-      if(b%4===2)muHat(t,.1,1);else if(I>=2||b%2===0)muHat(t,b%2?.035:.055);
+      {const hv=S.hatV||1;if(b%4===2)muHat(t,.1*hv,1);else if(I>=2||S.hat16||b%2===0)muHat(t,(b%2?.035:.055)*hv)}
       if(st%128===0&&I>=1)muNz(t,1.2,.08,'highpass',5000);
       // bouncing octave bass: root, octave hop, fifth pickup
-      {const BS=[0,null,12,0,null,0,12,null,0,null,12,0,null,7,12,null][b];
-        if(BS!=null){const n=c.b+T+BS-12;muOsc(mhz(n),t,sp*.9,'square',.2,MU.pump,{lp:1600,lp2:300,ld:sp,q:2});muOsc(mhz(n),t,sp*1.1,'triangle',.3,MU.pump)}}
+      {const BS=S.bass==='gallop'?[0,null,0,12][b%4]:[0,null,12,0,null,0,12,null,0,null,12,0,null,7,12,null][b];
+        if(BS!=null){const n=M(c.b)+T+BS-12;muOsc(mhz(n),t,sp*.9,S.bass==='saw'||S.bass==='gallop'?'sawtooth':'square',.2,MU.pump,{lp:S.bass==='saw'?2400:1600,lp2:300,ld:sp,q:S.bass==='saw'?5:2});muOsc(mhz(n),t,sp*1.1,'triangle',.3,MU.pump)}}
       // sparkly arpeggio over the chord
-      {const nn=c.n,seq=[nn[0],nn[1],nn[2],nn[0]+12,nn[2],nn[1],nn[2],nn[0]+12];if(b%2===0||I>=2)muOsc(mhz(seq[b%8]+12+T),t,sp*.7,'square',I>=2?.03:.04,MU.pump,{lp:4000,lp2:1500})}
+      {const nn=c.n.map(M),seq=[nn[0],nn[1],nn[2],nn[0]+12,nn[2],nn[1],nn[2],nn[0]+12],f=mhz(seq[b%8]+12+T);if(b%2===0||I>=2){
+        if(S.arp==='bell'){muOsc(f*2,t,.3,'sine',.035,MU.pump);muOsc(f*8,t,.06,'sine',.008,MU.pump)}
+        else muOsc(f,t,sp*.7,S.arp==='tri'?'triangle':'square',(S.arp==='tri'?1.6:1)*(I>=2?.03:.04),MU.pump,{lp:4000,lp2:1500})}}
       // the hook: bright pulse lead with a triangle underneath; sparkles an octave up when things heat up
-      for(const L of LEAD[bar])if(L.s===b){const f=mhz(L.n+T),hold=Math.max(0,L.l*sp-sp*.6),o={lp:6000,lp2:3500,ld:hold+.15,hold,vib:1},v=I?1:.6;
-        muOsc(f,t,.1,'square',.05*v,MU.lead,Object.assign({det:5},o));muOsc(f,t,.1,'square',.03*v,MU.lead,Object.assign({det:-6},o));muOsc(f,t,.12,'triangle',.05*v,MU.lead,o);
+      for(const L of LEAD[bar])if(L.s===b){const f=mhz(M(L.n)+T),hold=Math.max(0,L.l*sp-sp*.6),o={lp:6000,lp2:3500,ld:hold+.15,hold,vib:1},v=I?1:.6;
+        const ld=S.lead||'pulse';
+        if(ld==='pulse'){muOsc(f,t,.1,'square',.05*v,MU.lead,Object.assign({det:5},o));muOsc(f,t,.1,'square',.03*v,MU.lead,Object.assign({det:-6},o));muOsc(f,t,.12,'triangle',.05*v,MU.lead,o)}
+        else if(ld==='saw'){const o2=Object.assign({},o,{lp:4800,lp2:2600});muOsc(f,t,.1,'sawtooth',.045*v,MU.lead,Object.assign({det:-8},o2));muOsc(f,t,.1,'sawtooth',.045*v,MU.lead,Object.assign({det:8},o2));muOsc(f,t,.12,'triangle',.04*v,MU.lead,o2)}
+        else if(ld==='stac'){muOsc(f,t,.07,'square',.06*v,MU.lead,{lp:5000});muOsc(f,t,.08,'triangle',.05*v,MU.lead)}
+        else if(ld==='soft'){const o2=Object.assign({},o,{a:.025,lp:2600,lp2:1800});muOsc(f,t,.2,'triangle',.09*v,MU.lead,o2);muOsc(f,t,.18,'square',.018*v,MU.lead,Object.assign({det:4},o2))}
+        else if(ld==='bell'){const dd=Math.min(1.2,.35+L.l*sp*.6);muOsc(f,t,dd,'sine',.09*v,MU.lead);muOsc(f*2,t,dd*.6,'sine',.03*v,MU.lead);muOsc(f*4.01,t,.12,'sine',.015*v,MU.lead)}
         if(I>=2)muOsc(f*2,t,.08,'triangle',.035,MU.lead,o)}
       MU.next+=sp;MU.step++}
     if(MU.lpf)MU.lpf.frequency.setTargetAtTime(MU.muf?650:12000,AC.currentTime,MU.muf?.25:.8)},40)}
