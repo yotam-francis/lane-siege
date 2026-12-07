@@ -862,7 +862,38 @@ const SXP={
 };
 const SXB={};
 // three slightly detuned renders per sound so repeats never sound identical
-function sxBuild(k){const [p,v]=SXP[k],bs=[];for(let i=0;i<3;i++){const d=sfxrRender(Object.assign({},p,{f:p.f*(1+(i-1)*.035)})),b=AC.createBuffer(1,d.length,44100);b.getChannelData(0).set(d);bs.push(b)}return SXB[k]=bs}
+// weapon sounds, synthesised from layers like a real recording: a bright click, a noise body whose tone closes down fast,
+// a low pitch-dropping thump for weight, and a soft room tail. Short tails and gentle peaks keep rapid fire from turning harsh.
+function gunRender(p){const sr=44100,f=p.f||1,N=Math.floor(sr*(p.len||.35)),o=new Float32Array(N);let lb=0,lt=0,lw=0,ph=0,ph2=0,hp=0,pn=0;
+  for(let i=0;i<N;i++){const t=i/sr,n=Math.random()*2-1;let s=0;
+    if(p.ck&&t<.006){hp=n-pn;pn=n;s+=hp*p.ck*(1-t/.006)}
+    if(p.b){const [c0,c1,tau,a]=p.b,fc=(c1+(c0-c1)*Math.exp(-t/(tau*1.2)))*f;lb+=(1-Math.exp(-6.2832*fc/sr))*(n-lb);s+=lb*a*Math.exp(-t/tau)}
+    if(p.th){const [f0,f1,tau,a]=p.th,fr=(f1+(f0-f1)*Math.exp(-t/.022))*f;ph+=fr/sr;s+=Math.sin(6.2832*ph)*a*Math.exp(-t/tau)*Math.min(1,t/.0015)}
+    if(p.tl){const [c,tau,a]=p.tl;lt+=(1-Math.exp(-6.2832*c/sr))*(n-lt);s+=lt*a*Math.exp(-t/tau)*Math.min(1,t/.006)}
+    if(p.wh){const [c0,c1,at,dur,a]=p.wh,fc=c0*Math.pow(c1/c0,Math.min(1,t/dur))*f;lw+=(1-Math.exp(-6.2832*fc/sr))*(n-lw);s+=lw*a*(t<at?t/at:Math.exp(-(t-at)/(dur*.35)))}
+    if(p.tn){const [ty,f0,f1,tau,a,jit]=p.tn,fr=(f1+(f0-f1)*Math.exp(-t/(tau*.7)))*f*(1+(jit?(Math.random()-.5)*jit:0));ph2+=fr/sr;const x=ph2%1;
+      const w=ty==='sin'?Math.sin(6.2832*ph2):ty==='tri'?1-4*Math.abs(x-.5):ty==='saw'?2*x-1:(x<.5?1:-1);s+=w*a*Math.exp(-t/tau)*Math.min(1,t/.002)}
+    if(p.cr&&Math.random()<p.cr)s+=(Math.random()*2-1)*.35*Math.exp(-t/.15);
+    o[i]=s}
+  let pk=1e-6;for(const v of o)pk=Math.max(pk,Math.abs(v));const fo=Math.floor(sr*.008);
+  for(let i=0;i<N;i++)o[i]=Math.tanh(o[i]/pk*1.2)/Math.tanh(1.2)*.9*(i>N-fo?(N-i)/fo:1);return o}
+const GUNS={
+ rifle:[{g:1,ck:.6,b:[5200,900,.03,6],th:[190,70,.028,.55],tl:[1400,.08,2.2],len:.22},.12],
+ minigun:[{g:1,ck:.45,b:[4800,1100,.02,6],th:[210,90,.018,.45],tl:[1500,.05,1.4],len:.14},.065],
+ shotgun:[{g:1,ck:.8,b:[3800,500,.065,7],th:[125,45,.08,.8],tl:[1000,.22,3],len:.45},.18],
+ flame:[{g:1,wh:[700,1400,.03,.22,7],cr:.012,len:.3},.07],
+ saw:[{g:1,tn:['saw',115,105,.09,.5,.04],b:[2200,1500,.08,2.5],len:.13},.045],
+ laser:[{g:1,tn:['tri',1700,420,.06,.6],b:[6000,3000,.015,1.2],len:.16},.06],
+ rockets:[{g:1,ck:.3,wh:[400,1800,.04,.28,7],th:[110,55,.06,.5],len:.38},.11],
+ tesla:[{g:1,tn:['sq',900,700,.05,.35,.9],b:[7000,4000,.04,3],cr:.03,len:.14},.045],
+ mortar:[{g:1,ck:.3,th:[95,38,.14,1],b:[900,220,.07,5],tl:[600,.2,2.5],len:.42},.17],
+ nail:[{g:1,ck:.7,tn:['sin',2300,950,.02,.5],len:.08},.06],
+ cryo:[{g:1,wh:[2500,5000,.02,.2,4],tn:['sin',2600,2400,.12,.18],len:.26},.055],
+ harpoon:[{g:1,ck:.6,tn:['tri',320,190,.16,.7],b:[3000,700,.03,3],len:.3},.09],
+ drone:[{g:1,tn:['sin',1450,620,.03,.6],len:.08},.04],
+ sniper:[{g:1,ck:1,b:[8000,1200,.045,7],th:[150,42,.1,.75],tl:[1200,.45,2.2],len:.7},.2]};
+Object.assign(SXP,GUNS);
+function sxBuild(k){const [p,v]=SXP[k],bs=[];for(let i=0;i<3;i++){const d=(p.g?gunRender:sfxrRender)(Object.assign({},p,{f:(p.f||1)*(1+(i-1)*.035)})),b=AC.createBuffer(1,d.length,44100);b.getChannelData(0).set(d);bs.push(b)}return SXB[k]=bs}
 function sxWarm(){if(!AC)return;const k=Object.keys(SXP).find(k=>!SXB[k]);if(!k)return;sxBuild(k);setTimeout(sxWarm,16)}
 function sx(k,o){if(!AC||save.mute||!SXP[k])return;o=o||{};const B=SXB[k]||sxBuild(k),s=AC.createBufferSource(),gn=AC.createGain();s.buffer=B[Math.floor(Math.random()*B.length)];
   s.playbackRate.value=(o.rate||1)*(1+(Math.random()-.5)*.08);gn.gain.value=SXP[k][1]*(o.v||1);s.connect(gn);out(gn,o.wet,o.x!=null?o.x:R&&state==='play'?R.x:null);s.start(AC.currentTime+(o.at||0))}
@@ -875,11 +906,11 @@ const seq=(fs,gap,type,v,d,wet)=>fs.forEach((f,i)=>tone(f,d||.12,type,v,null,{at
 const thump=(f,v,d)=>tone(f,d||.18,'sine',v,f*.35,{a:.002});
 const WSND={
   rifle:()=>sx('rifle'),minigun:()=>sx('minigun'),
-  shotgun:()=>{sx('shotgun',{wet:.2});thump(90,.16,.22)},
-  flame:()=>sx('flame'),saw:()=>sx('saw'),laser:()=>sx('laser',{wet:.2}),
+  shotgun:()=>{sx('shotgun',{wet:.12});thump(90,.08,.18)},
+  flame:()=>sx('flame'),saw:()=>sx('saw'),laser:()=>sx('laser',{wet:.12}),
   rockets:()=>sx('rockets'),tesla:()=>sx('tesla'),
-  mortar:()=>{sx('mortar');thump(55,.1,.25)},nail:()=>sx('nail'),cryo:()=>sx('cryo'),harpoon:()=>sx('harpoon'),drone:()=>sx('drone'),
-  sniper:()=>{sx('sniper',{wet:.5});thump(110,.2,.3)}
+  mortar:()=>{sx('mortar');thump(55,.05,.22)},nail:()=>sx('nail'),cryo:()=>sx('cryo'),harpoon:()=>sx('harpoon'),drone:()=>sx('drone'),
+  sniper:()=>{sx('sniper',{wet:.25});thump(110,.08,.25)}
 };
 const SFX={
   shot:()=>{},
