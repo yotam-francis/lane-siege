@@ -949,7 +949,7 @@ const GUNS={
 Object.assign(SXP,GUNS);
 function sxBuild(k){const [p,v]=SXP[k],bs=[];for(let i=0;i<3;i++){const d=(p.g?gunRender:sfxrRender)(Object.assign({},p,{f:(p.f||1)*(1+(i-1)*.035)})),b=AC.createBuffer(1,d.length,44100);b.getChannelData(0).set(d);bs.push(b)}return SXB[k]=bs}
 function sxWarm(){if(!AC)return;const k=Object.keys(SXP).find(k=>!SXB[k]);if(!k)return;sxBuild(k);setTimeout(sxWarm,16)}
-function sx(k,o){if(!AC||save.mute||!SXP[k])return;o=o||{};const B=SXB[k]||sxBuild(k),s=AC.createBufferSource(),gn=AC.createGain();s.buffer=B[Math.floor(Math.random()*B.length)];
+function sx(k,o){if(!AC||save.mute||!SXP[k])return;o=o||{};const B=SXB[k]||sxBuild(k),s=AC.createBufferSource(),gn=AC.createGain();if(GUNS[k]){const n=AC.currentTime;sx.g=(sx.g||[]).filter(t=>t>n);if(sx.g.length>=6)return;sx.g.push(n+Math.min(.2,B[0].duration))}s.buffer=B[Math.floor(Math.random()*B.length)];
   s.playbackRate.value=(o.rate||1)*(1+(Math.random()-.5)*.08);gn.gain.value=SXP[k][1]*(o.v||1);s.connect(gn);out(gn,o.wet,o.x!=null?o.x:R&&state==='play'?R.x:null);s.start(AC.currentTime+(o.at||0))}
 // voice cap so a wall of kills never turns into mush
 const VOX={};function sxv(k,max,o){const n=AC?AC.currentTime:0;VOX[k]=(VOX[k]||[]).filter(t=>t>n);if(VOX[k].length>=max)return;VOX[k].push(n+.12);sx(k,o)}
@@ -1949,7 +1949,7 @@ const GSTY={
   outskirts:{base:'#c2a48e',tones:['#bb9d88','#c7ab95','#cdb29b','#b7987f'],rut:['#b3947f','#d2b8a1','#ad8e7a'],peb:['#8f7468','#e0cbb4'],crack:'#957a6c',lane:'#dccab3',dec:['rock','cardb','rock','cardb'],verge:['#7fa380','#759c86','#719687'],edge:'#4f6a5a',hi:'#a0bd95'},
   horde:{base:'#ae907c',tones:['#a68874','#b49882','#ba9e88','#a0826e'],rut:['#9a7c68','#c4a892','#907260'],peb:['#6e5446','#ccb4a0'],crack:'#866654',dec:['tires_d','debris','trunk','cardb'],verge:['#5a7a5a','#4e6e52','#46644a'],edge:'#2c3a30',hi:'#7a9a6a',prints:1},
   minefield:{base:'#c69a74',tones:['#bf916c','#cca37e','#d4ad88','#b8896a'],rut:['#ad7f62','#dab494','#a07458'],peb:['#7a5a48','#e8c8a8'],crack:'#8a6450',dec:['crater','crater','rock','crater','crater'],verge:['#b8a060','#a89050','#c8b070'],edge:'#6a5a30',hi:'#e0d090',scorch:1},
-  barricades:{base:'#a29eac',tones:['#9c98a8','#a8a4b2','#aeaab8','#96929f'],peb:['#76727f','#c8c4d0'],crack:'#7a7686',lane:'#e8e4ec',dec:['manhole','debris','plates','manhole'],verge:['#a8a4ac','#9c98a0','#b0acb4'],edge:'#5a5668',hi:'#c8c4cc',curb:1},
+  barricades:{base:'#c2b49a',tones:['#bcae93','#c8baa0','#cdc0a6','#b5a78d'],peb:['#8f8270','#ddd2bc'],crack:'#8c7f6c',lane:'#f4ecd8',dec:['manhole','debris','plates','manhole'],verge:['#a8a4ac','#9c98a0','#b0acb4'],edge:'#5a5668',hi:'#c8c4cc',curb:1},
   docks:{base:'#9c8f7c',tones:['#968a76','#a29682','#a89c88','#8e826e'],peb:['#6e6454','#c4b8a2'],crack:'#7e7262',lane:'#d8d0bc',solid:1,dec:['plates','manhole','debris','cardb'],verge:['#3f7f99','#46899f','#3a7690'],edge:'#20384a',hi:'#7fc0d8'},
   depot:{base:'#aaa69e',tones:['#a4a098','#b0aca4','#b6b2aa','#9e9a92'],peb:['#7a766e','#c8c4bc'],crack:'#8a867e',lane:'#e0b830',solid:1,dec:['plates','cardb','manhole','debris'],verge:['#e0b830','#e0b830','#e0b830'],edge:'#2c1d35',hi:'#f0d060',grid:1,oil:1,stripes:1},
   stampede:{base:'#d8b47a',tones:['#d2ac72','#dcba82','#e2c28c','#cca46a'],rut:['#c09a62','#e8ca94','#b8925a'],peb:['#9a7a4a','#f0d8a8'],crack:'#a8844e',dec:['rock','tire','rock','rock'],verge:['#c8a848','#b89838','#d8b858'],edge:'#7a6020',hi:'#e8d078',hoof:1},
