@@ -375,11 +375,21 @@ const TREE={
     {id:'otrain',n:'Officer Training',ic:'book',max:3,d:l=>`+${(.5*l).toFixed(1)}% damage for every commander rank`},
     {id:'vet',n:'Veteran Squad',ic:'squad',max:4,d:l=>`+${2*l} starting soldiers`},
     {id:'second',n:'Second in Command',ic:'crown',max:1,cost:3,cap:1,d:()=>'Every commander rank also gives +2% damage and +1 squad limit'}]},
+  doctrine:{n:'Doctrine',col:'#b07aff',nodes:[
+    {id:'spec',n:'Specialist',ic:'book',max:3,d:l=>`Build set bonuses are ${10*l}% stronger`},
+    {id:'discip',n:'Discipline',ic:'shield',max:3,d:l=>`Rare and epic relics cost ${2*l}% / ${3*l}% less damage`},
+    {id:'rscholar',n:'Relic Scholar',ic:'relic',max:2,cost:2,d:l=>`Boss relic offers lean harder toward your build (${40+10*l}% per slot)`},
+    {id:'doctr',n:'Field Doctrine',ic:'flag',max:2,cost:2,d:l=>`Your strongest build counts as ${l} extra piece${l>1?'s':''}`},
+    {id:'collect',n:'Collector',ic:'crown',max:1,cost:2,d:()=>'Epic relics show up once you own 1 piece of each of their builds'},
+    {id:'master',n:'Masterwork',ic:'relic',max:1,cost:3,cap:1,d:()=>'Start every run with a random rare relic'},
+    {id:'inf_doc',n:'Endless Study',ic:'book',inf:1,d:l=>`Set bonuses +${dimL(l).toFixed(1)}% stronger${l>10?' (past level 10 each level adds less)':''}`}]},
   logistics:{n:'Logistics',col:'#ffc531',nodes:[
     {id:'wagon',n:'Bigger Wagon',ic:'chest',max:2,cost:2,d:l=>`Gus stocks ${l} more minor relic${l>1?'s':''}`},
     {id:'rsdeal',n:'Restock Deals',ic:'dice',max:3,d:l=>`Restocks cost ${20*l}% less`},
     {id:'bounty',n:'Bounty Office',ic:'coin',max:3,d:l=>`Bosses pay ${25*l}% more coins`},
     {id:'relichunt',n:'Relic Hunter',ic:'relic',max:1,cost:2,d:()=>'Boss relic screens offer 4 choices'},
+    {id:'armc',n:'Armory Contracts',ic:'coin',max:3,d:l=>`Armory upgrades cost ${8*l}% less`},
+    {id:'kit',n:'Starting Purse',ic:'coin',max:3,d:l=>`Start every run with ${40*l} coins`},
     {id:'supnet',n:'Supply Network',ic:'chest',max:1,cost:3,cap:1,d:()=>'Every liberated region gives a free field upgrade'}]},
   heat:{n:'Heat',col:'#ff6b3d',nodes:[
     {id:'hdmg',n:'Battle Hardened',ic:'fire',max:3,d:l=>`+${l}% damage for every Heat level you run`},
@@ -993,6 +1003,7 @@ function newRun(cl=null){
   R.hm={};R.heat=heatVal();if(R.heat)for(const h of HEAT)if(save.heatSel[h.id])R.hm[h.id]=1;
   const m=R.mods;m.coin*=1+.15*R.heat;if(R.hm.haste)m.zsp*=1.25;if(R.hm.tyrant)m.bossHp*=1.5;if(R.hm.fragile)m.armor*=1.5;if(R.hm.norr)R.rerolls=0;
   const cm=R.cmd=CMDS[save.cmd]?save.cmd:'sarge';
+  R.coins+=40*T('kit');if(T('master')){const rr=RELICS.filter(x=>x.syn&&!x.syn.includes(' '));R.relics.push(pick(rr).id)}
   if(cm==='sarge'){R.n+=3;m.dmg*=1.05}
   else if(cm==='quarter'){R.rerolls+=1;R.chest+=40}
   else if(cm==='pyro'){R.plv.inc=2;m.burn+=.16;m.burnX=2;m.dmg*=.8}
@@ -2460,7 +2471,7 @@ function treeScreen(){
   show(`<h2>Skill Tree</h2><p class="pts"><b>${pts}</b>point${pts===1?'':'s'} to spend</p>
   <div class="rank"><b>Rank ${save.rank}</b><div class="prog"><i style="width:${save.xp/rankNeed(save.rank)*100}%"></i></div><span class="hint">next point</span></div>
   
-  <div class="tabs" style="--n:4">${Object.keys(TREE).map(k=>`<button class="${treeTab===k?'on':''}" data-a="ttab" data-k="${k}">${TREE[k].n==='Firepower'?'Fire':TREE[k].n==='Logistics'?'Supply':TREE[k].n}</button>`).join('')}</div>
+  <div class="tabs" style="--n:4">${Object.keys(TREE).map(k=>`<button class="${treeTab===k?'on':''}" data-a="ttab" data-k="${k}">${TREE[k].n==='Firepower'?'Fire':TREE[k].n==='Logistics'?'Supply':TREE[k].n==='Command'?'Officers':TREE[k].n}</button>`).join('')}</div>
   <div class="rows tree">${rows}</div>${evo}
   <div class="duo"><button class="ghost" data-a="treset">Reset tree</button><button class="ghost" data-a="menu">Back</button></div>`);
 }
@@ -2589,7 +2600,7 @@ const ARMORY=[
   {id:'a_cap',n:'Extra Bunks',ic:'squad',c:50,d:'+4 squad limit, filled',f:()=>{R.capBonus+=4;R.n+=4}},
   {id:'a_arm',n:'Kevlar Vests',ic:'shield',c:70,d:'Lose 5% fewer soldiers',f:()=>R.mods.armor*=.95},
   {id:'a_coin',n:'Loot Bags',ic:'coin',c:45,d:'+8% coins',f:()=>R.mods.coin*=1.08}];
-const armLv=id=>(R.arm&&R.arm[id])||0, armCost=it=>Math.round(it.c*Math.pow(1.4,armLv(it.id))*(1-.07*synTier('gold'))*(R.gear.haggler?.8:1)*(R.cl!=null?1+.05*R.cl:1+.15*Math.max(0,R.sectorIdx-1)));
+const armLv=id=>(R.arm&&R.arm[id])||0, armCost=it=>Math.round(it.c*Math.pow(1.4,armLv(it.id))*(1-.08*T('armc'))*(1-.07*synTier('gold'))*(R.gear.haggler?.8:1)*(R.cl!=null?1+.05*R.cl:1+.15*Math.max(0,R.sectorIdx-1)));
 const armRow=it=>{const c=armCost(it),l=armLv(it.id);return `<div class="row">${icon(it.ic,'#9cd8ff')}<div class="txt"><b>${it.n}${l?' · Lv '+l:''}</b><span>${hl(it.d)} each time${l?` · now ${it.id==='a_cap'?'+'+4*l+' limit':it.id==='a_arm'?'−'+Math.round(100-100*.95**l)+'% losses':'+'+Math.round((Math.pow(it.id==='a_dmg'?1.06:it.id==='a_rate'?1.05:1.08,l)-1)*100)+'%'}`:''}</span></div><button data-a="arm" data-k="${it.id}" ${wallet()<c?'disabled':''}>● ${c}</button></div>`};
 const spent=c=>{if(R.gear.payroll){R.spentAcc=(R.spentAcc||0)+c;while(R.spentAcc>=100){R.spentAcc-=100;R.capBonus+=3;R.n+=3}}};
 
@@ -2612,13 +2623,13 @@ function synCount(){const c={};for(const a in SYNT)c[a]=0;const add=(k,v)=>{for(
   for(const id of R.relics)add('r:'+id,1);
   for(const id in R.gear)add('g:'+id,1);
   for(const id in (R.arm||{}))add('a:'+id,Math.floor(R.arm[id]/2));
-  add('c:'+R.cmd,1);return c}
+  add('c:'+R.cmd,1);if(T('doctr')){let b=null;for(const a in c)if(c[a]>0&&(!b||c[a]>c[b]))b=a;if(b)c[b]+=T('doctr')}return c}
 const synN=a=>{const now=performance.now();if(!R.synC||now-(R.synT||0)>400){R.synC=synCount();R.synT=now}return R.synC[a]||0};
-const synTier=a=>{const n=synN(a);return n>=7?3:n>=5?2:n>=3?1:0};
+const synTier=a=>{const n=synN(a);return (n>=7?3:n>=5?2:n>=3?1:0)*(1+.1*T('spec')+.01*dimL(T('inf_doc')))};
 const armTotal=()=>Object.values(R.arm||{}).reduce((a,b)=>a+b,0);
 // global damage: set bonuses + synergy relics that depend on the squad's state
 function synDmg(){let m=1;const s=R.stillT||0,hold=s>1,post=s<2;
-  for(const x of R.relics){const d=relDef(x);if(d&&d.syn)m*=d.syn.includes(' ')?.88:.92}
+  for(const x of R.relics){const d=relDef(x);if(d&&d.syn)m*=d.syn.includes(' ')?.88+.03*T('discip'):.92+.02*T('discip')}
   if(hold)m*=1+.1*synTier('fort');
   m*=1+.004*R.n*synTier('horde');
   m*=1+.015*Math.max(0,capN()-R.n)*synTier('last');
@@ -2649,10 +2660,10 @@ const pay=c=>{spent(c);const fc=Math.min(R.chest,c);R.chest-=fc;R.coins-=c-fc};
 let relicOpts=[];
 function relicScreen(){
   state='relic';skillBtn.hidden=pauseBtn.hidden=true;
-  {const n=3+T('relichunt')+(T('firewalk')&&R.heat>=4?1:0),c=synCount(),pool=RELICS.filter(x=>!R.relics.includes(x.id)&&(!x.syn||!x.syn.includes(' ')||x.syn.split(' ').every(a=>c[a]>=2)||Math.random()<.08)),top=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,2).filter(a=>c[a]>=2);
+  {const n=3+T('relichunt')+(T('firewalk')&&R.heat>=4?1:0),c=synCount(),pool=RELICS.filter(x=>!R.relics.includes(x.id)&&(!x.syn||!x.syn.includes(' ')||x.syn.split(' ').every(a=>c[a]>=(T('collect')?1:2))||Math.random()<.08)),top=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,2).filter(a=>c[a]>=2);
     // each slot leans toward your build (40% chance to draw from relics that fit it), otherwise anything goes
     const fitP=pool.filter(x=>x.syn&&x.syn.split(' ').some(a=>top.includes(a)));relicOpts=[];
-    for(let i=0;i<n;i++){const left=pool.filter(x=>!relicOpts.includes(x)),lf=fitP.filter(x=>!relicOpts.includes(x));if(!left.length)break;relicOpts.push(pick(lf.length&&Math.random()<.4?lf:left))}}
+    for(let i=0;i<n;i++){const left=pool.filter(x=>!relicOpts.includes(x)),lf=fitP.filter(x=>!relicOpts.includes(x));if(!left.length)break;relicOpts.push(pick(lf.length&&Math.random()<.4+.1*T('rscholar')?lf:left))}}
   const legOk=R.cl!=null?R.cl>=11:(R.bossIdx||0)>=5,lg=shuffle(LEGEND.filter(x=>!R.relics.includes(x.id)));if(legOk&&lg.length){relicOpts=relicOpts.slice(0,relicOpts.length-1);relicOpts.push(lg[0])}
   if(!relicOpts.length){forkScreen();return}
   show(`<h2>Boss relic</h2><p class="sub">The boss dropped something. Every relic has a price, and you keep it for the whole run.</p><div class="rows">${relicOpts.map((x,i)=>`<button class="perk" style="--rc:${relRar(x)[1]}" data-a="relic" data-k="${i}">${icon(x.ic||'relic',relRar(x)[1])}<span><em class="rar">${relRar(x)[0]}${save.relicSeen[x.id]?'':' · New'}</em>${x.n}<small class="good">▲ ${hl(x.up)}</small>${x.dn?`<small class="bad">▼ ${hl(x.dn)}</small>`:''}${fl('r:'+x.id)}</span></button>`).join('')}</div>
