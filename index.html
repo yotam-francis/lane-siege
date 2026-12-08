@@ -651,7 +651,7 @@ let recovered=0;
 if(save.pending){recovered=save.pending.xp||0;save.xp+=recovered;save.best=Math.max(save.best,save.pending.dist);save.pending=null}
 const dimL=l=>l<=10?l:10+20*Math.log(1+(l-10)/20);
 const capBase=()=>30+6*T('barr')+(T('legion')?20:0)+Math.floor(dimL(T('inf_squad')));
-const capN=()=>capBase()+(R&&R.live?R.capBonus+(R.gear&&R.gear.payroll?Math.min(15,Math.floor((R.coins+R.chest)/30)):0):0), overN=()=>Math.floor(capN()*1.5);
+const capN=()=>capBase()+(R&&R.live?R.capBonus:0), overN=()=>Math.floor(capN()*1.5);
 const heatVal=()=>heatOpen()?HEAT.filter(h=>save.heatSel[h.id]).reduce((a,h)=>a+h.p,0):0;
 const ownedTW=()=>Object.keys(TEMP).filter(wUnlocked);
 persist();applyCos();
@@ -1355,7 +1355,8 @@ function update(dt){
   R.speed=Math.min(140,85*(1+d*.08));R.dist+=R.speed*dt/10;stat('dist',R.speed*dt/10);R.scroll+=R.speed*dt;
   if(keys.ArrowLeft||keys.a)R.tx-=280*dt;if(keys.ArrowRight||keys.d)R.tx+=280*dt;
   const cr=crowdR(R.n);R.tx=clamp(R.tx,cr,W-cr);
-  const slide=R.sector.ice||R.ice[laneOf(R.x)]>0;R.x+=(R.tx-R.x)*Math.min(1,dt*(slide?2.6:14));
+  const slide=R.sector.ice||R.ice[laneOf(R.x)]>0;R.x+=(R.tx-R.x)*Math.min(1,dt*(slide?2.6:14)*(R.gear.boots?1.4:1));
+  if(R.gear.sling&&(R.slingT=(R.slingT==null?7:R.slingT)-dt)<=0){R.slingT=7;let best=null,bn=-1;const ys=sqY();for(const z of R.objs){if(z.k!=='enemy'||z.dead||z.y<30||z.y>ys-70)continue;let n=0;for(const q of R.objs)if(q.k==='enemy'&&!q.dead&&Math.abs(q.x-z.x)<50&&Math.abs(q.y-z.y)<50)n++;if(n>bn){bn=n;best=z}}if(best)explode(best.x,best.y,55,5*hsc()*R.mods.dmg,false)}
   R.cd=Math.max(0,R.cd-dt);R.shield=Math.max(0,R.shield-dt);R.screamT=Math.max(0,(R.screamT||0)-dt);R.darkT=Math.max(0,(R.darkT||0)-dt);
 
   // pacing director (after Left 4 Dead): build up, peak, fade, relax. It changes how often zombies come, not how strong they are
@@ -2535,6 +2536,7 @@ function forkScreen(){
   <h3>Intelligence</h3>${R.cl!=null?(CLV[R.cl+1]?`<div class="rows">${intel(CLV[R.cl+1].r,CLV[R.cl+1].boss,false,CLV[R.cl+1].s)}</div>`:''):`<div class="rows">${intel(F.a,REG[F.a].boss,F.elite==='a')}${intel(F.b,REG[F.b].boss,F.elite==='b')}</div>`}
   <h3>Recruits</h3><div class="row">${icon('squad','#7fb2ff')}<div class="txt"><b>${rn>0?'Recruit '+rn+' soldiers':'Expand the barracks'}</b><span>${R.noRecruit?'The Phoenix Feather forbids it until it burns':rn<=0?'Squad is full: +5 squad limit, filled with fresh recruits':'Price rises with every hire this run'}</span><i class="fl">"Volunteers, mostly. One of 'em's my nephew, so go easy."</i></div><button data-a="recruit" ${R.noRecruit||wallet<rc?'disabled':''}>● ${rc}</button></div>
   ${R.hm.aust?'':`<h3>Gus's wagon</h3><div class="rows">${R.shop.stock.map(shopRow).join('')}</div><button class="ghost" data-a="restock" ${wallet<restockCost()?'disabled':''}>Restock · ● ${restockCost()}</button>`}
+  <h3>Armory</h3><div class="rows">${ARMORY.map(armRow).join('')}</div>
   ${R.cl!=null?`<button class="big" data-a="nextstage">${bi('play','March on')}<small class="to">to ${REG[CLV[R.cl+1].r].n}</small></button>`:`<h3>Choose your road</h3><div class="rows">${road('a')}${road('b')}</div>`}`);
 }
 // intelligence: what waits on the next stage or road, shown in camp instead of announced mid-run
@@ -2551,7 +2553,16 @@ function buffState(){const L=[],s=R.stillT||0;
   if(R.mods.still)L.push({id:'skin',ic:'shield',c:'#9cc0ff',p:Math.min(1,s/1),on:s>1,msg:null});
   return L}
 function campIncome(){R.campInt=0;if(R.gear.bond)R.campInt+=Math.min(50,Math.floor(wallet()*.1));if(R.invest){R.campInt+=R.invest;R.invest=0}R.coins+=R.campInt}
-const pay=c=>{const fc=Math.min(R.chest,c);R.chest-=fc;R.coins-=c-fc};
+const ARMORY=[
+  {id:'a_dmg',n:'Hollow Points',ic:'dmg',c:60,d:'+6% damage',f:()=>R.mods.dmg*=1.06},
+  {id:'a_rate',n:'Oiled Bolts',ic:'rate',c:60,d:'+5% fire rate',f:()=>R.mods.rate*=1.05},
+  {id:'a_cap',n:'Extra Bunks',ic:'squad',c:50,d:'+4 squad limit, filled',f:()=>{R.capBonus+=4;R.n+=4}},
+  {id:'a_arm',n:'Kevlar Vests',ic:'shield',c:70,d:'Lose 5% fewer soldiers',f:()=>R.mods.armor*=.95},
+  {id:'a_coin',n:'Loot Bags',ic:'coin',c:45,d:'+8% coins',f:()=>R.mods.coin*=1.08}];
+const armLv=id=>(R.arm&&R.arm[id])||0, armCost=it=>Math.round(it.c*Math.pow(1.4,armLv(it.id))*(R.gear.haggler?.8:1)*(R.cl!=null?1+.05*R.cl:1+.15*Math.max(0,R.sectorIdx-1)));
+const armRow=it=>{const c=armCost(it),l=armLv(it.id);return `<div class="row">${icon(it.ic,'#9cd8ff')}<div class="txt"><b>${it.n}${l?' · Lv '+l:''}</b><span>${hl(it.d)} each time${l?` · now ${it.id==='a_cap'?'+'+4*l+' limit':it.id==='a_arm'?'−'+Math.round(100-100*.95**l)+'% losses':'+'+Math.round((Math.pow(it.id==='a_dmg'?1.06:it.id==='a_rate'?1.05:1.08,l)-1)*100)+'%'}`:''}</span></div><button data-a="arm" data-k="${it.id}" ${wallet()<c?'disabled':''}>● ${c}</button></div>`};
+const spent=c=>{if(R.gear.payroll){R.spentAcc=(R.spentAcc||0)+c;while(R.spentAcc>=100){R.spentAcc-=100;R.capBonus+=3;R.n+=3}}};
+const pay=c=>{spent(c);const fc=Math.min(R.chest,c);R.chest-=fc;R.coins-=c-fc};
 let relicOpts=[];
 function relicScreen(){
   state='relic';skillBtn.hidden=pauseBtn.hidden=true;
@@ -2577,9 +2588,12 @@ const GEAR=[
   {id:'plates',n:'Ceramic Plates',d:'Lose 30% fewer soldiers while a boss is on screen',ic:'shield',c:240},
   {id:'scav',n:'Scavenger Kit',d:'Crates give 2× XP and 5 coins',ic:'chest',c:180},
   {id:'scope',n:'Long Scopes',d:'Zombies in the far half of the road take +20% damage',ic:'goal',c:230},
+  {id:'tracer',n:'Tracer Rounds',d:'+15% damage to bosses',ic:'goal',c:190,f:()=>R.mods.bossDmg*=1.15},
+  {id:'boots',n:'Combat Boots',d:'Switch lanes 40% faster',ic:'rate',c:150},
+  {id:'sling',n:'Grenade Sling',d:'Every 7s, a grenade lands on the thickest crowd',ic:'rockets',c:230},
   {id:'bond',n:'Savings Bond',d:'At every camp, earn 10% interest on the coins you hold (up to 50)',ic:'coin',c:150},
   {id:'gilded',n:'Gilded Rounds',d:'+1% damage for every 15 coins you hold (up to +40%)',ic:'coin',c:200},
-  {id:'payroll',n:'Payroll',d:'+1 squad limit for every 30 coins you hold (up to +15)',ic:'coin',c:180},
+  {id:'payroll',n:'Payroll',d:'Every 100 coins you spend: +3 squad limit, filled',ic:'coin',c:180},
   {id:'bounty',n:'Bounty Board',d:'Brutes, giants, bomb suits and elites pay +4 coins',ic:'coin',c:150},
   {id:'insure',n:'Insurance Policy',d:'Every soldier you lose refunds 2 coins',ic:'coin',c:140},
   {id:'haggler',n:'Coupon Book',d:'Merchant and restock prices −20%',ic:'coin',c:160}
@@ -2701,9 +2715,10 @@ panel.addEventListener('click',e=>{
   else if(a==='fork'){const id=R.fork[k],el=R.fork.elite===k;R.forkOpen=0;enterSector(id,el);resume()}
   else if(a==='campfire'){if(R.campDone)return;R.campDone=1;if(k==='rest'){R.n=Math.min(capN(),R.n+Math.ceil(capN()*.25));SFX.good();forkScreen()}else if(k==='forage'){R.coins+=25+15*(R.cl!=null?1+Math.floor(R.cl/3):R.sectorIdx);SFX.coin();forkScreen()}else perkPick('Drill')}
   else if(a==='buy'){const it=shopItem(k);if(!it)return;const c=price(it);
-    if(R.coins+R.chest>=c&&!R.shop.bought[k]&&(!it.ok||it.ok())){const fc=Math.min(R.chest,c);R.chest-=fc;R.coins-=c-fc;R.shop.bought[k]=1;R.shop.n=(R.shop.n||0)+1;stat('merchant');checkAch();SFX.coin();
+    if(R.coins+R.chest>=c&&!R.shop.bought[k]&&(!it.ok||it.ok())){spent(c);const fc=Math.min(R.chest,c);R.chest-=fc;R.coins-=c-fc;R.shop.bought[k]=1;R.shop.n=(R.shop.n||0)+1;stat('merchant');checkAch();SFX.coin();
       if(GEAR.includes(it)){R.gear[k]=1;if(it.f)it.f();if(k==='medkit')R.medkitReady=1;note('Minor relic: '+it.n,it.d,iconImg(it.ic,'#ffb020'),'#ffb020');reShop()}else if(!it.f())reShop()}}
-  else if(a==='restock'){const c=restockCost();if(R.coins+R.chest>=c){const fc=Math.min(R.chest,c);R.chest-=fc;R.coins-=c-fc;R.shop.stock=rollStock();R.shop.bought={};reShop()}}
+  else if(a==='arm'){const it=ARMORY.find(x=>x.id===k),c=it&&armCost(it);if(it&&wallet()>=c){pay(c);(R.arm||(R.arm={}))[k]=armLv(k)+1;it.f();SFX.coin();reShop()}}
+  else if(a==='restock'){const c=restockCost();if(R.coins+R.chest>=c){spent(c);const fc=Math.min(R.chest,c);R.chest-=fc;R.coins-=c-fc;R.shop.stock=rollStock();R.shop.bought={};reShop()}}
   else if(a==='shopleave'){if(R.forkOpen)forkScreen();else resume()}
   else if(a==='shopfork'){shopScreen()}
   else if(a==='resume')resume();
