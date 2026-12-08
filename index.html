@@ -376,13 +376,13 @@ const TREE={
     {id:'vet',n:'Veteran Squad',ic:'squad',max:4,d:l=>`+${2*l} starting soldiers`},
     {id:'second',n:'Second in Command',ic:'crown',max:1,cost:3,cap:1,d:()=>'Every commander rank also gives +2% damage and +1 squad limit'}]},
   doctrine:{n:'Doctrine',col:'#b07aff',nodes:[
-    {id:'spec',n:'Specialist',ic:'book',max:3,d:l=>`Bonuses for carrying lots of matching gear are ${10*l}% stronger`},
+    {id:'spec',n:'Relic Polish',ic:'book',max:3,d:l=>`Rare and epic relic bonuses are ${10*l}% stronger`},
     {id:'discip',n:'Discipline',ic:'shield',max:3,d:l=>`Rare and epic relics cost ${2*l}% / ${3*l}% less damage`},
-    {id:'rscholar',n:'Relic Scholar',ic:'relic',max:2,cost:2,d:l=>`Boss relics are more likely to suit what you carry (${40+10*l}% per slot)`},
-    {id:'doctr',n:'Field Doctrine',ic:'flag',max:2,cost:2,d:l=>`Whatever kind of gear you carry most counts as ${l} extra item${l>1?'s':''}`},
-    {id:'collect',n:'Collector',ic:'crown',max:1,cost:2,d:()=>'Epic relics show up once you carry one item of each kind they combine'},
+    {id:'rscholar',n:'Relic Scholar',ic:'relic',max:2,cost:2,d:l=>`Boss relic offers are more often rare or epic`},
+    {id:'doctr',n:'First Pick',ic:'flag',max:2,cost:2,d:l=>`Your first boss relic of each run offers ${l} more choice${l>1?'s':''}`},
+    {id:'collect',n:'Collector',ic:'crown',max:1,cost:2,d:()=>'Epic relics show up more often'},
     {id:'master',n:'Masterwork',ic:'relic',max:1,cost:3,cap:1,d:()=>'Start every run with a random rare relic'},
-    {id:'inf_doc',n:'Endless Study',ic:'book',inf:1,d:l=>`Bonuses for matching gear +${dimL(l).toFixed(1)}% stronger${l>10?' (past level 10 each level adds less)':''}`}]},
+    {id:'inf_doc',n:'Endless Study',ic:'book',inf:1,d:l=>`Rare and epic relic bonuses +${dimL(l).toFixed(1)}% stronger${l>10?' (past level 10 each level adds less)':''}`}]},
   logistics:{n:'Logistics',col:'#ffc531',nodes:[
     {id:'wagon',n:'Bigger Wagon',ic:'chest',max:2,cost:2,d:l=>`Gus stocks ${l} more minor relic${l>1?'s':''}`},
     {id:'rsdeal',n:'Restock Deals',ic:'dice',max:3,d:l=>`Restocks cost ${20*l}% less`},
@@ -602,29 +602,29 @@ const RELICS=[
   {id:'blood',n:'Blood Money',ic:'coin',up:'Every kill drops a coin',dn:'Recruiting costs twice as much'},
   {id:'heavy',n:'Heavy Pack',ic:'chest',up:'+1 weapon slot',dn:'−2 passive slots',f:(m,R)=>{R.wsB=1;R.psB=-2}}
 ,
-  {id:'bastion',n:'Bastion',ic:'shield',syn:'fort',up:'While you hold a lane: ×1.07 damage for every heavy, stationary weapon, armor piece or fortification you carry',dn:'−8% damage'},
-  {id:'sandbag',n:'Sandbag Line',ic:'shield',syn:'fort',up:'While you hold a lane: ×0.94 soldier losses for every heavy, stationary weapon, armor piece or fortification you carry',dn:'−8% damage'},
-  {id:'slip',n:'Slipstream',ic:'rate',syn:'blitz',up:'For 2s after a lane switch: ×1.07 damage for every fast-moving weapon, perk or gear you carry',dn:'−8% damage'},
-  {id:'afterb',n:'Afterburner',ic:'rate',syn:'blitz',up:'Each lane switch builds a stack (up to 5): +2% fire rate per stack for every fast-moving weapon, perk or gear you carry. Holding 3s clears it',dn:'−8% damage'},
-  {id:'wildfire',n:'Wildfire',ic:'fire',syn:'fire',up:'Burns deal ×1.12 damage for every fire weapon, perk or relic you carry',dn:'−8% damage'},
-  {id:'cinder',n:'Cinder Heart',ic:'fire',syn:'fire',up:'Burning zombies take ×1.06 damage from everything for every fire weapon, perk or relic you carry',dn:'−8% damage'},
-  {id:'permafrost',n:'Permafrost',ic:'moon',syn:'frost',up:'Chilled zombies take ×1.07 damage for every cold weapon, perk or relic you carry',dn:'−8% damage'},
-  {id:'shatter',n:'Shatter',ic:'moon',syn:'frost',up:'Chilled zombies burst when they die, dealing 8% of their health to the crowd for every cold weapon, perk or relic you carry',dn:'−8% damage'},
-  {id:'chainrx',n:'Chain Reaction',ic:'rockets',syn:'boom',up:'Explosions deal ×1.08 damage for every explosive weapon, perk or relic you carry',dn:'−8% damage'},
-  {id:'payload',n:'Payload',ic:'rockets',syn:'boom',up:'Explosions are 6% wider for every explosive weapon, perk or relic you carry, and zombies they kill can blow up again',dn:'−8% damage'},
-  {id:'numbers',n:'Strength in Numbers',ic:'squad',syn:'horde',up:'+0.15% damage per soldier for every gate, recruiting or squad-size item you carry',dn:'−8% damage'},
-  {id:'conscript',n:'Conscription',ic:'squad',syn:'horde',up:'Blue gates give +8% soldiers for every gate, recruiting or squad-size item you carry',dn:'−8% damage'},
-  {id:'martyr',n:'Martyrdom',ic:'heart',syn:'last',up:'Every soldier lost this stage: +0.4% damage for every desperate-measures relic or gear you carry',dn:'−8% damage'},
-  {id:'secondw',n:'Second Wind',ic:'heart',syn:'last',up:'Under 40% squad: ×0.9 soldier losses for every desperate-measures relic or gear you carry',dn:'−8% damage'},
-  {id:'profiteer',n:'War Profiteer',ic:'coin',syn:'gold',up:'+1% damage per Armory level you have bought, for every money item you carry',dn:'−8% damage'},
-  {id:'midas',n:'Midas Touch',ic:'coin',syn:'gold',up:'×1.05 coins and a 1% chance per kill to drop 5 coins, both for every money item you carry',dn:'−8% damage'},
-  {id:'overcharge',n:'Overcharge',ic:'tesla',syn:'storm',up:'Arcs and bounces deal ×1.1 damage for every lightning, chain or bounce item you carry',dn:'−8% damage'},
-  {id:'static',n:'Static Field',ic:'tesla',syn:'storm',up:'Every 2s, a bolt jumps between zombies once for every lightning, chain or bounce item you carry',dn:'−8% damage'},
-  {id:'apex',n:'Apex Predator',ic:'goal',syn:'hunt',up:'Big zombies, elites and bosses take ×1.08 damage for every big-game weapon, perk or gear you carry',dn:'−8% damage'},
-  {id:'trophy',n:'Trophy Rack',ic:'crown',syn:'hunt',up:'Every boss killed this run: +1% damage for every big-game weapon, perk or gear you carry',dn:'−8% damage'},
-  {id:'thermal',n:'Thermal Shock',ic:'fire',syn:'fire frost',up:'Zombies both burning and chilled take +4% damage × your fire pieces × your cold pieces',dn:'−12% damage'},
-  {id:'citadel',n:'Mobile Citadel',ic:'shield',syn:'fort blitz',up:'+1% damage × your stationary pieces × your fast-moving pieces',dn:'−12% damage'},
-  {id:'warchest',n:'War Chest',ic:'coin',syn:'gold horde',up:'Every Armory purchase also brings one fresh soldier for every gate or squad-size item you carry',dn:'−12% damage'}
+  {id:'bastion',n:'Bastion',ic:'shield',syn:'fort',up:'While you hold a lane: +7% damage for every second held (up to 10s)',dn:'−8% damage'},
+  {id:'sandbag',n:'Sandbag Line',ic:'shield',syn:'fort',up:'While you hold a lane: lose 4% fewer soldiers for every second held (up to 50%)',dn:'−8% damage'},
+  {id:'slip',n:'Slipstream',ic:'rate',syn:'blitz',up:'For 2s after a lane switch: +10% damage for every switch in the last 10s',dn:'−8% damage'},
+  {id:'afterb',n:'Afterburner',ic:'rate',syn:'blitz',up:'Each lane switch adds a stack (up to 5): +8% fire rate per stack. Holding a lane for 3s clears them',dn:'−8% damage'},
+  {id:'wildfire',n:'Wildfire',ic:'fire',syn:'fire',up:'Burns deal +3% damage for every burning zombie on screen',dn:'−8% damage'},
+  {id:'cinder',n:'Cinder Heart',ic:'fire',syn:'fire',up:'Burning zombies take +25% damage from everything',dn:'−8% damage'},
+  {id:'permafrost',n:'Permafrost',ic:'moon',syn:'frost',up:'Chilled zombies take +2% damage for every chilled zombie on screen',dn:'−8% damage'},
+  {id:'shatter',n:'Shatter',ic:'moon',syn:'frost',up:'Chilled zombies burst when they die, hitting the zombies around them for 30% of their health',dn:'−8% damage'},
+  {id:'chainrx',n:'Chain Reaction',ic:'rockets',syn:'boom',up:'Explosions deal +10% damage for every explosion in the last 3s (up to 10)',dn:'−8% damage'},
+  {id:'payload',n:'Payload',ic:'rockets',syn:'boom',up:'Explosions are 25% wider, and zombies they kill can blow up again',dn:'−8% damage'},
+  {id:'numbers',n:'Strength in Numbers',ic:'squad',syn:'horde',up:'+0.5% damage for every soldier in your squad',dn:'−8% damage'},
+  {id:'conscript',n:'Conscription',ic:'squad',syn:'horde',up:'Blue gates give 30% more soldiers',dn:'−8% damage'},
+  {id:'martyr',n:'Martyrdom',ic:'heart',syn:'last',up:'+1.5% damage for every soldier lost this stage',dn:'−8% damage'},
+  {id:'secondw',n:'Second Wind',ic:'heart',syn:'last',up:'Under 40% squad: lose half as many soldiers',dn:'−8% damage'},
+  {id:'profiteer',n:'War Profiteer',ic:'coin',syn:'gold',up:'+2% damage for every Armory upgrade you have bought',dn:'−8% damage'},
+  {id:'midas',n:'Midas Touch',ic:'coin',syn:'gold',up:'+25% coins, and every kill has a 3% chance to drop 5 more',dn:'−8% damage'},
+  {id:'overcharge',n:'Overcharge',ic:'tesla',syn:'storm',up:'Arcs and bounces deal +50% damage and jump to one more zombie',dn:'−8% damage'},
+  {id:'static',n:'Static Field',ic:'tesla',syn:'storm',up:'Every 2s, a bolt jumps between zombies: 2 jumps, plus 1 for every arc you landed in the last 5s (up to 12)',dn:'−8% damage'},
+  {id:'apex',n:'Apex Predator',ic:'goal',syn:'hunt',up:'Big zombies, elites and bosses take +4% damage for every one you have killed this stage (up to 15)',dn:'−8% damage'},
+  {id:'trophy',n:'Trophy Rack',ic:'crown',syn:'hunt',up:'+3% damage for every boss you have killed this run',dn:'−8% damage'},
+  {id:'thermal',n:'Thermal Shock',ic:'fire',syn:'fire frost',up:'Zombies that are burning and chilled at once take double damage',dn:'−12% damage'},
+  {id:'citadel',n:'Mobile Citadel',ic:'shield',syn:'fort blitz',up:'Your hold-a-lane bonuses last 2s after you switch lanes',dn:'−12% damage'},
+  {id:'warchest',n:'War Chest',ic:'coin',syn:'gold horde',up:'Every Armory upgrade also brings 3 fresh soldiers',dn:'−12% damage'}
 ];
 const rankNeed=l=>100+40*l;
 const CDX={walker:[300,1e9],swarmer:[300,1e9],runner:[200,1e9],crawler:[150,1e9],brute:[40,1e9],jugg:[40,1e9],giant:[40,1e9],elite:[25,1e9]},cdx=id=>CDX[id]||[100,1e9];
@@ -1076,8 +1076,9 @@ function addKill(o){
   stat('kill');if(R.boss&&o.y>0&&o.y<R.boss.y+160)brkAdd(R.boss,.015);if(o.zt==='brute')stat('brute');if(o.el){stat('elite');killZ('elite')}
   if(o.zt)killZ(o.zt);if(save.codex.r[R.regId])save.codex.r[R.regId].k++;R.secKills++;
   const cm=1;
-  if(rel('midas')&&Math.random()<.01*synN('gold')){R.coins+=5;float(o.x,o.y-14,'+5','#ffc531')}
-  if(rel('shatter')&&o.chill>0&&o.max){const sd=o.max*.08*synN('frost');for(const q of R.objs)if(q.k==='enemy'&&!q.dead&&q!==o&&Math.abs(q.x-o.x)<45&&Math.abs(q.y-o.y)<45)damage(q,sd,true,true);burst(o.x,o.y,'#cfefff',8,120)}
+  if(o.el||o.zt==='brute'||o.zt==='giant'||o.zt==='jugg')R.bigK=(R.bigK||0)+1;
+  if(rel('midas')&&Math.random()<.03){R.coins+=5;float(o.x,o.y-14,'+5','#ffc531')}
+  if(rel('shatter')&&o.chill>0&&o.max){const sd=o.max*.3*rs();for(const q of R.objs)if(q.k==='enemy'&&!q.dead&&q!==o&&Math.abs(q.x-o.x)<45&&Math.abs(q.y-o.y)<45)damage(q,sd,true,true);burst(o.x,o.y,'#cfefff',8,120)}
   if(rel('payload')&&o.boomKill&&Math.random()<.25&&!R.payD){R.payD=1;explode(o.x,o.y,30,o.max*.3,false,true);R.payD=0}
   if(R.gear.bounty&&(o.el||o.zt==='brute'||o.zt==='giant'||o.zt==='jugg')){R.coins+=4;float(o.x,o.y-14,'+4','#ffc531')}if(rel('blood'))R.coins++;R.coinFrac+=(o.coin*.28*(1+(comboMult()-1)*.4)*cm*synCoin()*R.mods.coin*(1+R.mods.pg))*R.secCoin;const w=Math.floor(R.coinFrac);R.coinFrac-=w;R.coins+=w;
   for(let i=0;i<Math.min(w,3);i++)if(R.flies.length<30)R.flies.push({x0:o.x,y0:o.y,t:-i*.06});
@@ -1142,13 +1143,14 @@ function spawnBoss(){
 }
 const bTier=()=>R.cl!=null?1+R.cl*.22:R.bossIdx;
 const sectorPool=()=>Object.keys(REG).filter(id=>id!=='outskirts'&&id!==R.regId&&regionOpen(id));
-function enterSector(id,elite){R.stChest=0;R.lostStage=0;
+function enterSector(id,elite){R.stChest=0;R.lostStage=0;R.bigK=0;
   R.secKills=0;R.sectorIdx++;R.regId=id;R.sector=REG[id];R.elite=elite;R.secCoin=elite?2:1;R.medkitReady=1;R.shop=null;R.shopSeen=0;R.ice=[0,0,0];
   save.bestSec=Math.max(save.bestSec,R.sectorIdx);if(R.warden)R.shield=Math.max(R.shield,R.wardS||3);
   SFX.sector();visitRegion(id);
 }
 
 function arc(from,dmg,n){
+  if(rel('overcharge'))n++;(R.arcTs||(R.arcTs=[])).push(R.t);
   let src=from;const hit=new Set([from]);
   for(let i=0;i<n;i++){let best=null,bd=110*110;
     for(const z of R.objs){if(z.k!=='enemy'||z.dead||hit.has(z))continue;const d2=(z.x-src.x)**2+(z.y-src.y)**2;if(d2<bd){bd=d2;best=z}}
@@ -1273,7 +1275,7 @@ function damage(o,dmg,pen,quiet){
     if(o.hp>0){if(thr('gh',70)){noise(.04,.05,o.val<0?900:2400+(1-o.hp/o.max)*3000,{type:'bandpass',q:4});if(o.val>0)tone(400+(1-o.hp/o.max)*500,.05,'sine',.02)};return}
     o.dead=true;
     if(o.val<0){if(rel('redgate')){R.n=Math.min(capN(),R.n+3);R.pop=.3}float(o.x,o.y,rel('redgate')?'+3':'Cleared','#fff');burst(o.x,o.y,'#ff8a80',16,160);SFX.click()}
-    else{if(rel('golden')){R.coins+=1+Math.round(o.val/4);R.xp+=Math.min(o.val,xpNeed()*.25)}stat('gate');if(o.mult)stat('mult');if(o.mult===3)stat('mult3');const b=R.n;R.n=Math.min(Math.max(R.n,overN()),o.mult?R.n*o.mult:R.n+Math.max(1,Math.round(o.val*R.mods.gateGain*(rel('conscript')?1+.08*synN('horde'):1))));const dv=R.n-b;
+    else{if(rel('golden')){R.coins+=1+Math.round(o.val/4);R.xp+=Math.min(o.val,xpNeed()*.25)}stat('gate');if(o.mult)stat('mult');if(o.mult===3)stat('mult3');const b=R.n;R.n=Math.min(Math.max(R.n,overN()),o.mult?R.n*o.mult:R.n+Math.max(1,Math.round(o.val*R.mods.gateGain*(rel('conscript')?1+.3*rs():1))));const dv=R.n-b;
       float(o.x,o.y,(o.mult?'×'+o.mult+'  ':'')+'+'+dv,o.mult?'#d8b4fe':C.blue);burst(o.x,o.y,o.mult?'#c084fc':'#9cc0ff',o.mult?30:20,200);SFX.good();R.pop=.45;hitstop(o.mult?.08:.03);if(o.mult)shake(4)}
     return}
   o.hp-=dmg;
@@ -1308,7 +1310,7 @@ function damage(o,dmg,pen,quiet){
   }
 }
 function explode(x,y,r,dmg,hurt,small){
-  r*=synBoomR();dmg*=synBoom();
+  r*=synBoomR();dmg*=synBoom();if(!small)(R.boomTs||(R.boomTs=[])).push(R.t);
   R.fx.push({x,y,r,l:small?.2:.35});if(!small&&r>=40){R.fx.push({boomspr:1,x,y,l:.6});decal(x,y,Math.min(22,r*.35),'#3a2a2e');if(Math.abs(y-sqY())<160)vib(25)}
   if(small){if(thr('rk',90))noise(.15,.12,1200);burst(x,y,'#ffb43a',5,r*2)}
   else{SFX.boom(x);shake(6);burst(x,y,'#ffb43a',14,r*3);burst(x,y,'#5a4a3a',8,r*1.5,3.5)}
@@ -1396,7 +1398,8 @@ function update(dt){
   if(keys.ArrowLeft||keys.a)R.tx-=280*dt;if(keys.ArrowRight||keys.d)R.tx+=280*dt;
   const cr=crowdR(R.n);R.tx=clamp(R.tx,cr,W-cr);
   const slide=R.sector.ice||R.ice[laneOf(R.x)]>0;R.x+=(R.tx-R.x)*Math.min(1,dt*(slide?2.6:14)*(R.gear.boots?1.4:1));
-  if(rel('static')&&(R.stT=(R.stT==null?2:R.stT)-dt)<=0){R.stT=2;const ys=sqY();let src=null,bd=1e9;for(const z of R.objs)if(z.k==='enemy'&&!z.dead&&z.y>20&&z.y<ys){const d2=(z.x-R.x)**2+(z.y-ys)**2;if(d2<bd){bd=d2;src=z}}if(src){damage(src,1.5*hsc()*R.mods.dmg*synArc(),true);arc(src,1.5*hsc()*R.mods.dmg,synN('storm'))}}
+  if((R.cntT=(R.cntT||0)-dt)<=0){R.cntT=.25;let b=0,c=0;for(const z of R.objs)if(z.k==='enemy'&&!z.dead&&z.y>-10){if(z.burn)b++;if(z.chill>0)c++}R.burnN=b;R.chillN=c}
+  if(rel('static')&&(R.stT=(R.stT==null?2:R.stT)-dt)<=0){R.stT=2;const ys=sqY();let src=null,bd=1e9;for(const z of R.objs)if(z.k==='enemy'&&!z.dead&&z.y>20&&z.y<ys){const d2=(z.x-R.x)**2+(z.y-ys)**2;if(d2<bd){bd=d2;src=z}}if(src){damage(src,1.5*hsc()*R.mods.dmg*synArc(),true);arc(src,1.5*hsc()*R.mods.dmg,Math.min(12,2+recent(R.arcTs,5)))}}
   if(R.gear.sling&&(R.slingT=(R.slingT==null?7:R.slingT)-dt)<=0){R.slingT=7;let best=null,bn=-1;const ys=sqY();for(const z of R.objs){if(z.k!=='enemy'||z.dead||z.y<30||z.y>ys-70)continue;let n=0;for(const q of R.objs)if(q.k==='enemy'&&!q.dead&&Math.abs(q.x-z.x)<50&&Math.abs(q.y-z.y)<50)n++;if(n>bn){bn=n;best=z}}if(best)explode(best.x,best.y,55,5*hsc()*R.mods.dmg,false)}
   R.cd=Math.max(0,R.cd-dt);R.shield=Math.max(0,R.shield-dt);R.screamT=Math.max(0,(R.screamT||0)-dt);R.darkT=Math.max(0,(R.darkT||0)-dt);
 
@@ -1444,8 +1447,8 @@ function update(dt){
   if(R.gear.flask&&R.n<capN()*.5&&(R.flT=(R.flT||0)+dt)>=3){R.flT=0;R.n++;R.pop=.2}
   if(R.mods.medic&&(R.medicT+=dt)>=R.mods.medic){R.medicT=0;if(R.n<capN()){R.n++;R.pop=.25}}
   // firing: every carried weapon, each on its own clock
-  {const ln=laneOf(R.x);if(ln!==R.lastLane){R.lastLane=ln;if(rel('steady')&&R.stillT>.6&&R.n>1){R.n--;float(R.x,sy-40,'-1','#ff9a9d')}R.stillT=0;if(rel('momentum'))R.momT=1.5;if(rel('afterb'))R.abSt=Math.min(5,(R.abSt||0)+1)}else{R.stillT+=dt;if(R.stillT>3)R.abSt=0}R.momT=Math.max(0,R.momT-dt)}
-  const zerk=rel('berserk')&&R.n<capN()*.4,dug=rel('steady')&&R.stillT>=3;
+  {const ln=laneOf(R.x);if(ln!==R.lastLane){R.lastLane=ln;if(rel('steady')&&R.stillT>.6&&R.n>1){R.n--;float(R.x,sy-40,'-1','#ff9a9d')}R.prevStill=R.stillT;R.swT=R.t;(R.swTs||(R.swTs=[])).push(R.t);R.stillT=0;if(rel('momentum'))R.momT=1.5;if(rel('afterb'))R.abSt=Math.min(5,(R.abSt||0)+1)}else{R.stillT+=dt;if(R.stillT>3)R.abSt=0}R.momT=Math.max(0,R.momT-dt)}
+  const zerk=rel('berserk')&&R.n<capN()*.4,dug=rel('steady')&&holdT()>=3;
   const base=synDmg()*R.mods.dmg*(1+R.mods.pd)*(R.gear.gilded?1+Math.min(.4,Math.floor(wallet()/15)*.01):1)*(1+.005*T('otrain')*(R.crank||0))*(zerk?1.5:1)*(dug?1.6:1)*(R.cmd==='laststand'?1+(.02+(R.lsB||0))*Math.max(0,capN()-R.n):1)*(R.cmd==='tycoon'?1+(.01+(R.tyB||0))*Math.floor((R.coins+R.chest)/10):1);
   const rateM=synRate()*R.mods.rate*(1+R.mods.pr)*(R.mods.mrate&&R.stillT<2?1+R.mods.mrate:1)*(zerk?2:1)*(R.momT>0?1.7:1)*(rel('momentum')&&R.stillT>3?.7:1);let shot=0;
   const fire=(src,wp,bps,dmg0,bt,rifle)=>{const vcap=wp.cap||45,over=Math.max(1,bps/vcap);src.acc=(src.acc||0)+Math.min(bps,vcap)*dt;const dmg=dmg0*over;
@@ -2409,7 +2412,7 @@ function stageClear(){
   forkScreen();
 }
 function advanceStage(){
-  R.cl++;R.lostStage=0;const L=CLV[R.cl];R.dist=0;R.objs=[];R.bul=[];R.hz=[];R.boss=null;R.bossCalled=0;R.nextBoss=1e9;R.regId=L.r;R.sector=REG[L.r];R.dOff=L.off;R.ease=[.8,1.5,1.9][L.i]||1;R.bease=[.6,1.2,1.8][L.i]||1;
+  R.cl++;R.lostStage=0;R.bigK=0;const L=CLV[R.cl];R.dist=0;R.objs=[];R.bul=[];R.hz=[];R.boss=null;R.bossCalled=0;R.nextBoss=1e9;R.regId=L.r;R.sector=REG[L.r];R.dOff=L.off;R.ease=[.8,1.5,1.9][L.i]||1;R.bease=[.6,1.2,1.8][L.i]||1;
   R.ice=[0,0,0];R.stChest=0;R.shopSeen=0;R.shop=null;R.medkitReady=1;R.forkOpen=0;R.campMode=0;R.laneT=[1.2,.6,1.6];R.patT=5;if(R.warden)R.shield=R.wardS||3;R.screamT=0;R.darkT=0;
   visitRegion(L.r);SFX.sector();resume();
 }
@@ -2623,44 +2626,45 @@ function synCount(){const c={};for(const a in SYNT)c[a]=0;const add=(k,v)=>{for(
   for(const id of R.relics)add('r:'+id,1);
   for(const id in R.gear)add('g:'+id,1);
   for(const id in (R.arm||{}))add('a:'+id,Math.floor(R.arm[id]/2));
-  add('c:'+R.cmd,1);if(T('doctr')){let b=null;for(const a in c)if(c[a]>0&&(!b||c[a]>c[b]))b=a;if(b)c[b]+=T('doctr')}return c}
+  add('c:'+R.cmd,1);return c}
 const synN=a=>{const now=performance.now();if(!R.synC||now-(R.synT||0)>400){R.synC=synCount();R.synT=now}return R.synC[a]||0};
-const synTier=a=>{const n=synN(a);return (n>=7?3:n>=5?2:n>=3?1:0)*(1+.1*T('spec')+.01*dimL(T('inf_doc')))};
+const synTier=a=>{const n=synN(a);return n>=7?3:n>=5?2:n>=3?1:0};
 const armTotal=()=>Object.values(R.arm||{}).reduce((a,b)=>a+b,0);
-// global damage: set bonuses + synergy relics that depend on the squad's state
-function synDmg(){let m=1;const s=R.stillT||0,hold=s>1,post=s<2;
+// relic strength (skill tree), recent-event counters, and the effects themselves
+const rs=()=>1+.1*T('spec')+.01*dimL(T('inf_doc'));
+const recent=(arr,win)=>{if(!arr)return 0;while(arr.length&&R.t-arr[0]>win)arr.shift();return arr.length};
+const holdT=()=>rel('citadel')&&R.t-(R.swT||-9)<2?Math.max(R.stillT||0,R.prevStill||0):(R.stillT||0);
+function synDmg(){let m=1;const s=holdT(),hold=s>1,post=(R.stillT||0)<2,k=rs();
   for(const x of R.relics){const d=relDef(x);if(d&&d.syn)m*=d.syn.includes(' ')?.88+.03*T('discip'):.92+.02*T('discip')}
   if(hold)m*=1+.1*synTier('fort');
   m*=1+.004*R.n*synTier('horde');
   m*=1+.015*Math.max(0,capN()-R.n)*synTier('last');
-  if(rel('bastion')&&hold)m*=Math.pow(1.07,synN('fort'));
-  if(rel('slip')&&post)m*=Math.pow(1.07,synN('blitz'));
-  if(rel('numbers'))m*=1+.0015*R.n*synN('horde');
-  if(rel('martyr'))m*=1+.004*(R.lostStage||0)*synN('last');
-  if(rel('profiteer'))m*=1+.01*armTotal()*synN('gold');
-  if(rel('trophy'))m*=1+.01*(R.bossKills||0)*synN('hunt');
-  if(rel('citadel'))m*=1+.01*synN('fort')*synN('blitz');
+  if(rel('bastion')&&hold)m*=1+.07*k*Math.min(10,s);
+  if(rel('slip')&&post)m*=1+.1*k*Math.min(8,recent(R.swTs,10));
+  if(rel('numbers'))m*=1+.005*k*R.n;
+  if(rel('martyr'))m*=1+.015*k*(R.lostStage||0);
+  if(rel('profiteer'))m*=1+.02*k*armTotal();
+  if(rel('trophy'))m*=1+.03*k*(R.bossKills||0);
   return m}
-function synRate(){let m=1;const s=R.stillT||0;if(s<2)m*=1+.12*synTier('blitz');if(rel('afterb'))m*=1+.02*(R.abSt||0)*synN('blitz');return m}
-function synLoss(){let m=1;const hold=(R.stillT||0)>1;if(hold)m*=1-.1*synTier('fort');if(rel('sandbag')&&hold)m*=Math.pow(.94,synN('fort'));if(rel('secondw')&&R.n<capN()*.4)m*=Math.pow(.9,synN('last'));return m}
-// damage a specific target takes
-function synTarget(o){let m=1;const burn=!!o.burn,chill=o.chill>0,big=o.k==='boss'||o.el||o.zt==='brute'||o.zt==='giant'||o.zt==='jugg';
-  if(burn){m*=1+.08*synTier('fire');if(rel('cinder'))m*=Math.pow(1.06,synN('fire'))}
-  if(chill){m*=1+.1*synTier('frost');if(rel('permafrost'))m*=Math.pow(1.07,synN('frost'))}
-  if(burn&&chill&&rel('thermal'))m*=1+.04*synN('fire')*synN('frost');
-  if(big){m*=1+.12*synTier('hunt');if(rel('apex'))m*=Math.pow(1.08,synN('hunt'))}
+function synRate(){let m=1;if((R.stillT||0)<2)m*=1+.12*synTier('blitz');if(rel('afterb'))m*=1+.08*rs()*(R.abSt||0);return m}
+function synLoss(){let m=1;const s=holdT(),hold=s>1;if(hold)m*=1-.1*synTier('fort');if(rel('sandbag')&&hold)m*=Math.max(.5,1-.04*rs()*s);if(rel('secondw')&&R.n<capN()*.4)m*=Math.max(.25,1-.5*rs());return m}
+function synTarget(o){let m=1;const burn=!!o.burn,chill=o.chill>0,big=o.k==='boss'||o.el||o.zt==='brute'||o.zt==='giant'||o.zt==='jugg',k=rs();
+  if(burn){m*=1+.08*synTier('fire');if(rel('cinder'))m*=1+.25*k}
+  if(chill){m*=1+.1*synTier('frost');if(rel('permafrost'))m*=1+.02*k*(R.chillN||0)}
+  if(burn&&chill&&rel('thermal'))m*=1+k;
+  if(big){m*=1+.12*synTier('hunt');if(rel('apex'))m*=1+.04*k*Math.min(15,R.bigK||0)}
   return m}
-const synBurn=()=>(1+.25*synTier('fire'))*(rel('wildfire')?Math.pow(1.12,synN('fire')):1);
-const synBoom=()=>(1+.15*synTier('boom'))*(rel('chainrx')?Math.pow(1.08,synN('boom')):1);
-const synBoomR=()=>(1+.08*synTier('boom'))*(rel('payload')?1+.06*synN('boom'):1);
-const synArc=()=>(1+.2*synTier('storm'))*(rel('overcharge')?Math.pow(1.1,synN('storm')):1);
-const synCoin=()=>(1+.15*synTier('gold'))*(rel('midas')?Math.pow(1.05,synN('gold')):1);
+const synBurn=()=>(1+.25*synTier('fire'))*(rel('wildfire')?1+.03*rs()*(R.burnN||0):1);
+const synBoom=()=>(1+.15*synTier('boom'))*(rel('chainrx')?1+.1*rs()*Math.min(10,recent(R.boomTs,3)):1);
+const synBoomR=()=>(1+.08*synTier('boom'))*(rel('payload')?1.25:1);
+const synArc=()=>(1+.2*synTier('storm'))*(rel('overcharge')?1+.5*rs():1);
+const synCoin=()=>(1+.15*synTier('gold'))*(rel('midas')?1+.25*rs():1);
 const relRar=x=>x.leg?['Legendary relic','#ff7ad9']:x.syn&&x.syn.includes(' ')?['Epic relic','#b07aff']:x.syn?['Rare relic','#4aa8ff']:['Relic','#ffb020'];
 const pay=c=>{spent(c);const fc=Math.min(R.chest,c);R.chest-=fc;R.coins-=c-fc};
 let relicOpts=[];
 function relicScreen(){
   state='relic';skillBtn.hidden=pauseBtn.hidden=true;
-  {const n=3+T('relichunt')+(T('firewalk')&&R.heat>=4?1:0),c=synCount(),pool=RELICS.filter(x=>!R.relics.includes(x.id)&&(!x.syn||!x.syn.includes(' ')||x.syn.split(' ').every(a=>c[a]>=(T('collect')?1:2))||Math.random()<.08)),top=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,2).filter(a=>c[a]>=2);
+  {const n=3+T('relichunt')+(T('firewalk')&&R.heat>=4?1:0)+(R.relPicked?0:T('doctr')),c=synCount(),pool=RELICS.filter(x=>!R.relics.includes(x.id)&&(!x.syn||!x.syn.includes(' ')||x.syn.split(' ').every(a=>c[a]>=(T('collect')?1:2))||Math.random()<.08)),top=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,2).filter(a=>c[a]>=2);
     // each slot leans toward your build (40% chance to draw from relics that fit it), otherwise anything goes
     const fitP=pool.filter(x=>x.syn&&x.syn.split(' ').some(a=>top.includes(a)));relicOpts=[];
     for(let i=0;i<n;i++){const left=pool.filter(x=>!relicOpts.includes(x)),lf=fitP.filter(x=>!relicOpts.includes(x));if(!left.length)break;relicOpts.push(pick(lf.length&&Math.random()<.4+.1*T('rscholar')?lf:left))}}
@@ -2785,7 +2789,7 @@ panel.addEventListener('click',e=>{
   if(a==='treset'){save.tree={};save.skill=null;persist();treeScreen();return}
   if(a==='cosbuy'){const [c2,id]=k.split(':'),it=COS[c2].items[id];if(it.m&&save.medals>=it.m&&!save.cosOwn[k]&&(!it.req||it.req())){save.medals-=it.m;save.cosOwn[k]=1;save.cos[c2]=id;applyCos();persist();SFX.good()}styleScreen();return}
   if(a==='cossel'){const [c2,id]=k.split(':');if(cosOpen(c2,id)){save.cos[c2]=id;applyCos();persist()}styleScreen();return}
-  if(a==='relic'){if(+k>=0){const x=relicOpts[+k];R.relics.push(x.id);if(x.f)x.f(R.mods,R);save.relicSeen[x.id]=1;toast('Relic: '+x.n,'#ffb020')}if(R.shopRet){R.shopRet=0;shopScreen()}else forkScreen();return}
+  if(a==='relic'){if(+k>=0){const x=relicOpts[+k];R.relics.push(x.id);R.relPicked=1;if(x.f)x.f(R.mods,R);save.relicSeen[x.id]=1;toast('Relic: '+x.n,'#ffb020')}if(R.shopRet){R.shopRet=0;shopScreen()}else forkScreen();return}
   if(a==='saves'){state='saves';persist();const code=btoa(unescape(encodeURIComponent(JSON.stringify(save))));show(`<h2>Transfer save</h2><p class="sub">Copy this code and paste it into Lane Siege on another device or browser. Loading a code replaces the progress here.</p><textarea id="svout" readonly style="width:100%;box-sizing:border-box;height:70px;border-radius:14px;border:2px solid var(--ink2);background:var(--ink);color:var(--text);font:12px monospace;padding:8px;user-select:text;-webkit-user-select:text;touch-action:auto;resize:none">${code}</textarea><button class="big" data-a="svcopy">Copy my code</button><textarea id="svin" placeholder="Paste a save code here" style="width:100%;box-sizing:border-box;height:70px;border-radius:14px;border:2px solid var(--ink2);background:var(--ink);color:var(--text);font:12px monospace;padding:8px;user-select:text;-webkit-user-select:text;touch-action:auto;resize:none"></textarea><p class="sub" id="svmsg"></p><button class="ghost" data-a="svload">Load pasted code</button><button class="ghost" data-a="menu">Back</button>`);return}
   if(a==='svcopy'){const t=document.getElementById('svout'),m=document.getElementById('svmsg');const ok=()=>{m.textContent='Copied.'};if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(ok,()=>{t.select();document.execCommand('copy');ok()});else{t.select();document.execCommand('copy');ok()}return}
   if(a==='svload'){const m=document.getElementById('svmsg');try{const s=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('svin').value.replace(/\s/g,'')))));if(!s||typeof s!=='object'||s.up===undefined)throw 0;localStorage.setItem('lanesiege',JSON.stringify(s));location.reload()}catch(e){m.textContent='That code is not a valid Lane Siege save.'}return}
@@ -2816,7 +2820,7 @@ panel.addEventListener('click',e=>{
   else if(a==='buy'){const it=shopItem(k);if(!it)return;const c=price(it);
     if(R.coins+R.chest>=c&&!R.shop.bought[k]&&(!it.ok||it.ok())){spent(c);const fc=Math.min(R.chest,c);R.chest-=fc;R.coins-=c-fc;R.shop.bought[k]=1;R.shop.n=(R.shop.n||0)+1;stat('merchant');checkAch();SFX.coin();
       if(GEAR.includes(it)){R.gear[k]=1;if(it.f)it.f();if(k==='medkit')R.medkitReady=1;note('Minor relic: '+it.n,it.d,iconImg(it.ic,'#ffb020'),'#ffb020');reShop()}else if(!it.f())reShop()}}
-  else if(a==='arm'){const it=ARMORY.find(x=>x.id===k),c=it&&armCost(it);if(it&&wallet()>=c){pay(c);(R.arm||(R.arm={}))[k]=armLv(k)+1;it.f();if(rel('warchest')){const g=synN('horde');R.capBonus+=g;R.n+=g}SFX.coin();reShop()}}
+  else if(a==='arm'){const it=ARMORY.find(x=>x.id===k),c=it&&armCost(it);if(it&&wallet()>=c){pay(c);(R.arm||(R.arm={}))[k]=armLv(k)+1;it.f();if(rel('warchest')){R.capBonus+=3;R.n+=3}SFX.coin();reShop()}}
   else if(a==='restock'){const c=restockCost();if(R.coins+R.chest>=c){spent(c);const fc=Math.min(R.chest,c);R.chest-=fc;R.coins-=c-fc;R.shop.stock=rollStock();R.shop.bought={};reShop()}}
   else if(a==='shopleave'){if(R.forkOpen)forkScreen();else resume()}
   else if(a==='shopfork'){shopScreen()}
