@@ -1046,7 +1046,7 @@ function newRun(cl=null){
   if(T('ascend'))m.dmg*=1.1;m.dmg*=1+.015*dimL(T('inf_fire'));R.lastLane=1;R.stillT=0;R.momT=0;
   perkPick('Pick your first upgrade');if((save.cruns||0)<=3&&R.cl!=null||(save.cruns||0)<=1)toast('Max a weapon and own its partner passive to evolve it','#ffe27a');
 }
-const easeFor=i=>((save.cruns||0)<4?[.5,.65,.85]:[.6,.8,.95])[i]||1;
+const easeFor=i=>((save.cruns||0)<4?[.5,.65,.8,.82,.88,.94]:[.6,.8,.95,.9,.95,1])[i]||1;
 const bDist=()=>R.boss&&R.bdF!=null?R.bdF:R.dist;
 const diff=()=>(bDist()+(R.dOff||0))/520;
 // campaign stages grow exponentially; Endless ramps by boss count
