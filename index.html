@@ -1040,7 +1040,11 @@ const runEarnings=()=>Math.round(((R.dist+(R.runDist||0))/10+R.kills*.5+50*R.bos
 function checkpoint(){if(R&&['play','paused','perk','shop','fork','deal','relic'].includes(state)){save.pending={xp:runEarnings(),dist:R.dist};persist()}}
 function float(x,y,txt,c){R.floats.push({x,y,txt,c,l:1})}
 function burst(x,y,c,n,sp,sz){for(let i=0;i<n;i++){const a=rand(0,6.28),v=rand(.3,1)*(sp||120);R.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rand(.35,.7),c,s:sz||rand(1.6,3)})}}
-function loss(v){if(R.shield>0)return;R.lossAcc+=v*synLoss()*(ST().assist?.65:1)*R.mods.armor*(R.mods.still&&R.stillT>1?Math.pow(.84,R.mods.still):1)*(R.gear.plates&&R.boss&&!R.boss.dead?.7:1)*(rel('bulwark')?.7:1);const w=Math.floor(R.lossAcc);if(w>0){R.lossAcc-=w;R.n-=w;R.lostStage=(R.lostStage||0)+w;if(R.gear.insure)R.coins+=2*w;R.hurt=.25;shake(Math.min(8,2+w*.4));kick(Math.min(4,1+w*.3));if(R.dir){R.dir.I+=w*6;R.lastHurtT=R.t}SFX.hurt();burst(R.x,sqY(),C.uni,Math.min(w*2,14),140)}}
+const LOSSN={enemy:'zombies reaching the squad',gate:'red gates',wall:'walls',wire:'barbed wire',toxic:'toxic spills',barrel:'barrels',mine:'mines',hazard:'boss attacks',boss:'the boss up close',other:'stray blasts'};
+function lossSrc(){const sy=sqY();let nb=null,bd=1e9;for(const o of R.objs){if(o.dead)continue;const d2=(o.x-R.x)**2+(o.y-sy)**2;if(d2<bd){bd=d2;nb=o}}
+  if(R.boss&&R.hz.length)return 'hazard';if(bd<75*75&&nb)return nb.k==='enemy'?(nb.zt&&ZT[nb.zt]?'z:'+nb.zt:'enemy'):LOSSN[nb.k]?nb.k:'other';return R.hz.length?'hazard':'other'}
+function lossNote(k,v){(R.lossBy||(R.lossBy={}))[k]=(R.lossBy[k]||0)+v}
+function loss(v){if(R.shield>0)return;lossNote(lossSrc(),v);R.lossAcc+=v*synLoss()*(ST().assist?.65:1)*R.mods.armor*(R.mods.still&&R.stillT>1?Math.pow(.84,R.mods.still):1)*(R.gear.plates&&R.boss&&!R.boss.dead?.7:1)*(rel('bulwark')?.7:1);const w=Math.floor(R.lossAcc);if(w>0){R.lossAcc-=w;R.n-=w;R.lostStage=(R.lostStage||0)+w;if(R.gear.insure)R.coins+=2*w;R.hurt=.25;shake(Math.min(8,2+w*.4));kick(Math.min(4,1+w*.3));if(R.dir){R.dir.I+=w*6;R.lastHurtT=R.t}SFX.hurt();burst(R.x,sqY(),C.uni,Math.min(w*2,14),140)}}
 function toast(txt,c){if(R)R.toasts.push({txt,c:c||'#fff',l:3.2})}
 // just-in-time teaching: shown once per save, skipped for players who already know the game
 function tip(k,txt,c){const T2=save.tips||(save.tips={});if(T2[k])return;T2[k]=1;if((save.cruns||0)>6||(save.best||0)>3000)return;if(R)(R.tipQ||(R.tipQ=[])).push({txt,c:c||'#ffe27a',l:2.6,tip:1})}
@@ -1528,7 +1532,7 @@ function update(dt){
     if(o.k==='ally'){if(o.y<-40){o.dead=true;continue}const z=R.objs.find(z=>z.k==='enemy'&&!z.dead&&Math.abs(z.x-o.x)<14&&Math.abs(z.y-o.y)<14);if(z){damage(z,o.dmg,true);o.dead=true;burst(o.x,o.y,'#8fd8ff',5,90)}continue}
     if(o.k==='gate'){
       if(!o.done&&o.y>=sy){o.done=o.dead=true;
-        if(o.val<0&&Math.abs(R.x-o.x)<o.w/2){const lost=Math.min(R.n,Math.ceil(-o.val*o.hp/o.max*R.mods.armor*(rel('golden')?1.5:1)));R.n-=lost;float(R.x,sy-50,'-'+lost,C.red);
+        if(o.val<0&&Math.abs(R.x-o.x)<o.w/2){const lost=Math.min(R.n,Math.ceil(-o.val*o.hp/o.max*R.mods.armor*(rel('golden')?1.5:1)));R.n-=lost;lossNote('gate',lost);float(R.x,sy-50,'-'+lost,C.red);
           burst(o.x,o.y,'#ff8a80',18,180);SFX.bad();shake(4);R.hurt=.25;R.combo=0;R.comboTier=0}}
       continue;
     }
@@ -2661,6 +2665,7 @@ const synBoom=()=>(1+.15*synTier('boom'))*(rel('chainrx')?1+.1*rs()*Math.min(10,
 const synBoomR=()=>(1+.08*synTier('boom'))*(rel('payload')?1.25:1);
 const synArc=()=>(1+.2*synTier('storm'))*(rel('overcharge')?1+.5*rs():1);
 const synCoin=()=>(1+.15*synTier('gold'))*(rel('midas')?1+.25*rs():1);
+const rarPick=L=>{const wt=x=>x.leg?1:!x.syn?6:x.syn.includes(' ')?(.8+.4*T('rscholar')+(T('collect')?.8:0)):3+.5*T('rscholar');let s=0;for(const x of L)s+=wt(x);let r=Math.random()*s;for(const x of L){r-=wt(x);if(r<=0)return x}return L[L.length-1]};
 const relRar=x=>x.leg?['Legendary relic','#ff7ad9']:x.syn&&x.syn.includes(' ')?['Epic relic','#b07aff']:x.syn?['Rare relic','#4aa8ff']:['Relic','#ffb020'];
 const pay=c=>{spent(c);const fc=Math.min(R.chest,c);R.chest-=fc;R.coins-=c-fc};
 let relicOpts=[];
@@ -2669,7 +2674,7 @@ function relicScreen(){
   {const n=3+T('relichunt')+(T('firewalk')&&R.heat>=4?1:0)+(R.relPicked?0:T('doctr')),c=synCount(),pool=RELICS.filter(x=>!R.relics.includes(x.id)&&(!x.syn||!x.syn.includes(' ')||x.syn.split(' ').every(a=>c[a]>=(T('collect')?1:2))||Math.random()<.08)),top=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,2).filter(a=>c[a]>=2);
     // each slot leans toward your build (40% chance to draw from relics that fit it), otherwise anything goes
     const fitP=pool.filter(x=>x.syn&&x.syn.split(' ').some(a=>top.includes(a)));relicOpts=[];
-    for(let i=0;i<n;i++){const left=pool.filter(x=>!relicOpts.includes(x)),lf=fitP.filter(x=>!relicOpts.includes(x));if(!left.length)break;relicOpts.push(pick(lf.length&&Math.random()<.4+.1*T('rscholar')?lf:left))}}
+    for(let i=0;i<n;i++){const left=pool.filter(x=>!relicOpts.includes(x)),lf=fitP.filter(x=>!relicOpts.includes(x));if(!left.length)break;relicOpts.push(rarPick(lf.length&&Math.random()<.4+.1*T('rscholar')?lf:left))}}
   const legOk=R.cl!=null?R.cl>=11:(R.bossIdx||0)>=5,lg=shuffle(LEGEND.filter(x=>!R.relics.includes(x.id)));if(legOk&&lg.length){relicOpts=relicOpts.slice(0,relicOpts.length-1);relicOpts.push(lg[0])}
   if(!relicOpts.length){forkScreen();return}
   show(`<h2>Boss relic</h2><p class="sub">The boss dropped something. Every relic has a price, and you keep it for the whole run.</p><div class="rows">${relicOpts.map((x,i)=>`<button class="perk" style="--rc:${relRar(x)[1]}" data-a="relic" data-k="${i}">${icon(x.ic||'relic',relRar(x)[1])}<span><em class="rar">${relRar(x)[0]}${save.relicSeen[x.id]?'':' · New'}</em>${x.n}<small class="good">▲ ${hl(x.up)}</small>${x.dn?`<small class="bad">▼ ${hl(x.dn)}</small>`:''}${fl('r:'+x.id)}</span></button>`).join('')}</div>
@@ -2759,6 +2764,8 @@ function gameOver(retreat){musicStop();
   setTimeout(()=>show(`<h1>${retreat?(R.cl!=null?'Abandoned':'Retreated'):(R.cl!=null?'Run over':'Overrun')}</h1><div class="stats"><span>${Math.floor(R.dist+(R.runDist||0))} m</span><span>${R.cl!=null?'Stage '+(R.cl+1)+' / 24':'Sector '+R.sectorIdx}</span><span>Bosses ${R.bossKills}</span></div>
   <p class="sub">${CMDS[R.cmd].n}${R.heat?' · Heat '+R.heat:''}</p>${hc?`<p class="gain">Heat ${R.heat} cleared!</p>`:''}
   ${R.cl!=null?`<p class="sub">The run ended in ${REG[R.regId].n}, stage ${CLV[R.cl].s+1}. ${R.boss?R.boss.def.n+' had '+Math.ceil(R.boss.hp/R.boss.max*100)+'% health left.':Math.max(0,Math.ceil(CLV[R.cl].len-R.dist))+' m short of the boss.'}</p><p class="hint">Furthest ever: ${bestStage()>=0?REG[CLV[bestStage()].r].n+' '+(CLV[bestStage()].s+1):'none yet'}</p>`:''}
+  ${(()=>{const L=Object.entries(R.lossBy||{}).sort((a,b)=>b[1]-a[1]).slice(0,3).filter(x=>x[1]>=1);if(!L.length)return '';const tot=Object.values(R.lossBy).reduce((a,b)=>a+b,0);
+    return `<div class="rows"><div class="row">${icon('heart','#ff8a8a')}<div class="txt"><b>Where your soldiers went</b>${L.map(([k,v])=>`<span>${Math.round(v/tot*100)}% · ${k.startsWith('z:')?ZT[k.slice(2)].n+'s reaching the squad':LOSSN[k]||k}</span>`).join('')}</div></div></div>`})()}
   ${nb?'<p class="sub">New best distance</p>':''}<p class="gain">+${xp} XP</p>${assistTip}
   ${R.cl!=null?`<button class="big" data-a="camprun">New run</button><button class="ghost" data-a="map">Map</button>`:'<button class="big" data-a="play">Run again</button>'}
   <div class="rank"><b>Rank ${save.rank}</b><div class="prog"><i style="width:${save.xp/rankNeed(save.rank)*100}%"></i></div><span class="hint">${save.xp}/${rankNeed(save.rank)}</span></div>
