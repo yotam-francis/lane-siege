@@ -140,6 +140,7 @@ button .to{flex-basis:100%;display:block;font-family:var(--body);font-weight:800
 .node.boss{overflow:visible}.node img{width:58px;height:58px;object-fit:cover;object-position:50% 30%;border-radius:50%;transform:scale(1.25)}
 .camphead{position:relative;margin:-20px -18px 2px;border-bottom:3px solid var(--ink2);flex-shrink:0}
 .camphead img{display:block;width:100%;height:150px;object-fit:cover;object-position:center 40%}
+.panel button.big[data-a=nextstage]{position:sticky;bottom:0;z-index:2;box-shadow:0 -10px 18px #1c1029,0 5px 0 var(--ink2)}
 .camphead .cap{position:absolute;left:0;right:0;bottom:0;text-align:center;padding:26px 0 6px;background:linear-gradient(#1c102900,#1c1029d0)}
 .camphead h2{color:#fff6ea}.camphead p{margin:0;font-weight:800;font-size:13px;color:#fff6ea;text-shadow:0 2px 0 var(--ink2)}
 .camphead .glow{position:absolute;left:50%;top:53%;width:130px;height:130px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#ffb02070,#ffb02000 65%);pointer-events:none}
@@ -602,19 +603,19 @@ const RELICS=[
   {id:'blood',n:'Blood Money',ic:'coin',up:'Every kill drops a coin',dn:'Recruiting costs twice as much'},
   {id:'heavy',n:'Heavy Pack',ic:'chest',up:'+1 weapon slot',dn:'−2 passive slots',f:(m,R)=>{R.wsB=1;R.psB=-2}}
 ,
-  {id:'bastion',n:'Bastion',ic:'shield',syn:'fort',up:'While you hold a lane: +7% damage for every second held (up to 10s)',dn:'Switching lanes: −20% damage for 2s'},
+  {id:'bastion',n:'Bastion',ic:'shield',syn:'fort',up:'While you hold a lane: +7% damage for every second held (up to 10s)',dn:'Switching lanes: −35% damage for 2s'},
   {id:'sandbag',n:'Sandbag Line',ic:'shield',syn:'fort',f:(m,R)=>{R.capBonus-=10;R.n=Math.min(R.n,capN())},up:'While you hold a lane: lose 4% fewer soldiers for every second held (up to 50%)',dn:'−10 squad limit'},
-  {id:'slip',n:'Slipstream',ic:'rate',syn:'blitz',up:'For 2s after a lane switch: +10% damage for every switch in the last 10s',dn:'Holding a lane over 3s: −20% damage'},
-  {id:'afterb',n:'Afterburner',ic:'rate',syn:'blitz',up:'Each lane switch adds a stack (up to 5): +8% fire rate per stack. Holding a lane for 3s clears them',dn:'−15% damage while holding a lane'},
+  {id:'slip',n:'Slipstream',ic:'rate',syn:'blitz',up:'For 2s after a lane switch: +10% damage for every switch in the last 10s',dn:'Holding a lane over 3s: −35% damage'},
+  {id:'afterb',n:'Afterburner',ic:'rate',syn:'blitz',up:'Each lane switch adds a stack (up to 5): +8% fire rate per stack. Holding a lane for 3s clears them',dn:'−25% damage while holding a lane'},
   {id:'wildfire',n:'Wildfire',ic:'fire',syn:'fire',f:m=>m.zsp*=1.1,up:'Burns deal +3% damage for every burning zombie on screen',dn:'Zombies move 10% faster'},
   {id:'cinder',n:'Cinder Heart',ic:'fire',syn:'fire',up:'Burning zombies take +25% damage from everything',dn:'Zombies that are not burning take −15% damage'},
   {id:'permafrost',n:'Permafrost',ic:'moon',syn:'frost',up:'Chilled zombies take +2% damage for every chilled zombie on screen',dn:'Zombies that are not chilled take −15% damage'},
   {id:'shatter',n:'Shatter',ic:'moon',syn:'frost',up:'Chilled zombies burst when they die, hitting the zombies around them for 30% of their health',dn:'−12% fire rate'},
-  {id:'chainrx',n:'Chain Reaction',ic:'rockets',syn:'boom',up:'Explosions deal +10% damage for every explosion in the last 3s (up to 10)',dn:'−12% fire rate'},
+  {id:'chainrx',n:'Chain Reaction',ic:'rockets',syn:'boom',up:'Explosions deal +10% damage for every explosion in the last 3s (up to 10)',dn:'Barrels and mines cost twice as many soldiers'},
   {id:'payload',n:'Payload',ic:'rockets',syn:'boom',up:'Explosions are 25% wider, and zombies they kill can blow up again',dn:'−15% damage to bosses'},
   {id:'numbers',n:'Strength in Numbers',ic:'squad',syn:'horde',f:m=>m.gateGain*=.8,up:'+0.5% damage for every soldier in your squad',dn:'Blue gates give 20% fewer soldiers'},
   {id:'conscript',n:'Conscription',ic:'squad',syn:'horde',up:'Blue gates give 30% more soldiers',dn:'Red gates take 30% more'},
-  {id:'martyr',n:'Martyrdom',ic:'heart',syn:'last',f:m=>m.gateGain*=.75,up:'+1.5% damage for every soldier lost this stage',dn:'Blue gates give 25% fewer soldiers'},
+  {id:'martyr',n:'Martyrdom',ic:'heart',syn:'last',up:'+1.5% damage for every soldier lost this stage',dn:'Recruiting at camp costs twice as much'},
   {id:'secondw',n:'Second Wind',ic:'heart',syn:'last',up:'Under 40% squad: lose half as many soldiers',dn:'−15% damage while above 40% squad'},
   {id:'profiteer',n:'War Profiteer',ic:'coin',syn:'gold',f:m=>m.coin*=.8,up:'+2% damage for every Armory upgrade you have bought',dn:'−20% coins'},
   {id:'midas',n:'Midas Touch',ic:'coin',syn:'gold',up:'+25% coins, and every kill has a 3% chance to drop 5 more',dn:'Merchant prices +20%'},
@@ -965,7 +966,7 @@ const SFX={
   shot:()=>{},
   wep:k=>{if(!thr('w'+k,k==='minigun'?55:k==='flame'?140:k==='rifle'?75:90))return;(WSND[k]||WSND.rifle)();const kv={sniper:2.2,shotgun:1.2,rockets:.9,harpoon:1,mortar:.8}[k];if(kv&&R)kick(-kv)},
   hit:x=>{if(thr('hit',50))sx('hit',{x})},
-  crit:()=>{if(thr('crit',80))sx('crit',{wet:.2})},
+  crit:()=>{if(thr('crit',80)){const n=R&&R.t-(R.critT||-9)<.7?Math.min(12,(R.critN||0)+1):0;if(R){R.critN=n;R.critT=R.t}sx('crit',{wet:.2,rate:1+.045*n});if(n&&n%4===0){hitstop(.05);shake(2)}}},
   kill:()=>{if(thr('kill',40))sx('kill')},
   brute:()=>{sx('brute');thump(80,.25,.35)},
   boom:x=>{if(thr('boom',70)){sx('boom',{wet:.3,x});thump(65,.35,.5);duck(.5)}},
@@ -1043,7 +1044,7 @@ function newRun(cl=null){
 const bDist=()=>R.boss&&R.bdF!=null?R.bdF:R.dist;
 const diff=()=>(bDist()+(R.dOff||0))/520;
 // campaign stages grow exponentially; Endless ramps by boss count
-const stageMul=()=>R.cl!=null?Math.pow(1.075,R.cl)*Math.pow(1.1,Math.max(0,R.cl-11)):Math.pow(1.12,Math.max(0,(R.bossIdx||0)-1));
+const stageMul=()=>R.cl!=null?Math.pow(1.075,R.cl)*Math.pow(1.04,Math.min(12,Math.max(0,R.cl-5)))*Math.pow(1.08,Math.max(0,R.cl-17)):Math.pow(1.12,Math.max(0,(R.bossIdx||0)-1));
 const AFF={hulk:{n:'Hulking',c:'#ff5a5f'},swift:{n:'Swift',c:'#ffb020'},plated:{n:'Plated',c:'#9cc0ff'}};
 const rollAff=()=>{const t=R.cl!=null?R.cl-8:(R.bossIdx||0)-3;if(t<=0)return null;return Math.random()<Math.min(.35,.04*t)?pick(Object.keys(AFF)):null};
 const distMul=()=>Math.pow(1.2,(bDist()+(R.dOff||0))/500);
@@ -1053,11 +1054,11 @@ const runEarnings=()=>Math.round((R.ckpt?.7:1)*((R.dist+(R.runDist||0))/10+R.kil
 function checkpoint(){if(R&&['play','paused','perk','shop','fork','deal','relic'].includes(state)){save.pending={xp:runEarnings(),dist:R.dist};persist()}}
 function float(x,y,txt,c){R.floats.push({x,y,txt,c,l:1})}
 function burst(x,y,c,n,sp,sz){for(let i=0;i<n;i++){const a=rand(0,6.28),v=rand(.3,1)*(sp||120);R.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rand(.35,.7),c,s:sz||rand(1.6,3)})}}
-const LOSSN={enemy:'zombies reaching the squad',gate:'red gates',wall:'walls',wire:'barbed wire',toxic:'toxic spills',barrel:'barrels',mine:'mines',hazard:'boss attacks',boss:'the boss up close',other:'stray blasts'};
+const LOSSN={enemy:'zombies reaching the squad',blast:'explosions',gate:'red gates',wall:'walls',wire:'barbed wire',toxic:'toxic spills',barrel:'barrels',mine:'mines',hazard:'boss attacks',boss:'the boss up close',other:'other hazards'};
 function lossSrc(){const sy=sqY();let nb=null,bd=1e9;for(const o of R.objs){if(o.dead)continue;const d2=(o.x-R.x)**2+(o.y-sy)**2;if(d2<bd){bd=d2;nb=o}}
   if(R.boss&&R.hz.length)return 'hazard';if(bd<75*75&&nb)return nb.k==='enemy'?(nb.zt&&ZT[nb.zt]?'z:'+nb.zt:'enemy'):LOSSN[nb.k]?nb.k:'other';return R.hz.length?'hazard':'other'}
 function lossNote(k,v){(R.lossBy||(R.lossBy={}))[k]=(R.lossBy[k]||0)+v}
-function loss(v){if(R.shield>0)return;lossNote(lossSrc(),v);R.lossAcc+=v*synLoss()*(ST().assist?.65:1)*R.mods.armor*(R.mods.still&&R.stillT>1?Math.pow(.84,R.mods.still):1)*(R.gear.plates&&R.boss&&!R.boss.dead?.7:1)*(rel('bulwark')?.7:1);const w=Math.floor(R.lossAcc);if(w>0){R.lossAcc-=w;R.n-=w;R.lostStage=(R.lostStage||0)+w;if(R.gear.insure)R.coins+=2*w;R.hurt=.25;shake(Math.min(8,2+w*.4));kick(Math.min(4,1+w*.3));if(R.dir){R.dir.I+=w*6;R.lastHurtT=R.t}SFX.hurt();burst(R.x,sqY(),C.uni,Math.min(w*2,14),140)}}
+function loss(v,src){if(R.shield>0)return;lossNote(src||lossSrc(),v);R.lossAcc+=v*synLoss()*(ST().assist?.65:1)*R.mods.armor*(R.mods.still&&R.stillT>1?Math.pow(.84,R.mods.still):1)*(R.gear.plates&&R.boss&&!R.boss.dead?.7:1)*(rel('bulwark')?.7:1);const w=Math.floor(R.lossAcc);if(w>0){R.lossAcc-=w;R.n-=w;R.lostStage=(R.lostStage||0)+w;if(R.gear.insure)R.coins+=2*w;R.hurt=.25;shake(Math.min(8,2+w*.4));kick(Math.min(4,1+w*.3));if(R.dir){R.dir.I+=w*6;R.lastHurtT=R.t}SFX.hurt();burst(R.x,sqY(),C.uni,Math.min(w*2,14),140)}}
 function toast(txt,c){if(R)R.toasts.push({txt,c:c||'#fff',l:3.2})}
 // just-in-time teaching: shown once per save, skipped for players who already know the game
 function tip(k,txt,c){const T2=save.tips||(save.tips={});if(T2[k])return;T2[k]=1;if((save.cruns||0)>6||(save.best||0)>3000)return;if(R)(R.tipQ||(R.tipQ=[])).push({txt,c:c||'#ffe27a',l:2.6,tip:1})}
@@ -1088,7 +1089,7 @@ function addKill(o){
   if(R.dir&&o.y>sqY()-140)R.dir.I+=1.5;R.combo++;R.comboT=2.2;R.kills++;if(rel('reaper')&&R.kills%20===0){R.n=Math.min(overN(),R.n+2);R.pop=.25}
   const tier=Math.min(8,Math.floor(R.combo/10));
   if(tier>R.comboTier)R.comboTier=tier;
-  R.xp+=(o.zt==='brute'||o.zt==='jugg'||o.zt==='giant'?3:o.el?8:o.zt==='swarmer'?.4:.8)*(R.elite?1.5:1)*(R.hm.swarm?.75:1);while(R.xp>=xpNeed()){R.xp-=xpNeed();R.lvl++;R.lvlPend++}
+  R.xp+=(o.zt==='brute'||o.zt==='jugg'||o.zt==='giant'?3:o.el?8:o.zt==='swarmer'?.4:.8)*(R.elite?1.5:1)*(R.hm.swarm?.75:1)*(1+.12*(R.cl!=null?R.cl:2*Math.max(0,R.sectorIdx-1)));while(R.xp>=xpNeed()){R.xp-=xpNeed();R.lvl++;R.lvlPend++}
   if(false)R.objs.push({k:'ally',x:o.x,y:o.y,w:12,h:12,nohit:1,sp:-(R.speed+110),dmg:4*hsc(),def:Object.assign({},ZT.walker,{skin:'#8fd8ff'}),cloth:'#2a4a6a',seed:rand(0,6)});
   stat('kill');if(R.boss&&o.y>0&&o.y<R.boss.y+160)brkAdd(R.boss,.015);if(o.zt==='brute')stat('brute');if(o.el){stat('elite');killZ('elite')}
   if(o.zt)killZ(o.zt);if(save.codex.r[R.regId])save.codex.r[R.regId].k++;R.secKills++;
@@ -1153,7 +1154,7 @@ const PATTERNS={
   bait(){const c=ri(3);LANES.forEach((cx,i)=>{if(i===c){spawnGate(cx,goodVal()+4);spawnZombies(cx,5,-40)}else spawnGate(cx,badVal())})}
 };
 function spawnBoss(){R.bhT=null;R.bdF=R.dist;
-  R.bossIdx++;const id=R.cl!=null?CLV[R.cl].boss:R.sector.boss,def=BOSS[id],hp=(R.cl!=null?1100*Math.pow(1.17,R.cl)*Math.pow(1.14,Math.max(0,R.cl-11)):1500*Math.pow(2.1,R.bossIdx-1))*(R.cl!=null&&CLV[R.cl].s===2?1.35:1)*(1+.13*(R.heat||0))*(R.bease||1)*distMul()*def.hp*1.07*R.mods.bossHp*(R.elite?1.25:1)*(R.dd?2:1);
+  R.bossIdx++;const id=R.cl!=null?CLV[R.cl].boss:R.sector.boss,def=BOSS[id],hp=(R.cl!=null?1100*Math.pow(1.17,R.cl)*Math.pow(1.08,Math.max(0,R.cl-11)):1500*Math.pow(2.1,R.bossIdx-1))*(R.cl!=null&&CLV[R.cl].s===2?1.35:1)*(1+.13*(R.heat||0))*(R.bease||1)*distMul()*def.hp*1.07*R.mods.bossHp*(R.elite?1.25:1)*(R.dd?2:1);
   R.boss={k:'boss',id,def,x:W/2,tx:W/2,y:-70,w:200*(def.sc||1),h:80*(def.sc||1),hp,max:hp,phase:0,atkT:2.2,moveT:3,enr:45,wp:{dx:0,t:3},lunge:null,seed:0,atkFlash:0,dd:R.dd,brk:0,brkN:0,stun:0,rec:0,deck:[],last:null,remix:(R.heat||0)>=5};R.dd=0;
   R.objs.push(R.boss);R.bossT0=R.t;sx('boss',{wet:.5,v:.6});shake(4);
   const c=save.codex.b;if(!c[id]){c[id]={k:0}}
@@ -1251,7 +1252,7 @@ function updateBoss(o,dt,sy,cr){
   const L=o.lunge,hy=Hl*.2+o.h/2;
   if(L){
     if(L.st==='tele'){L.t-=dt;o.x+=rand(-1.5,1.5);if(L.t<=0)L.st='go'}
-    else if(L.st==='go'){o.y+=720*dt;if(o.y+o.h/2>=sy-8){L.st='back';shake(12);SFX.wall();if(!L.hit&&Math.abs(R.x-o.x)<o.w/2+cr*.3){L.hit=1;loss(10+4*bTier())}}}
+    else if(L.st==='go'){o.y+=720*dt;if(o.y+o.h/2>=sy-8){L.st='back';shake(12);SFX.wall();if(!L.hit&&Math.abs(R.x-o.x)<o.w/2+cr*.3){L.hit=1;loss(10+4*bTier(),'hazard')}}}
     else{o.y-=260*dt;if(o.y<=L.y0){o.y=L.y0;o.lunge=null;if(o.ramN>0){o.ramN--;o.x=o.tx=pick(LANES.filter(x=>Math.abs(x-o.x)>40));o.lunge={st:'tele',t:.6,y0:o.y,hit:0}}}}
     return;
   }
@@ -1259,15 +1260,15 @@ function updateBoss(o,dt,sy,cr){
   o.x+=Math.sign(o.tx-o.x)*Math.min(Math.abs(o.tx-o.x),(def.fast?150:70)*dt);
   if(o.enr>0){if(o.y<hy)o.y=Math.min(hy,o.y+60*dt);else{o.enr-=dt;if(o.enr<=0)SFX.roar()}}
   else if(o.y+o.h/2<sy-cr)o.y+=Math.min(30,8-o.enr*.8)*dt;
-  else{loss(15*(1+bTier()*.6)*dt);shake(2.5);R.combo=0;R.comboTier=0}
+  else{loss(15*(1+bTier()*.6)*dt,'boss');shake(2.5);R.combo=0;R.comboTier=0}
   if(o.y>=hy-5&&(o.atkT-=dt*(1+.35*o.phase)*(o.enr<0?Math.min(1.6,1-o.enr/40):1))<=0){o.atkT=2.2;bossAttack(o)}
 }
 function updateHazards(dt,sy,cr){
   for(const h of R.hz){
     h.t-=dt;if(h.t>0||h.done)continue;h.done=1;
     if(h.k==='slam'){shake(9);SFX.wall();for(let y=Hl*.3;y<Hl;y+=40)burst(h.lane*LW+LW/2+rand(-40,40),y,C.stone,2,120,3);
-      if(Math.abs(R.x-(h.lane*LW+LW/2))<LW/2+cr*.25)loss(h.dmg)}
-    else if(h.k==='spit'){if(h.mine)spawnMine(h.x,h.y);else{burst(h.x,sy,'#9fe05a',14,160);if(thr('spl',80))noise(.2,.2,1200);if(Math.abs(R.x-h.x)<h.r+cr*.5)loss(h.dmg)}}
+      if(Math.abs(R.x-(h.lane*LW+LW/2))<LW/2+cr*.25)loss(h.dmg,'hazard')}
+    else if(h.k==='spit'){if(h.mine)spawnMine(h.x,h.y);else{burst(h.x,sy,'#9fe05a',14,160);if(thr('spl',80))noise(.2,.2,1200);if(Math.abs(R.x-h.x)<h.r+cr*.5)loss(h.dmg,'hazard')}}
     else if(h.k==='shell'){explode(h.x,h.y,42,h.dmg,false,true)}
     else if(h.k==='frz'){R.ice[h.lane]=h.dur;burst(h.lane*LW+LW/2,sy,'#cfefff',18,160)}
   }
@@ -1334,7 +1335,7 @@ function explode(x,y,r,dmg,hurt,small){
   for(const o of R.objs){if(o.k==='gate'||o.nohit||o.dead)continue;
     const dx=Math.max(Math.abs(o.x-x)-o.w/2,0),dy=Math.max(Math.abs(o.y-y)-o.h/2,0);
     if(dx*dx+dy*dy<r*r){o.boomKill=1;damage(o,o.k==='boss'?dmg*.5:dmg,true);o.boomKill=0}}
-  const dy=sqY()-y,dx=R.x-x;if(hurt&&!R.mods.safeBoom&&dx*dx+dy*dy<(r+crowdR(R.n)*.5)**2)loss(4);
+  const dy=sqY()-y,dx=R.x-x;if(hurt&&!R.mods.safeBoom&&dx*dx+dy*dy<(r+crowdR(R.n)*.5)**2)loss(4,'barrel');
 }
 function useSkill(){
   if(!save.skill||R.noSkill||R.cd>0||state!=='play')return;
@@ -1379,7 +1380,7 @@ function statsScreen(){
   ${list('Passives',Object.entries(R.plv).map(([id,l])=>{const p=PASS.find(q=>q.id===id);return p.n+' '+pips(l)+' · '+p.v(l)}))}
   ${list('Field upgrades',Object.entries(R.fu||{}).map(([id,k])=>{const u=FIELD.find(x=>x.id===id);return u.n+' ×'+k+': '+u.d}))}
   ${list('Boss relics',R.relics.map(id=>{const q=relDef(id);return q.n+': ▲ '+q.up+(q.dn?'. ▼ '+q.dn:'')}))}
-  ${list('Minor relics',Object.keys(R.gear).map(id=>{const q=GEAR.find(z=>z.id===id);return q.n+' · '+q.d}))}
+  ${list('Gear',Object.keys(R.gear).map(id=>{const q=GEAR.find(z=>z.id===id);return q.n+' · '+q.d}))}
   <button class="big" data-a="resume">Resume</button><button class="ghost" data-a="pauseback">Back</button>`)}
 const muteBtn=()=>`<button class="ghost" data-a="settings">${bi('sound','Settings')}</button>`;
 let SETFROM='menu';
@@ -1454,7 +1455,7 @@ function update(dt){
     }
   }else{R.warn=0;
     if(R.boss.land){const ph=R.boss.hp/R.boss.max<.33?2:R.boss.hp/R.boss.max<.66?1:0;R.bhT=R.bhT||[1.5,2.3,3.1];
-      const tr=bTierS();for(let i=0;i<3;i++){if((R.bhT[i]-=dt)<=0){spawnZombies(LANES[i],1+Math.floor(rand(0,1.5+tr*.6)),-10);R.bhT[i]=rand(2.6,3.8)/(1+.3*ph)/(1+tr*.18)}}}}
+      const tr=bTierS();for(let i=0;i<3;i++){if((R.bhT[i]-=dt)<=0){spawnZombies(LANES[i],1+Math.floor(rand(0,1+tr*.4)),-10);R.bhT[i]=rand(3.6,5)/(1+.3*ph)/(1+tr*.12)}}}}
   for(const h of R.hz)if(h.k==='rush'&&h.t-dt<=0&&!h.done){h.done=1;for(let i=0;i<7;i++){const z=spawnZ('runner',h.lane*LW+LW/2+rand(-25,25),-20-i*22,false);z.sp=120*R.mods.zsp}}
   updateHazards(dt,sy,cr);
   {const G=R.gear,hs=(1+.7*d+.3*d*d)*distMul();R.riotT=Math.max(0,(R.riotT||0)-dt);
@@ -1554,16 +1555,16 @@ function update(dt){
     if(o.k==='mine'){if(o.fuse==null&&dx*dx+dy*dy<(cr+70)**2){o.fuse=.8;if(thr('beep',120))tone(1400,.08,'square',.05)}
       if(o.fuse!=null){if(Math.floor(o.fuse*10)!==Math.floor((o.fuse-dt)*10)&&thr('beep2',90))tone(o.fuse<.4?1800:1400,.05,'square',.04);o.fuse-=dt;
         if(o.fuse<=0){o.dead=true;const r=o.big?70:60;explode(o.x,o.y,r,7*hsc()*R.mods.barrel,false);const ex=Math.max(Math.abs(o.x-R.x)-cr*.5,0),ey=Math.max(Math.abs(o.y-sy)-cr*.5,0);
-          if(ex*ex+ey*ey<r*r&&!rel('demol')&&!R.mods.safeBoom){const l=Math.round((o.big?8:6)*(1+.1*bTierS())*(1-.08*T('eng')));loss(l);R.hurt=.3;shake(8)}continue}}}
+          if(ex*ex+ey*ey<r*r&&!rel('demol')&&!R.mods.safeBoom){const l=Math.round((o.big?8:6)*(1+.1*bTierS())*(1-.08*T('eng')));loss(l,'wall');R.hurt=.3;shake(8)}continue}}}
     if(o.k==='egg'){if((o.hatch-=dt)<=0||o.y>sy-150){o.dead=true;for(let i=0;i<4;i++)spawnZ('swarmer',o.x+rand(-14,14),o.y+rand(-8,8),false);burst(o.x,o.y,'#f0e6c8',10,120)}continue}
     if(o.k==='tag'){if(dx*dx+dy*dy<(cr+6)**2){o.dead=true;save.medals++;persist();note('Rare find: Golden Dog Tag','+1 medal',iconImg('crown','#ffd23d'),'#ffd23d');SFX.crate();hitstop(.08);burst(o.x,o.y,'#ffd23d',24,180)}continue}
     if(o.k==='chest'||o.k==='cart'){if(state==='play'&&dx*dx+dy*dy<(cr+4)**2){o.dead=true;if(o.k==='chest'){SFX.crate();perkPick('Elite chest')}else shopScreen()}continue}
     if(o.k==='wire'||o.k==='toxic'){if(touch){loss((o.k==='wire'?5*R.mods.wire*(1-.08*T('eng')):6)*dt);if(Math.random()<.2)burst(R.x+rand(-cr,cr),sy,o.k==='wire'?'#c9c9c9':'#9fe05a',1,60)}continue}
     if(touch){
       o.dead=true;R.combo=0;R.comboTier=0;
-      if(o.k==='enemy'){if(R.gear.riot&&R.riotT<=0){R.riotT=5;float(R.x,sy-40,'Blocked','#9cc0ff')}else if(R.gear.bayonet&&o.zt!=='brute'&&Math.random()<.35)burst(o.x,o.y,'#c9c9c9',5,90);else loss(o.pow);if(o.def.burst)explode(o.x,o.y,55,20*(1+d),false)}
-      else if(o.k==='barrel'){explode(o.x,o.y,60*Math.sqrt(R.mods.barrel),8*hsc()*R.mods.barrel);loss(4)}
-      else if(o.k==='mine'){explode(o.x,o.y,rel('demol')?70:45,5*hsc()*R.mods.barrel*(rel('demol')?2:1));if(!rel('demol'))loss(6*(1-.08*T('eng')))}
+      if(o.k==='enemy'){if(R.gear.riot&&R.riotT<=0){R.riotT=5;float(R.x,sy-40,'Blocked','#9cc0ff')}else if(R.gear.bayonet&&o.zt!=='brute'&&Math.random()<.35)burst(o.x,o.y,'#c9c9c9',5,90);else loss(o.pow,'z:'+o.zt);if(o.def.burst)explode(o.x,o.y,55,20*(1+d),false)}
+      else if(o.k==='barrel'){explode(o.x,o.y,60*Math.sqrt(R.mods.barrel),8*hsc()*R.mods.barrel);loss(4*(rel('chainrx')?2:1),'barrel')}
+      else if(o.k==='mine'){explode(o.x,o.y,rel('demol')?70:45,5*hsc()*R.mods.barrel*(rel('demol')?2:1));if(!rel('demol'))loss(6*(1-.08*T('eng'))*(rel('chainrx')?2:1),'mine')}
       else if(o.k==='wall'&&rel('demol')){explode(o.x,o.y,80,20*hsc(),false);SFX.wall()}
       else if(o.k==='wall'){loss(Math.ceil(o.hp/6)*R.mods.wallMul*(1-.08*T('eng')));SFX.wall();for(let i=0;i<6;i++)burst(o.x+rand(-40,40),o.y,C.stone,2,120,3)}
       else if(o.k==='crate'){float(o.x,o.y,'Smashed','#c7b6dc');burst(o.x,o.y,C.wood,12,140,3);SFX.hurt()}
@@ -2052,7 +2053,7 @@ function draw(){
       if(lvt)label(lvt,x+bs-4,by+bs-4,10,ev?'#ffd23d':'#fff');x+=bs+4}}
 
   Object.keys(R.gear).forEach((g,i)=>{const it=GEAR.find(x=>x.id===g),im=iconImg(it.ic,'#ffc531');if(im.complete&&im.naturalWidth){ctx.fillStyle='#2a1838cc';ctx.beginPath();ctx.arc(W-19-i*21,58,10,0,7);ctx.fill();ctx.drawImage(im,W-26-i*21,51,14,14)}});
-  label(Math.floor(R.dist)+' m',W/2,34,21,'#fff');if(R.cl!=null&&!R.boss){const L=CLV[R.cl];bar(W/2,48,110,R.dist/L.len,C.gold);label('Boss',W/2+66,51,11,'#ffb0b2',null,'left')}else label('Enemies ×'+((1+.7*diff()+.3*diff()**2)*distMul()).toFixed(1),W/2,51,11,'#ffb0b2');
+  label(Math.floor(R.dist)+' m',W/2,34,21,'#fff');if(R.cl!=null&&!R.boss){const L=CLV[R.cl];bar(W/2,48,110,R.dist/L.len,C.gold);label('Boss',W/2+66,51,11,'#ffb0b2',null,'left')}else label('Enemies ×'+((1+.7*diff()+.3*diff()**2)*distMul()*stageMul()).toFixed(1),W/2,51,11,'#ffb0b2');
   {const cs=17*(1+R.coinPulse*1.2);ctx.font=`${cs}px "Pixelify Sans",system-ui`;const tw=ctx.measureText(String(R.coins)).width,pw=tw+cs+20,L=W-10-pw;
     ctx.fillStyle='#2a1838dd';ctx.beginPath();ctx.roundRect(L,34-cs*.72,pw,cs*1.45,cs*.72);ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=2;ctx.stroke();
     coin(L+cs*.72,34,cs*.42);label(String(R.coins),L+cs*1.35,34,cs,C.gold,null,'left')}
@@ -2064,7 +2065,7 @@ function draw(){
   if(R.banner){const a=Math.min(1,R.banner.t*2,(2.6-R.banner.t)*4);ctx.globalAlpha=Math.max(0,a);
     ctx.fillStyle='#2a1838d8';ctx.beginPath();ctx.roundRect(24,Hl*.24-26,W-48,52,26);ctx.fill();ctx.strokeStyle=R.elite?C.tang||'#ff8a3d':'#fff6ea55';ctx.lineWidth=2.5;ctx.stroke();label(R.banner.a,W/2,Hl*.24,26,R.elite?'#ffb020':'#fff');ctx.globalAlpha=1}
   R.toasts.forEach((tt,i)=>{ctx.globalAlpha=Math.min(1,tt.l);label(tt.txt,W/2,Hl*.15+i*24,15,tt.c,'#000c')});ctx.globalAlpha=1;
-  R.notes.forEach((n,i)=>{const nw=196,nh=42,age=4.2-n.l,sl=1-Math.min(1,age*5),x=W-8-nw+sl*(nw+16),y=112+i*48;
+  R.notes.forEach((n,i)=>{const nw=196,nh=42,age=4.2-n.l,sl=1-Math.min(1,age*5),x=W-8-nw+sl*(nw+16),y=Hl*.3+i*48;
     ctx.globalAlpha=Math.min(1,n.l*2);ctx.fillStyle='#2a1838ee';ctx.beginPath();ctx.roundRect(x,y,nw,nh,16);ctx.fill();ctx.strokeStyle=n.c;ctx.lineWidth=2;ctx.stroke();
     ctx.fillStyle='#ffffff14';ctx.beginPath();ctx.roundRect(x+5,y+5,32,32,11);ctx.fill();
     if(n.img&&n.img.complete&&n.img.naturalWidth){const im=n.img,k=Math.min(28/im.naturalWidth,28/im.naturalHeight);ctx.drawImage(im,x+21-im.naturalWidth*k/2,y+21-im.naturalHeight*k/2,im.naturalWidth*k,im.naturalHeight*k)}
@@ -2602,7 +2603,7 @@ function forkScreen(){
   ${R.campGain?`<p class="gain">+${R.campGain} coins from the road</p>`:''}${R.campInt?`<p class="gain">+${R.campInt} coins from interest and investments</p>`:''}
   ${evtHTML()}
   <h3>Intelligence</h3>${R.cl!=null?(CLV[R.cl+1]?`<div class="rows">${intel(CLV[R.cl+1].r,CLV[R.cl+1].boss,false,CLV[R.cl+1].s)}</div>`:''):`<div class="rows">${intel(F.a,REG[F.a].boss,F.elite==='a')}${intel(F.b,REG[F.b].boss,F.elite==='b')}</div>`}
-  <h3>Recruits</h3><div class="row">${icon('squad','#7fb2ff')}<div class="txt"><b>${rn>0?'Recruit '+rn+' soldiers':'Expand the barracks'}</b><span>${R.noRecruit?'The Phoenix Feather forbids it until it burns':rn<=0?'Squad is full: +5 squad limit, filled with fresh recruits':'Price rises with every hire this run'}</span><i class="fl">"Volunteers, mostly. One of 'em's my nephew, so go easy."</i></div><button data-a="recruit" ${R.noRecruit||wallet<rc?'disabled':''}>● ${rc}</button></div>
+  <h3>Recruits</h3><div class="row">${icon('squad','#7fb2ff')}<div class="txt"><b>${rn>0?'Recruit '+rn+(rn===1?' soldier':' soldiers'):'Expand the barracks'}</b><span>${R.noRecruit?'The Phoenix Feather forbids it until it burns':rn<=0?'Squad is full: +5 squad limit, filled with fresh recruits':'Price rises with every hire this run'}</span><i class="fl">"Volunteers, mostly. One of 'em's my nephew, so go easy."</i></div><button data-a="recruit" ${R.noRecruit||wallet<rc?'disabled':''}>● ${rc}</button></div>
   <div class="row">${icon('swords','#ff9a5c')}<div class="txt"><b>Live-fire drill</b><span>${R.drilled?'Done at this camp':`Lose ${drillCost()} soldiers, gain an upgrade pick`}</span><i class="fl">"Real bullets. It's the only way they learn."</i></div><button data-a="drill" ${R.drilled||R.n<=drillCost()+3?'disabled':''}>−${drillCost()}</button></div>
   ${R.hm.aust?'':`<h3>Gus's wagon</h3><div class="rows">${R.shop.stock.map(shopRow).join('')}</div><button class="ghost" data-a="restock" ${wallet<restockCost()?'disabled':''}>Restock · ● ${restockCost()}</button>`}
   <h3>Armory</h3><div class="rows">${ARMORY.map(armRow).join('')}</div>
@@ -2628,7 +2629,7 @@ const ARMORY=[
   {id:'a_cap',n:'Extra Bunks',ic:'squad',c:50,d:'+4 squad limit, filled',f:()=>{R.capBonus+=4;R.n+=4}},
   {id:'a_arm',n:'Kevlar Vests',ic:'shield',c:70,d:'Lose 5% fewer soldiers',f:()=>R.mods.armor*=.95},
   {id:'a_coin',n:'Loot Bags',ic:'coin',c:45,d:'+8% coins',f:()=>R.mods.coin*=1.08}];
-const armLv=id=>(R.arm&&R.arm[id])||0, armCost=it=>Math.round((rel('warchest')?1.25:1)*it.c*Math.pow(1.4,armLv(it.id))*(1-.08*T('armc'))*(1-.07*synTier('gold'))*(R.gear.haggler?.8:1)*(R.cl!=null?1+.05*R.cl:1+.15*Math.max(0,R.sectorIdx-1)));
+const armLv=id=>(R.arm&&R.arm[id])||0, armCost=it=>Math.round((rel('warchest')?1.25:1)*it.c*Math.pow(1.28,armLv(it.id))*(1-.08*T('armc'))*(1-.07*synTier('gold'))*(R.gear.haggler?.8:1)*(R.cl!=null?1+.05*R.cl:1+.15*Math.max(0,R.sectorIdx-1)));
 const armRow=it=>{const c=armCost(it),l=armLv(it.id);return `<div class="row">${icon(it.ic,'#9cd8ff')}<div class="txt"><b>${it.n}${l?' · Lv '+l:''}</b><span>${hl(it.d)} each time${l?` · now ${it.id==='a_cap'?'+'+4*l+' limit':it.id==='a_arm'?'−'+Math.round(100-100*.95**l)+'% losses':'+'+Math.round((Math.pow(it.id==='a_dmg'?1.06:it.id==='a_rate'?1.05:1.08,l)-1)*100)+'%'}`:''}</span></div><button data-a="arm" data-k="${it.id}" ${wallet()<c?'disabled':''}>● ${c}</button></div>`};
 const spent=c=>{if(R.gear.payroll){R.spentAcc=(R.spentAcc||0)+c;while(R.spentAcc>=100){R.spentAcc-=100;R.capBonus+=3;R.n+=3}}};
 
@@ -2661,9 +2662,9 @@ const recent=(arr,win)=>{if(!arr)return 0;while(arr.length&&R.t-arr[0]>win)arr.s
 const holdT=()=>rel('citadel')&&R.t-(R.swT||-9)<2?Math.max(R.stillT||0,R.prevStill||0):(R.stillT||0);
 function synDmg(){let m=1;const s=holdT(),hold=s>1,post=(R.stillT||0)<2,k=rs();
   const cut=v=>1-v*(1-.25*T('discip'));
-  if(rel('bastion')&&(R.stillT||0)<2)m*=cut(.2);
-  if(rel('slip')&&(R.stillT||0)>3)m*=cut(.2);
-  if(rel('afterb')&&(R.stillT||0)>1)m*=cut(.15);
+  if(rel('bastion')&&(R.stillT||0)<2)m*=cut(.35);
+  if(rel('slip')&&(R.stillT||0)>3)m*=cut(.35);
+  if(rel('afterb')&&(R.stillT||0)>1)m*=cut(.25);
   if(rel('secondw')&&R.n>=capN()*.4)m*=cut(.15);
   if(rel('overcharge'))m*=cut(.12);
   if(hold)m*=1+.1*synTier('fort');
@@ -2676,7 +2677,7 @@ function synDmg(){let m=1;const s=holdT(),hold=s>1,post=(R.stillT||0)<2,k=rs();
   if(rel('profiteer'))m*=1+.02*k*armTotal();
   if(rel('trophy'))m*=1+.03*k*(R.bossKills||0);
   return m}
-function synRate(){let m=1;const cut=v=>1-v*(1-.25*T('discip'));if(rel('shatter'))m*=cut(.12);if(rel('chainrx'))m*=cut(.12);if(rel('static'))m*=cut(.1);if(rel('citadel'))m*=cut(.15);if((R.stillT||0)<2)m*=1+.12*synTier('blitz');if(rel('afterb'))m*=1+.08*rs()*(R.abSt||0);return m}
+function synRate(){let m=1;const cut=v=>1-v*(1-.25*T('discip'));if(rel('shatter'))m*=cut(.12);if(rel('static'))m*=cut(.1);if(rel('citadel'))m*=cut(.15);if((R.stillT||0)<2)m*=1+.12*synTier('blitz');if(rel('afterb'))m*=1+.08*rs()*(R.abSt||0);return m}
 function synLoss(){let m=1;const s=holdT(),hold=s>1;if(hold)m*=1-.1*synTier('fort');if(rel('sandbag')&&hold)m*=Math.max(.5,1-.04*rs()*s);if(rel('secondw')&&R.n<capN()*.4)m*=Math.max(.25,1-.5*rs());return m}
 function synTarget(o){let m=1;const burn=!!o.burn,chill=o.chill>0,big=o.k==='boss'||o.el||o.zt==='brute'||o.zt==='giant'||o.zt==='jugg',k=rs();
   if(burn){m*=1+.08*synTier('fire');if(rel('cinder'))m*=1+.25*k}
@@ -2693,6 +2694,7 @@ const synBoomR=()=>(1+.08*synTier('boom'))*(rel('payload')?1.25:1);
 const synArc=()=>(1+.2*synTier('storm'))*(rel('overcharge')?1+.5*rs():1);
 const synCoin=()=>(1+.15*synTier('gold'))*(rel('midas')?1+.25*rs():1);
 const rarPick=L=>{const wt=x=>x.leg?1:!x.syn?6:x.syn.includes(' ')?(.8+.4*T('rscholar')+(T('collect')?.8:0)):3+.5*T('rscholar');let s=0;for(const x of L)s+=wt(x);let r=Math.random()*s;for(const x of L){r-=wt(x);if(r<=0)return x}return L[L.length-1]};
+const relRollCost=()=>Math.round(60*(1+(R.relRolls||0))*shopMul());
 const relRar=x=>x.leg?['Legendary relic','#ff7ad9']:x.syn&&x.syn.includes(' ')?['Epic relic','#b07aff']:x.syn?['Rare relic','#4aa8ff']:['Relic','#ffb020'];
 const drillCost=()=>Math.max(4,Math.ceil(R.n*.2));
 // roadside encounters at camp: a small risk/reward decision, Slay-the-Spire style. ok() hides a choice you can't take
@@ -2734,10 +2736,10 @@ function relicScreen(){
     // each slot leans toward your build (40% chance to draw from relics that fit it), otherwise anything goes
     const fitP=pool.filter(x=>x.syn&&x.syn.split(' ').some(a=>top.includes(a)));relicOpts=[];
     for(let i=0;i<n;i++){const left=pool.filter(x=>!relicOpts.includes(x)),lf=fitP.filter(x=>!relicOpts.includes(x));if(!left.length)break;relicOpts.push(rarPick(lf.length&&Math.random()<.4+.1*T('rscholar')?lf:left))}}
-  const legOk=R.cl!=null?R.cl>=11:(R.bossIdx||0)>=5,lg=shuffle(LEGEND.filter(x=>!R.relics.includes(x.id)));if(legOk&&lg.length){relicOpts=relicOpts.slice(0,relicOpts.length-1);relicOpts.push(lg[0])}
+  const legOk=R.cl!=null?R.cl>=11:(R.bossIdx||0)>=5,lg=shuffle(LEGEND.filter(x=>!R.relics.includes(x.id)));if(legOk&&lg.length&&Math.random()<.3+.08*(R.heat||0)){relicOpts=relicOpts.slice(0,relicOpts.length-1);relicOpts.push(lg[0])}
   if(!relicOpts.length){forkScreen();return}
   show(`<h2>Boss relic</h2><p class="sub">The boss dropped something. Every relic has a price, and you keep it for the whole run.</p><div class="rows">${relicOpts.map((x,i)=>`<button class="perk" style="--rc:${relRar(x)[1]}" data-a="relic" data-k="${i}">${icon(x.ic||'relic',relRar(x)[1])}<span><em class="rar">${relRar(x)[0]}${save.relicSeen[x.id]?'':' · New'}</em>${x.n}<small class="good">▲ ${hl(x.up)}</small>${x.dn?`<small class="bad">▼ ${hl(x.dn)}</small>`:''}${fl('r:'+x.id)}</span></button>`).join('')}</div>
-  <button class="ghost" data-a="relic" data-k="-1">Take nothing</button>${R.relics.length?`<p class="hint">Carrying: ${R.relics.map(id=>relDef(id).n).join(', ')}</p>`:''}`);
+  <button class="ghost" data-a="relroll" ${wallet()<relRollCost()?'disabled':''}>Reroll the offer · ● ${relRollCost()}</button><button class="ghost" data-a="relic" data-k="-1">Take nothing</button>${R.relics.length?`<p class="hint">Carrying: ${R.relics.map(id=>relDef(id).n).join(', ')}</p>`:''}`);
 }
 const GEAR=[
   {id:'riot',n:'Riot Shields',d:'Blocks the first bite every 5s',ic:'shield',c:260},
@@ -2776,12 +2778,12 @@ const SUPPLIES=[
   {id:'crate2',n:'Supply Crate',d:'A random field upgrade',ic:'chest',c:130,f:()=>{const u=gainField(pick(FIELD).id);note('Field upgrade',u.n+' · '+u.d,iconImg(u.ic,u.col),u.col)}},
   {id:'tent',n:'Barracks Tent',d:'+6 squad limit, and the new bunks come filled',ic:'squad',c:90,f:()=>{R.capBonus+=6;R.n+=6}},
   {id:'invest',n:'Investment',d:'Collect double what you pay at the next camp',ic:'coin',c:60,ok:()=>!R.invest,no:'Already invested',f:()=>{R.invest=2*(R.lastPaid||60);note('Investment','Collect '+R.invest+' at the next camp',iconImg('coin','#ffc531'),'#ffc531')}},
-  {id:'relic',n:'Relic Cache',d:'Choose a boss relic',ic:'relic',c:300,ok:()=>RELICS.some(x=>!R.relics.includes(x.id)),no:'No relics left',f:()=>{R.shopRet=1;relicScreen();return 1}}
+  {id:'relic',n:'Relic Cache',d:'Choose a boss relic',ic:'relic',c:170,ok:()=>RELICS.some(x=>!R.relics.includes(x.id)),no:'No relics left',f:()=>{R.shopRet=1;relicScreen();return 1}}
 ];
 const restockCost=()=>Math.round(30*(R.gear.haggler?.8:1)*shopMul()*(1-.2*T('rsdeal')));
 const shopMul=()=>(R.cl!=null?1+.05*R.cl:1+.2*Math.max(0,R.sectorIdx-1))*(1-.06*T('haggle'))*(R.cmd==='quarter'?1-.03*Math.min(10,R.crank||0):1);
 const shopKey=()=>R.cl!=null?'c'+R.cl+(state==='fork'?'f':'s'):R.sectorIdx+(state==='fork'?'f':'s');
-const recruitN=()=>Math.max(4,Math.round(capN()*.2)), recruitCost=n=>{if(n==null){const r=Math.min(recruitN(),capN()-R.n);n=r>0?r:5}return Math.round(n*3*Math.pow(1.12,R.recruits||0)*shopMul()*(rel('blood')?2:1))};
+const recruitN=()=>Math.max(4,Math.round(capN()*.2)), recruitCost=n=>{if(n==null){const r=Math.min(recruitN(),capN()-R.n);n=r>0?r:5}return Math.round(n*3*Math.pow(1.12,R.recruits||0)*shopMul()*(rel('blood')?2:1)*(rel('martyr')?2:1))};
 const price=it=>Math.round((rel('midas')?1.2:1)*.7*(R.gear.haggler?.8:1)*it.c*shopMul()*(1+.2*((R.shop&&R.shop.n)||0))*(R.cmd==='tycoon'?1.5:1));
 const shopItem=id=>SUPPLIES.find(x=>x.id===id)||GEAR.find(x=>x.id===id);
 function rollStock(){const g=shuffle(GEAR.filter(x=>!R.gear[x.id]&&(!x.ok||x.ok()))).slice(0,3+T('wagon')).map(x=>x.id);return [...shuffle(SUPPLIES.filter(x=>!x.ok||x.ok()).map(x=>x.id)).slice(0,3),...g]}
@@ -2789,10 +2791,10 @@ function ensureShop(){const k=shopKey();if(!R.shop||R.shop.sec!==k)R.shop={sec:k
 const reShop=()=>state==='fork'?forkScreen():renderShop();
 function shopScreen(){state='shop';skillBtn.hidden=pauseBtn.hidden=true;SFX.coin();ensureShop();renderShop()}
 function shopRow(id){const wallet=R.coins+R.chest,it=shopItem(id),c=price(it),b=R.shop.bought[id],gear=GEAR.includes(it),no=it.ok&&!it.ok();
-    return `<div class="row${no&&!b?' locked':''}">${icon(it.ic,gear?'#ffb020':'#7fb2ff')}<div class="txt"><b>${it.n}${gear?'<span class="tag">Minor relic</span>':''}</b><span>${no&&!b?it.no:hl(it.d)}</span>${no&&!b?'':fl((gear?'g:':'s:')+id)}</div><button data-a="buy" data-k="${id}" ${b||no||wallet<c?'disabled':''}>${b?'Sold':'● '+c}</button></div>`}
+    return `<div class="row${no&&!b?' locked':''}">${icon(it.ic,gear?'#ffb020':'#7fb2ff')}<div class="txt"><b>${it.n}${gear?'<span class="tag">Gear</span>':''}</b><span>${no&&!b?it.no:hl(it.d)}</span>${no&&!b?'':fl((gear?'g:':'s:')+id)}</div><button data-a="buy" data-k="${id}" ${b||no||wallet<c?'disabled':''}>${b?'Sold':'● '+c}</button></div>`}
 function renderShop(){
   const wallet=R.coins+R.chest,m=shopMul(),row=id=>{const it=shopItem(id),c=price(it),b=R.shop.bought[id],gear=GEAR.includes(it),no=it.ok&&!it.ok();
-    return `<div class="row${no&&!b?' locked':''}">${icon(it.ic,gear?'#ffb020':'#7fb2ff')}<div class="txt"><b>${it.n}${gear?'<span class="tag">Minor relic</span>':''}</b><span>${no&&!b?it.no:hl(it.d)}</span>${no&&!b?'':fl((gear?'g:':'s:')+id)}</div><button data-a="buy" data-k="${id}" ${b||no||wallet<c?'disabled':''}>${b?'Sold':'● '+c}</button></div>`};
+    return `<div class="row${no&&!b?' locked':''}">${icon(it.ic,gear?'#ffb020':'#7fb2ff')}<div class="txt"><b>${it.n}${gear?'<span class="tag">Gear</span>':''}</b><span>${no&&!b?it.no:hl(it.d)}</span>${no&&!b?'':fl((gear?'g:':'s:')+id)}</div><button data-a="buy" data-k="${id}" ${b||no||wallet<c?'disabled':''}>${b?'Sold':'● '+c}</button></div>`};
   const st=R.shop.stock,rr=restockCost();
   show(`<h2>Merchant</h2><div class="stats"><span class="c">● ${wallet}</span></div>
   <div class="rows">${st.map(row).join('')}</div>
@@ -2857,7 +2859,7 @@ panel.addEventListener('click',e=>{
   if(a==='treset'){save.tree={};save.skill=null;persist();treeScreen();return}
   if(a==='cosbuy'){const [c2,id]=k.split(':'),it=COS[c2].items[id];if(it.m&&save.medals>=it.m&&!save.cosOwn[k]&&(!it.req||it.req())){save.medals-=it.m;save.cosOwn[k]=1;save.cos[c2]=id;applyCos();persist();SFX.good()}styleScreen();return}
   if(a==='cossel'){const [c2,id]=k.split(':');if(cosOpen(c2,id)){save.cos[c2]=id;applyCos();persist()}styleScreen();return}
-  if(a==='relic'){if(+k>=0){const x=relicOpts[+k];R.relics.push(x.id);R.relPicked=1;if(x.f)x.f(R.mods,R);save.relicSeen[x.id]=1;toast('Relic: '+x.n,'#ffb020')}if(R.shopRet){R.shopRet=0;shopScreen()}else forkScreen();return}
+  if(a==='relic'){if(+k>=0){const x=relicOpts[+k];R.relics.push(x.id);R.relPicked=1;if(x.f)x.f(R.mods,R);save.relicSeen[x.id]=1;toast('Relic: '+x.n,'#ffb020')}if(R.fwdRelic){if(R.fwdRel>0){R.fwdRel--;relicScreen();return}R.fwdRelic=0;R.firstRelic=1;resume();return}if(R.shopRet){R.shopRet=0;shopScreen()}else forkScreen();return}
   if(a==='saves'){state='saves';persist();const code=btoa(unescape(encodeURIComponent(JSON.stringify(save))));show(`<h2>Transfer save</h2><p class="sub">Copy this code and paste it into Lane Siege on another device or browser. Loading a code replaces the progress here.</p><textarea id="svout" readonly style="width:100%;box-sizing:border-box;height:70px;border-radius:14px;border:2px solid var(--ink2);background:var(--ink);color:var(--text);font:12px monospace;padding:8px;user-select:text;-webkit-user-select:text;touch-action:auto;resize:none">${code}</textarea><button class="big" data-a="svcopy">Copy my code</button><textarea id="svin" placeholder="Paste a save code here" style="width:100%;box-sizing:border-box;height:70px;border-radius:14px;border:2px solid var(--ink2);background:var(--ink);color:var(--text);font:12px monospace;padding:8px;user-select:text;-webkit-user-select:text;touch-action:auto;resize:none"></textarea><p class="sub" id="svmsg"></p><button class="ghost" data-a="svload">Load pasted code</button><button class="ghost" data-a="menu">Back</button>`);return}
   if(a==='svcopy'){const t=document.getElementById('svout'),m=document.getElementById('svmsg');const ok=()=>{m.textContent='Copied.'};if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(ok,()=>{t.select();document.execCommand('copy');ok()});else{t.select();document.execCommand('copy');ok()}return}
   if(a==='svload'){const m=document.getElementById('svmsg');try{const s=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('svin').value.replace(/\s/g,'')))));if(!s||typeof s!=='object'||s.up===undefined)throw 0;localStorage.setItem('lanesiege',JSON.stringify(s));location.reload()}catch(e){m.textContent='That code is not a valid Lane Siege save.'}return}
@@ -2866,9 +2868,10 @@ panel.addEventListener('click',e=>{
   if(a==='map'){if(!PORT.zwalker)makePortraits();mapScreen();return}
   if(a==='lvl'){lvlCard(+k);return}
   if(a==='lvlplay'||a==='camprun'){recovered=0;newRun(0);return}
+  if(a==='relroll'){const c=relRollCost();if(wallet()>=c){pay(c);R.relRolls=(R.relRolls||0)+1;SFX.coin();relicScreen()}return}
   if(a==='evt'){const E=EVENTS.find(e=>e.id===R.evt),c=E&&E.c[+k];if(c&&!R.evtRes&&(!c.ok||c.ok())){R.evtRes=c.f();SFX.coin();if(R.evtPick){R.evtPick=0;perkPick('Pick an upgrade');return}forkScreen()}return}
   if(a==='drill'){if(R&&!R.drilled&&R.n>drillCost()+3){R.n-=drillCost();R.drilled=1;sx('thump',{v:.7});perkPick('Drill: pick an upgrade')}return}
-  if(a==='fwdbase'){recovered=0;const i=+k,rg=i/3;newRun(i);R.ckpt=1;R.openLeft+=2*rg;R.coins+=50*rg;return}
+  if(a==='fwdbase'){recovered=0;const i=+k,rg=i/3;newRun(i);R.ckpt=1;R.capBonus+=4*i;R.n=Math.min(capN(),12+5*i);R.openLeft+=Math.round(1.5*i);R.coins+=50*rg;R.fwdRel=rg;return}
   if(a==='nextstage'){if(R&&R.cl!=null&&R.cl<CLV.length-1){R.campGain=0;advanceStage()}return}
   if(a==='recruit'){const c=recruitCost(),n=Math.min(recruitN(),capN()-R.n);if(R&&!R.noRecruit&&R.coins+R.chest>=c){if(n>0)R.n+=n;else{R.capBonus+=5;R.n=Math.max(R.n,capN())}pay(c);R.recruits=(R.recruits||0)+1;SFX.good();forkScreen()}return}
   if(a==='play'){recovered=0;newRun()}
@@ -2882,6 +2885,7 @@ panel.addEventListener('click',e=>{
     else if(c.p){c.p.f(R.mods,R);R.plv[c.p.id]=(R.plv[c.p.id]||0)+1}
     else if(c.fu)gainField(c.fu.id);
     const first=R.t===0;if(first&&R.openLeft>0){R.openLeft--;perkPick('Pick another upgrade');return}
+    if(first&&R.fwdRel>0){R.fwdRel--;R.fwdRelic=1;relicScreen();return}
     if(R.shopRet){R.shopRet=0;shopScreen();return}
     if(R.forkOpen){forkScreen();return}
     resume()}
