@@ -701,21 +701,32 @@ const MUSIC={outskirts:{tr:2,bpm:132},horde:{tr:-1,bpm:140},minefield:{tr:-3,bpm
   depot:{tr:0,bpm:138},stampede:{tr:3,bpm:150},nightfall:{tr:-5,bpm:126},frost:{tr:4,bpm:128},menu:{tr:0,bpm:124}};
 // each place keeps the tune but gets its own instruments and feel
 const STY={menu:{},outskirts:{},
-  horde:{lead:'saw',bass:'saw',perc:'clap',hat16:1},
+  horde:{lead:'saw',bass:'saw',perc:'clap',hat16:1,th:1},
   minefield:{lead:'stac',arp:'tri',perc:'rim'},
-  barricades:{lead:'pulse',perc:'march',bass:'bounce'},
+  barricades:{lead:'pulse',perc:'march',bass:'bounce',th:1},
   depot:{lead:'saw',bass:'saw',perc:'clank',arp:'tri'},
-  stampede:{lead:'saw',bass:'gallop',hat16:1},
+  stampede:{lead:'saw',bass:'gallop',hat16:1,th:1},
   nightfall:{lead:'soft',arp:'bell',minor:1,echo:.38,kick:.55},
-  frost:{lead:'bell',arp:'bell',echo:.42,hatV:.6}};
+  frost:{lead:'bell',arp:'bell',echo:.42,hatV:.6,th:1}};
 for(const k in MUSIC){MUSIC[k].root=60+MUSIC[k].tr;MUSIC[k].sc=STY[k].minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11]}
 const mnr=(n,on)=>on&&[4,9,11].includes(((n%12)+12)%12)?n-1:n;
 const PROG=[0,4,5,3];
 let MU={on:0,id:null,step:0,next:0,timer:null,g:null};
 const mhz=n=>440*Math.pow(2,(n-69)/12);
 // 16 bars: A section (the hook) then B section. Chords: bass root + voicing.
-const CH={C:{b:48,n:[60,64,67]},G:{b:43,n:[59,62,67]},Am:{b:45,n:[60,64,69]},F:{b:41,n:[60,65,69]}};
+const CH={C:{b:48,n:[60,64,67]},G:{b:43,n:[59,62,67]},Am:{b:45,n:[60,64,69]},F:{b:41,n:[60,65,69]},Em:{b:40,n:[59,64,67]}};
 const SONGCH=['C','G','Am','F','C','G','F','G','Am','F','C','G','Am','F','G','G'];
+// second theme: a driving minor-leaning tune for the harsher regions
+const SONGCH2=['Am','F','C','G','Am','F','G','G','F','G','Em','Am','F','G','C','C'];
+const SONGLEAD2=[
+ 'A5 . C6 . E6 . C6 . A5 . C6 . E6 - D6 .','C6 . A5 . F5 . A5 . C6 - - . A5 - . .',
+ 'G5 . C6 . E6 . G6 . E6 . C6 . G5 - . .','B5 - . D6 - . G6 . F6 - E6 - D6 - . .',
+ 'A5 . C6 . E6 . C6 . A5 . C6 . E6 - D6 .','C6 . A5 . F5 . A5 . C6 - - . A5 - . .',
+ 'B5 . D6 . G6 . D6 . B5 - C6 - D6 - . .','D6 - - - E6 - - - F6 - - - G6 - - -',
+ 'A6 - . A6 - . G6 . F6 - - - C6 - . .','G6 - . G6 - . F6 . D6 - - - B5 - . .',
+ 'E6 - . E6 - . D6 . B5 - - - G5 - . .','A5 - - - C6 - - - E6 - - - A6 - - -',
+ 'A6 - . G6 - . F6 . E6 - - - C6 - . .','B5 - . C6 - . D6 . G6 - - - F6 - E6 -',
+ 'E6 - - - D6 - - - C6 - - - B5 - - -','C6 - - - . . . . . . . . . . . .'];
 // lead, one bar per line, 16 sixteenths: note starts it, '-' holds, '.' rests
 const SONGLEAD=[
  'E5 . G5 . C6 . G5 . E5 - G5 . A5 - G5 .','D5 . G5 . B5 . G5 . D6 - B5 . A5 - G5 .',
@@ -726,8 +737,9 @@ const SONGLEAD=[
  'G5 - . C6 - . E6 . G6 - - - E6 - . .','D6 - . D6 - . E6 . D6 - - - B5 - . .',
  'E6 - . E6 - . D6 . C6 - - - A5 - C6 -','F6 - . E6 - . D6 . C6 - - - A5 - C6 -',
  'D6 - . C6 - . B5 . D6 - - - G6 - - -','G6 - - - . . . . . . . . . . . .'];
-const LEAD=SONGLEAD.map(s=>{const tk=s.split(' '),o=[];const NN={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const parseLead=L=>L.map(s=>{const tk=s.split(' '),o=[];const NN={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
   tk.forEach((x,i)=>{if(x==='-'){if(o.length)o[o.length-1].l++}else if(x!=='.'){const m=x.match(/^([A-G])(#?)(\d)$/);o.push({s:i,l:1,n:12*(+m[3]+1)+NN[m[1]]+(m[2]?1:0)})}});return o});
+const LEADS=[parseLead(SONGLEAD),parseLead(SONGLEAD2)],CHS=[SONGCH,SONGCH2];
 function muOsc(f,t,d,type,v,dest,o){o=o||{};const os=AC.createOscillator(),gn=AC.createGain();os.type=type;os.frequency.setValueAtTime(f,t);if(o.det)os.detune.value=o.det;
   if(o.f2)os.frequency.exponentialRampToValueAtTime(o.f2,t+(o.fd||d));
   const a=o.a||.004,hold=o.hold||0;gn.gain.setValueAtTime(.0001,t);gn.gain.linearRampToValueAtTime(v,t+a);if(hold)gn.gain.setValueAtTime(v,t+a+hold);gn.gain.exponentialRampToValueAtTime(.0001,t+a+hold+d);
@@ -752,7 +764,7 @@ function musicFor(id){if(!AC||save.mute){musicStop();return}if(id==='menu'){ambS
     fb.gain.value=.25;df.type='lowpass';df.frequency.value=3000;wet.gain.value=.2;MU.wet=wet;MU.fb=fb;MU.lead.connect(MU.dl);MU.dl.connect(df);df.connect(fb);fb.connect(MU.dl);df.connect(wet);wet.connect(MU.pump)}
   MU.dl.delayTime.setValueAtTime(60/MUSIC[id].bpm*.75,AC.currentTime);{const e=STY[id].echo||.2;MU.wet.gain.setValueAtTime(e,AC.currentTime);MU.fb.gain.setValueAtTime(e>.3?.38:.25,AC.currentTime)}
   if(!MU.timer)MU.timer=setInterval(()=>{if(!MU.on||!AC)return;const bossOn=R&&R.boss&&R.live&&MU.id!=='menu',m=MUSIC[MU.id]||MUSIC.outskirts,sp=60/(m.bpm+(bossOn?12:0))/4,I=MU.int||0,T=m.tr,S=bossOn?{lead:'saw',bass:'gallop',minor:1,hat16:1,kick:.85,perc:'march'}:STY[MU.id]||{},M=n=>mnr(n,S.minor);
-    while(MU.next<AC.currentTime+.15){const st=MU.step%256,bar=st>>4,b=st&15,t=MU.next,c=CH[SONGCH[bar]],fill=bar%8===7&&b>=12;
+    while(MU.next<AC.currentTime+.15){const st=MU.step%256,bar=st>>4,b=st&15,t=MU.next,TH=(STY[MU.id]||{}).th?1:0,c=CH[CHS[TH][bar]],fill=bar%8===7&&b>=12;
       // drums: four on the floor, claps on 2 and 4, open hats on the off-beats, a little clap roll into every 8th bar
       if(b%4===0)muKick(t,S.kick||.7,sp);
       if((b===4||b===12)&&!fill){if(S.perc==='march')muSnare(t,.34);else muClap(t,S.minor?.22:.3)}
@@ -770,7 +782,7 @@ function musicFor(id){if(!AC||save.mute){musicStop();return}if(id==='menu'){ambS
         if(S.arp==='bell'){muOsc(f*2,t,.3,'sine',.035,MU.pump);muOsc(f*8,t,.06,'sine',.008,MU.pump)}
         else muOsc(f,t,sp*.7,S.arp==='tri'?'triangle':'square',(S.arp==='tri'?1.6:1)*(I>=2?.03:.04),MU.pump,{lp:4000,lp2:1500})}}
       // the hook: bright pulse lead with a triangle underneath; sparkles an octave up when things heat up
-      for(const L of LEAD[bar])if(L.s===b){const f=mhz(M(L.n)+T),hold=Math.max(0,L.l*sp-sp*.6),o={lp:6000,lp2:3500,ld:hold+.15,hold,vib:1},v=I?1:.6;
+      for(const L of LEADS[TH][bar])if(L.s===b){const f=mhz(M(L.n)+T),hold=Math.max(0,L.l*sp-sp*.6),o={lp:6000,lp2:3500,ld:hold+.15,hold,vib:1},v=I?1:.6;
         const ld=S.lead||'pulse';
         if(ld==='pulse'){muOsc(f,t,.1,'square',.05*v,MU.lead,Object.assign({det:5},o));muOsc(f,t,.1,'square',.03*v,MU.lead,Object.assign({det:-6},o));muOsc(f,t,.12,'triangle',.05*v,MU.lead,o)}
         else if(ld==='saw'){const o2=Object.assign({},o,{lp:4800,lp2:2600});muOsc(f,t,.1,'sawtooth',.045*v,MU.lead,Object.assign({det:-8},o2));muOsc(f,t,.1,'sawtooth',.045*v,MU.lead,Object.assign({det:8},o2));muOsc(f,t,.12,'triangle',.04*v,MU.lead,o2)}
@@ -1037,7 +1049,7 @@ const rollAff=()=>{const t=R.cl!=null?R.cl-8:(R.bossIdx||0)-3;if(t<=0)return nul
 const distMul=()=>Math.pow(1.2,(bDist()+(R.dOff||0))/500);
 const shake=m=>R.shake=Math.max(R.shake,m), hitstop=s=>R.stop=Math.max(R.stop,s), kick=v=>{R.kickY=Math.max(-6,Math.min(6,(R.kickY||0)+v))};
 const comboMult=()=>1;
-const runEarnings=()=>Math.round(((R.dist+(R.runDist||0))/10+R.kills*.5+50*R.bossKills+(R.stXP||0))*(1+.15*R.heat)*(1+.1*T('train'))*(1+.05*T('hxp')*(R.heat||0)));
+const runEarnings=()=>Math.round((R.ckpt?.7:1)*((R.dist+(R.runDist||0))/10+R.kills*.5+50*R.bossKills+(R.stXP||0))*(1+.15*R.heat)*(1+.1*T('train'))*(1+.05*T('hxp')*(R.heat||0)));
 function checkpoint(){if(R&&['play','paused','perk','shop','fork','deal','relic'].includes(state)){save.pending={xp:runEarnings(),dist:R.dist};persist()}}
 function float(x,y,txt,c){R.floats.push({x,y,txt,c,l:1})}
 function burst(x,y,c,n,sp,sz){for(let i=0;i<n;i++){const a=rand(0,6.28),v=rand(.3,1)*(sp||120);R.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rand(.35,.7),c,s:sz||rand(1.6,3)})}}
@@ -1674,6 +1686,7 @@ function zombie(o,t,still){
   let a=1;if(z.ghost&&!still&&R&&!(R.gear.flash&&laneOf(o.x)===laneOf(R.x)))a=clamp((o.y-(sqY()-300))/140,.07,1);
   ctx.globalAlpha=a;
   shadow(x,y+7*s,6*s);
+  if(R&&R.sector&&R.sector.ice&&!still){ctx.fillStyle='#1c102955';ctx.beginPath();ctx.ellipse(x,y-2*s,9.5*s,11*s,0,0,7);ctx.fill()}
   if((o.chill>0||o.stun>0)&&!still){ctx.fillStyle=o.stun>0?'#d8f6ffaa':'#9fe8ff55';ctx.beginPath();ctx.arc(x,y-2*s,9*s,0,7);ctx.fill()}
   if(o.aff&&!still){ctx.strokeStyle=AFF[o.aff].c;ctx.lineWidth=2.8;ctx.globalAlpha=a*.85;ctx.beginPath();ctx.ellipse(x,y+7*s,8*s,3.4*s,0,0,7);ctx.stroke();ctx.globalAlpha=a}
   if(o.el){ctx.globalAlpha=a*(.3+.2*Math.sin(t*8+o.seed));ctx.fillStyle=ELITE[o.el].c;ctx.beginPath();ctx.arc(x,y-2*s,12*s,0,7);ctx.fill();ctx.globalAlpha=a;
@@ -2403,6 +2416,7 @@ function lvlCard(i){
   ${bossKnown&&PORT['b'+L.boss]?`<img class="pt wide" style="margin:0 auto;width:150px;height:auto" src="${PORT['b'+L.boss]}" alt="">`:''}
   <div class="sgrid"><div><b>${Rg.haz}</b><span>Hazard</span></div><div><b>${bossKnown?b.n:'???'}${L.s===2?' +':''}</b><span>${L.s===2?'Region boss':'Stage boss'}</span></div></div>
   ${st?'<p class="hint">&#10003; Cleared in a past run</p>':''}
+  ${L.s===0&&i>0&&(save.cstars[i-1]||0)>0?`<button class="big" data-a="fwdbase" data-k="${i}">Deploy from here</button><p class="hint">Forward base: start the run in ${Rg.n} with ${2*(i/3)} extra upgrade picks and ${50*(i/3)} coins. Runs from a forward base earn 30% less XP.</p>`:''}
   <button class="ghost" data-a="map">Map</button>`);
 }
 function stageClear(){
@@ -2576,6 +2590,7 @@ function renderPerks(){
 function forkScreen(){
   state='fork';skillBtn.hidden=pauseBtn.hidden=true;
   if(!R.forkOpen)campIncome();
+  if(!R.forkOpen)R.drilled=0;
   if(R.cl!=null){if(!R.forkOpen){R.forkOpen=1;R.campDone=0;if(R.phoenixUsed)R.noRecruit=0;if(T('supnet')&&CLV[R.cl].s===2){const u=gainField(pick(FIELD).id);note('Supply Network',u.n+' · '+u.d,iconImg(u.ic,u.col),u.col)}}}
   else if(!R.forkOpen){let pool=sectorPool();if(pool.length<2)pool=[...new Set([...pool,...Object.keys(REG).filter(x=>x!=='outskirts'&&x!==R.regId&&save.codex.r[x])])];if(pool.length<2)pool=Object.keys(REG).filter(x=>x!=='outskirts'&&x!==R.regId);
     const [a,b]=shuffle(pool.slice());R.fork={a,b,elite:'b'};R.forkOpen=1;R.campDone=0}
@@ -2587,6 +2602,7 @@ function forkScreen(){
   ${R.campGain?`<p class="gain">+${R.campGain} coins from the road</p>`:''}${R.campInt?`<p class="gain">+${R.campInt} coins from interest and investments</p>`:''}
   <h3>Intelligence</h3>${R.cl!=null?(CLV[R.cl+1]?`<div class="rows">${intel(CLV[R.cl+1].r,CLV[R.cl+1].boss,false,CLV[R.cl+1].s)}</div>`:''):`<div class="rows">${intel(F.a,REG[F.a].boss,F.elite==='a')}${intel(F.b,REG[F.b].boss,F.elite==='b')}</div>`}
   <h3>Recruits</h3><div class="row">${icon('squad','#7fb2ff')}<div class="txt"><b>${rn>0?'Recruit '+rn+' soldiers':'Expand the barracks'}</b><span>${R.noRecruit?'The Phoenix Feather forbids it until it burns':rn<=0?'Squad is full: +5 squad limit, filled with fresh recruits':'Price rises with every hire this run'}</span><i class="fl">"Volunteers, mostly. One of 'em's my nephew, so go easy."</i></div><button data-a="recruit" ${R.noRecruit||wallet<rc?'disabled':''}>● ${rc}</button></div>
+  <div class="row">${icon('swords','#ff9a5c')}<div class="txt"><b>Live-fire drill</b><span>${R.drilled?'Done at this camp':`Lose ${drillCost()} soldiers, gain an upgrade pick`}</span><i class="fl">"Real bullets. It's the only way they learn."</i></div><button data-a="drill" ${R.drilled||R.n<=drillCost()+3?'disabled':''}>−${drillCost()}</button></div>
   ${R.hm.aust?'':`<h3>Gus's wagon</h3><div class="rows">${R.shop.stock.map(shopRow).join('')}</div><button class="ghost" data-a="restock" ${wallet<restockCost()?'disabled':''}>Restock · ● ${restockCost()}</button>`}
   <h3>Armory</h3><div class="rows">${ARMORY.map(armRow).join('')}</div>
   ${R.cl!=null?`<button class="big" data-a="nextstage">${bi('play','March on')}<small class="to">to ${REG[CLV[R.cl+1].r].n}</small></button>`:`<h3>Choose your road</h3><div class="rows">${road('a')}${road('b')}</div>`}`);
@@ -2677,6 +2693,7 @@ const synArc=()=>(1+.2*synTier('storm'))*(rel('overcharge')?1+.5*rs():1);
 const synCoin=()=>(1+.15*synTier('gold'))*(rel('midas')?1+.25*rs():1);
 const rarPick=L=>{const wt=x=>x.leg?1:!x.syn?6:x.syn.includes(' ')?(.8+.4*T('rscholar')+(T('collect')?.8:0)):3+.5*T('rscholar');let s=0;for(const x of L)s+=wt(x);let r=Math.random()*s;for(const x of L){r-=wt(x);if(r<=0)return x}return L[L.length-1]};
 const relRar=x=>x.leg?['Legendary relic','#ff7ad9']:x.syn&&x.syn.includes(' ')?['Epic relic','#b07aff']:x.syn?['Rare relic','#4aa8ff']:['Relic','#ffb020'];
+const drillCost=()=>Math.max(4,Math.ceil(R.n*.2));
 const pay=c=>{spent(c);const fc=Math.min(R.chest,c);R.chest-=fc;R.coins-=c-fc};
 let relicOpts=[];
 function relicScreen(){
@@ -2817,6 +2834,8 @@ panel.addEventListener('click',e=>{
   if(a==='map'){if(!PORT.zwalker)makePortraits();mapScreen();return}
   if(a==='lvl'){lvlCard(+k);return}
   if(a==='lvlplay'||a==='camprun'){recovered=0;newRun(0);return}
+  if(a==='drill'){if(R&&!R.drilled&&R.n>drillCost()+3){R.n-=drillCost();R.drilled=1;sx('thump',{v:.7});perkPick('Drill: pick an upgrade')}return}
+  if(a==='fwdbase'){recovered=0;const i=+k,rg=i/3;newRun(i);R.ckpt=1;R.openLeft+=2*rg;R.coins+=50*rg;return}
   if(a==='nextstage'){if(R&&R.cl!=null&&R.cl<CLV.length-1){R.campGain=0;advanceStage()}return}
   if(a==='recruit'){const c=recruitCost(),n=Math.min(recruitN(),capN()-R.n);if(R&&!R.noRecruit&&R.coins+R.chest>=c){if(n>0)R.n+=n;else{R.capBonus+=5;R.n=Math.max(R.n,capN())}pay(c);R.recruits=(R.recruits||0)+1;SFX.good();forkScreen()}return}
   if(a==='play'){recovered=0;newRun()}
