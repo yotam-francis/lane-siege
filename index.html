@@ -283,7 +283,7 @@ const BOSS={
   det:{n:'Detonator',hp:.95,col:'#7a3b2a',skin:'#a88f5a',atk:['mines','summon','mines','slam'],sum:'sapper',feat:'tanks',d:'Ran the demolition crew before the outbreak. Still lobs mines onto the road, and its sappers still follow orders.',tip:'Shoot the mines early. A mine you walk near beeps once, then goes off.'},
   jugg:{n:'Juggernaut',hp:.85,col:'#4a5560',skin:'#6f8a5a',atk:['lunge','slam','lunge'],armor:.5,sum:'shield',feat:'plates',d:'Armor halves your damage. Charges down a lane.',tip:'Only the weak point ignores its armor.'},
   hoard:{n:'Hoarder',hp:1,col:'#7a6a2a',skin:'#8fbf6a',atk:['spit','summon','slam'],sum:'looter',feat:'sack',coin:2,d:'Hauls a sack of stolen coins. Pays double.',tip:'Its looters are worth chasing too.'},
-  bull:{n:'Bull',hp:.9,col:'#5a3a2a',skin:'#7f9a5a',atk:['lunge','lunge','slam'],sum:'charger',fast:1,feat:'horns',d:'Shifts lanes fast and charges.',tip:'Keep moving; never stay in its lane.'},
+  bull:{n:'Ironhorn',hp:.9,col:'#9a3322',skin:'#7f9a5a',atk:['lunge','lunge','slam'],sum:'charger',fast:1,feat:'horns',d:'Shifts lanes fast and charges.',tip:'Keep moving; never stay in its lane.'},
   wraith:{n:'Wraith',hp:.85,col:'#2a3040',skin:'#9aa8b0',atk:['spit','slam','summon'],ghost:1,sum:'stalker',d:'Fades from sight between attacks.',tip:'The weak point always glows. Aim there.'},
   glacier:{n:'Glacier',hp:1.1,col:'#4a6a80',skin:'#9cc9d9',atk:['freeze','slam','spit'],sum:'frost',feat:'ice',d:'Freezes the lane you stand in.',tip:'Iced lanes make you slide. Leave them early.'}
 };
@@ -598,7 +598,7 @@ const RELICS=[
   {id:'demol',n:'Demolisher',ic:'cap',up:'Walls and mines you run into explode instead of hurting you',dn:'Walls have twice the health, so shooting through is slow'},
   {id:'momentum',n:'Momentum',ic:'rate',up:'Switching lanes gives +70% fire rate for 1.5s',dn:'Stay in one lane over 3s and fire rate drops 30%'},
   {id:'steady',n:'Dug In',ic:'shovel',up:'Hold a lane for 3s: +60% damage until you move',dn:'Every lane switch costs 1 soldier'},
-  {id:'hoard',n:'Hoarder',ic:'chest',up:'Crates give 3× XP',dn:'Crates take twice as many shots to open'},
+  {id:'hoard',n:'Squirrel Stash',ic:'chest',up:'Crates give 3× XP',dn:'Crates take twice as many shots to open'},
   {id:'berserk',n:'Berserker',ic:'fire',up:'Under 40% squad: 2× fire rate and +50% damage',dn:'Squad limit −25%',f:(m,R)=>{R.capBonus-=Math.floor(capBase()*.25)}},
   {id:'phoenix',n:'Phoenix Feather',ic:'wing',up:'Once this run, rise from defeat with a full squad',dn:'No recruiting at camp until it burns',f:(m,R)=>{m.phoenix=1;R.noRecruit=1}},
   {id:'mirror',n:'Mirror Squad',ic:'eye',up:'A ghost squad across the road adds 50% firepower',dn:'Blue gates give 30% fewer soldiers',f:m=>{m.gateGain*=.7}},
@@ -617,12 +617,12 @@ const RELICS=[
   {id:'cinder',n:'Cinder Heart',ic:'fire',syn:'fire',up:'Burning zombies take +25% damage from everything',dn:'Zombies that are not burning take −15% damage'},
   {id:'permafrost',n:'Permafrost',ic:'flake',syn:'frost',up:'Chilled zombies take +2% damage for every chilled zombie on screen',dn:'Zombies that are not chilled take −15% damage'},
   {id:'shatter',n:'Shatter',ic:'shard',syn:'frost',up:'Chilled zombies burst when they die, hitting the zombies around them for 30% of their health',dn:'−12% fire rate'},
-  {id:'chainrx',n:'Chain Reaction',ic:'rockets',syn:'boom',up:'Explosions deal +10% damage for every explosion in the last 3s (up to 10)',dn:'Barrels and mines cost twice as many soldiers'},
+  {id:'chainrx',n:'Daisy Chain',ic:'rockets',syn:'boom',up:'Explosions deal +10% damage for every explosion in the last 3s (up to 10)',dn:'Barrels and mines cost twice as many soldiers'},
   {id:'payload',n:'Payload',ic:'rockets',syn:'boom',up:'Explosions are 25% wider, and zombies they kill can blow up again',dn:'−15% damage to bosses'},
   {id:'numbers',n:'Strength in Numbers',ic:'squad',syn:'horde',f:m=>m.gateGain*=.8,up:'+0.5% damage for every soldier in your squad',dn:'Blue gates give 20% fewer soldiers'},
   {id:'conscript',n:'Conscription',ic:'flag',syn:'horde',up:'Blue gates give 30% more soldiers',dn:'Red gates take 30% more'},
   {id:'martyr',n:'Martyrdom',ic:'heart',syn:'last',up:'+1.5% damage for every soldier lost this stage',dn:'Recruiting at camp costs twice as much'},
-  {id:'secondw',n:'Second Wind',ic:'hourglass',syn:'last',up:'Under 40% squad: lose half as many soldiers',dn:'−15% damage while above 40% squad'},
+  {id:'secondw',n:'Last Breath',ic:'hourglass',syn:'last',up:'Under 40% squad: lose half as many soldiers',dn:'−15% damage while above 40% squad'},
   {id:'profiteer',n:'War Profiteer',ic:'book',syn:'gold',f:m=>m.coin*=.8,up:'+2% damage for every Armory upgrade you have bought',dn:'−20% coins'},
   {id:'midas',n:'Midas Touch',ic:'crown',syn:'gold',up:'+25% coins, and every kill has a 3% chance to drop 5 more',dn:'Merchant prices +20%'},
   {id:'overcharge',n:'Overcharge',ic:'tesla',syn:'storm',up:'Arcs and bounces deal +50% damage and jump to one more zombie',dn:'−12% damage'},
@@ -631,7 +631,7 @@ const RELICS=[
   {id:'trophy',n:'Trophy Rack',ic:'crown',syn:'hunt',f:m=>m.bossHp*=1.2,up:'+3% damage for every boss you have killed this run',dn:'Bosses have 20% more health'},
   {id:'thermal',n:'Thermal Shock',ic:'cryo',syn:'fire frost',up:'Zombies that are burning and chilled at once take double damage',dn:'Zombies that are neither burning nor chilled take −20% damage'},
   {id:'citadel',n:'Mobile Citadel',ic:'castle',syn:'fort blitz',up:'Your hold-a-lane bonuses last 2s after you switch lanes',dn:'−15% fire rate'},
-  {id:'warchest',n:'War Chest',ic:'bag',syn:'gold horde',up:'Every Armory upgrade also brings 3 fresh soldiers',dn:'Armory prices +25%'}
+  {id:'warchest',n:'Strongbox',ic:'bag',syn:'gold horde',up:'Every Armory upgrade also brings 3 fresh soldiers',dn:'Armory prices +25%'}
 ];
 const rankNeed=l=>100+40*l;
 const CDX={walker:[300,1e9],swarmer:[300,1e9],runner:[200,1e9],crawler:[150,1e9],brute:[40,1e9],jugg:[40,1e9],giant:[40,1e9],elite:[25,1e9]},cdx=id=>CDX[id]||[100,1e9];
@@ -713,8 +713,8 @@ const STY={menu:{},outskirts:{},
   barricades:{lead:'pulse',perc:'march',bass:'bounce',th:1},
   depot:{lead:'saw',bass:'saw',perc:'clank',arp:'tri'},
   stampede:{lead:'saw',bass:'gallop',hat16:1,th:1},
-  nightfall:{lead:'soft',arp:'bell',minor:1,echo:.38,kick:.55},
-  frost:{lead:'bell',arp:'bell',echo:.42,hatV:.6,th:1},
+  nightfall:{lead:'soft',arp:'bell',minor:1,echo:.38,kick:.55,th:2},
+  frost:{lead:'bell',arp:'bell',echo:.42,hatV:.6,th:2},
   docks:{lead:'soft',arp:'tri',bass:'bounce',echo:.34,perc:'rim'}};
 for(const k in MUSIC){MUSIC[k].root=60+MUSIC[k].tr;MUSIC[k].sc=STY[k].minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11]}
 const mnr=(n,on)=>on&&[4,9,11].includes(((n%12)+12)%12)?n-1:n;
@@ -722,7 +722,7 @@ const PROG=[0,4,5,3];
 let MU={on:0,id:null,step:0,next:0,timer:null,g:null};
 const mhz=n=>440*Math.pow(2,(n-69)/12);
 // 16 bars: A section (the hook) then B section. Chords: bass root + voicing.
-const CH={C:{b:48,n:[60,64,67]},G:{b:43,n:[59,62,67]},Am:{b:45,n:[60,64,69]},F:{b:41,n:[60,65,69]},Em:{b:40,n:[59,64,67]}};
+const CH={C:{b:48,n:[60,64,67]},G:{b:43,n:[59,62,67]},Am:{b:45,n:[60,64,69]},F:{b:41,n:[60,65,69]},Em:{b:40,n:[59,64,67]},Dm:{b:38,n:[62,65,69]}};
 const SONGCH=['C','G','Am','F','C','G','F','G','Am','F','C','G','Am','F','G','G'];
 // second theme: a driving minor-leaning tune for the harsher regions
 const SONGCH2=['Am','F','C','G','Am','F','G','G','F','G','Em','Am','F','G','C','C'];
@@ -747,7 +747,18 @@ const SONGLEAD=[
  'D6 - . C6 - . B5 . D6 - - - G6 - - -','G6 - - - . . . . . . . . . . . .'];
 const parseLead=L=>L.map(s=>{const tk=s.split(' '),o=[];const NN={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
   tk.forEach((x,i)=>{if(x==='-'){if(o.length)o[o.length-1].l++}else if(x!=='.'){const m=x.match(/^([A-G])(#?)(\d)$/);o.push({s:i,l:1,n:12*(+m[3]+1)+NN[m[1]]+(m[2]?1:0)})}});return o});
-const LEADS=[parseLead(SONGLEAD),parseLead(SONGLEAD2)],CHS=[SONGCH,SONGCH2];
+// a third, lilting tune for the night and the snow
+const SONGCH3=['F','C','G','Am','F','C','Dm','G','Am','Em','F','C','Dm','G','C','C'];
+const SONGLEAD3=[
+ 'A5 - . C6 - . F6 - . E6 . C6 - - . .','G5 - . C6 - . E6 - . D6 . C6 - - . .',
+ 'B5 - . D6 - . G6 - - F6 - E6 - D6 - .','C6 - - - B5 - A5 - - - . . E5 - G5 -',
+ 'A5 - . C6 - . F6 - . G6 . A6 - - . .','G6 - . E6 - . C6 - . D6 . E6 - - . .',
+ 'F6 - . E6 - . D6 - . A5 . D6 - - . .','D6 - - - B5 - - - G5 - - - . . . .',
+ 'E6 - . A6 - . G6 . E6 - . C6 - . . . .','B5 - . E6 - . D6 . B5 - . G5 - . . . .',
+ 'A5 - . C6 - . F6 - - - E6 - F6 - G6 -','E6 - - - C6 - - - G5 - - - . . . .',
+ 'F6 - . F6 - . E6 . D6 - - - A5 - . .','G6 - . F6 - . D6 . B5 - - - D6 - . .',
+ 'E6 - - - D6 - - - C6 - - - G5 - - -','C6 - - - . . . . . . . . . . . .'];
+const LEADS=[parseLead(SONGLEAD),parseLead(SONGLEAD2),parseLead(SONGLEAD3)],CHS=[SONGCH,SONGCH2,SONGCH3];
 function muOsc(f,t,d,type,v,dest,o){o=o||{};const os=AC.createOscillator(),gn=AC.createGain();os.type=type;os.frequency.setValueAtTime(f,t);if(o.det)os.detune.value=o.det;
   if(o.f2)os.frequency.exponentialRampToValueAtTime(o.f2,t+(o.fd||d));
   const a=o.a||.004,hold=o.hold||0;gn.gain.setValueAtTime(.0001,t);gn.gain.linearRampToValueAtTime(v,t+a);if(hold)gn.gain.setValueAtTime(v,t+a+hold);gn.gain.exponentialRampToValueAtTime(.0001,t+a+hold+d);
@@ -771,8 +782,8 @@ function musicFor(id){if(!AC||save.mute){musicStop();return}if(id==='menu'){ambS
     MU.lead=AC.createGain();MU.lead.connect(MU.pump);MU.dl=AC.createDelay(1.5);const fb=AC.createGain(),df=AC.createBiquadFilter(),wet=AC.createGain();
     fb.gain.value=.25;df.type='lowpass';df.frequency.value=3000;wet.gain.value=.2;MU.wet=wet;MU.fb=fb;MU.lead.connect(MU.dl);MU.dl.connect(df);df.connect(fb);fb.connect(MU.dl);df.connect(wet);wet.connect(MU.pump)}
   MU.dl.delayTime.setValueAtTime(60/MUSIC[id].bpm*.75,AC.currentTime);{const e=STY[id].echo||.2;MU.wet.gain.setValueAtTime(e,AC.currentTime);MU.fb.gain.setValueAtTime(e>.3?.38:.25,AC.currentTime)}
-  if(!MU.timer)MU.timer=setInterval(()=>{if(!MU.on||!AC)return;const bossOn=R&&R.boss&&R.live&&MU.id!=='menu',m=MUSIC[MU.id]||MUSIC.outskirts,sp=60/(m.bpm+(bossOn?12:0))/4,I=MU.int||0,T=m.tr,S=bossOn?{lead:'saw',bass:'gallop',minor:1,hat16:1,kick:.85,perc:'march'}:STY[MU.id]||{},M=n=>mnr(n,S.minor);
-    while(MU.next<AC.currentTime+.15){const st=MU.step%256,bar=st>>4,b=st&15,t=MU.next,TH=(STY[MU.id]||{}).th?1:0,c=CH[CHS[TH][bar]],fill=bar%8===7&&b>=12;
+  if(!MU.timer)MU.timer=setInterval(()=>{if(!MU.on||!AC)return;const bossOn=R&&R.boss&&R.live&&MU.id!=='menu',m=MUSIC[MU.id]||MUSIC.outskirts,sp=60/(m.bpm+(bossOn?12:0))/4,I=MU.int||0,T=m.tr,S=bossOn?Object.assign({},STY[MU.id]||{},{bass:'gallop',hat16:1,kick:.85,perc:STY[MU.id]&&STY[MU.id].perc||'march'}):STY[MU.id]||{},M=n=>mnr(n,S.minor);
+    while(MU.next<AC.currentTime+.15){const st=MU.step%256,bar=st>>4,b=st&15,t=MU.next,TH=(STY[MU.id]||{}).th||0,c=CH[CHS[TH][bar]],fill=bar%8===7&&b>=12;
       // drums: four on the floor, claps on 2 and 4, open hats on the off-beats, a little clap roll into every 8th bar
       if(b%4===0)muKick(t,S.kick||.7,sp);
       if((b===4||b===12)&&!fill){if(S.perc==='march')muSnare(t,.34);else muClap(t,S.minor?.22:.3)}
@@ -1435,7 +1446,7 @@ function update(dt){
     const Dst=R.dir?R.dir.st:'build';MU.int=R.boss||Dst==='peak'?2:Dst==='relax'?0:R.objs.filter(o=>o.k==='enemy'&&o.y>sy-320).length>9?1:0}
   if((R.ck-=dt)<=0){R.ck=1;checkpoint();checkAch();
 }
-  for(const t of R.toasts)t.l-=dt;R.toasts=R.toasts.filter(t=>t.l>0);
+  if(!R.dieT)for(const t of R.toasts)t.l-=dt;R.toasts=R.toasts.filter(t=>t.l>0);
   for(const n of R.notes)n.l-=dt;R.notes=R.notes.filter(n=>n.l>0);
   R.noteGap=(R.noteGap||0)-dt;if(R.noteQ&&R.noteQ.length&&R.noteGap<=0&&R.notes.length<1){R.notes.push(R.noteQ.shift());R.noteGap=.4}
   if((R.comboT-=dt)<=0){R.combo=0;R.comboTier=0}
@@ -1591,7 +1602,7 @@ function update(dt){
     if(o.k==='egg'){if((o.hatch-=dt)<=0||o.y>sy-150){o.dead=true;for(let i=0;i<4;i++)spawnZ('swarmer',o.x+rand(-14,14),o.y+rand(-8,8),false);burst(o.x,o.y,'#f0e6c8',10,120)}continue}
     if(o.k==='tag'){if(dx*dx+dy*dy<(cr+6)**2){o.dead=true;save.medals++;persist();note('Rare find: Golden Dog Tag','+1 medal',iconImg('crown','#ffd23d'),'#ffd23d');SFX.crate();hitstop(.08);burst(o.x,o.y,'#ffd23d',24,180)}continue}
     if(o.k==='chest'||o.k==='cart'){if(state==='play'&&dx*dx+dy*dy<(cr+4)**2){o.dead=true;if(o.k==='chest'){SFX.crate();perkPick('Elite chest')}else shopScreen()}continue}
-    if(o.k==='wire'||o.k==='toxic'){if(touch){loss((o.k==='wire'?5*R.mods.wire*(1-.08*T('eng')):6)*dt,o.k);if(Math.random()<.2)burst(R.x+rand(-cr,cr),sy,o.k==='wire'?'#c9c9c9':'#9fe05a',1,60)}continue}
+    if(o.k==='wire'||o.k==='toxic'){if(touch){loss((o.k==='wire'?5*R.mods.wire*(1-.08*T('eng')):3.5)*dt,o.k);if(Math.random()<.2)burst(R.x+rand(-cr,cr),sy,o.k==='wire'?'#c9c9c9':'#9fe05a',1,60)}continue}
     if(touch){
       o.dead=true;R.combo=0;R.comboTier=0;
       if(o.k==='enemy'){if(R.gear.riot&&R.riotT<=0){R.riotT=5;float(R.x,sy-40,'Blocked','#9cc0ff')}else if(R.gear.bayonet&&o.zt!=='brute'&&Math.random()<.35)burst(o.x,o.y,'#c9c9c9',5,90);else loss(o.pow,'z:'+o.zt);if(o.def.burst)explode(o.x,o.y,55,20*(1+d),false)}
@@ -1819,7 +1830,7 @@ function boss(o,t,still){
     if(o.stun>0)for(let i=0;i<5;i++){const a=t*5+i*1.257,sx2=x+Math.cos(a)*o.w*.32,sy2=y-o.h*.55+Math.sin(a)*8;ctx.fillStyle=i%2?'#fff6c0':'#ffd23d';ctx.fillRect(sx2-2,sy2-6,4,12);ctx.fillRect(sx2-6,sy2-2,12,4)}
     if(o.brkF>0){ctx.globalAlpha=o.brkF*2;ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(x,y,o.w*.55,o.h*.7,0,0,7);ctx.fill();ctx.globalAlpha=1}
   }
-  if(o.sigWind&&!still){const q=1-o.sigWind.t/1.2,r=Math.max(o.w,o.h)*.6*(1.4-.4*q);ctx.strokeStyle=def.col;ctx.lineWidth=4+4*q;ctx.globalAlpha=.4+.5*Math.sin(t*24)*.5+.3*q;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r*(1-q*.4),0,7);ctx.stroke();ctx.globalAlpha=1}
+  if(o.sigWind&&!still){const q=1-o.sigWind.t/1.2,r=Math.max(o.w,o.h)*.6*(1.4-.4*q);ctx.strokeStyle=INK;ctx.lineWidth=8+4*q;ctx.globalAlpha=.5+.3*q;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke();ctx.strokeStyle='#ffe14a';ctx.lineWidth=4+4*q;ctx.globalAlpha=.55+.25*Math.sin(t*24)+.2*q;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r*(1-q*.4),0,7);ctx.stroke();ctx.globalAlpha=1;if(ATK[o.sigWind.a])label(ATK[o.sigWind.a].toUpperCase(),x,y-r-16>120?y-r-16:y+Math.min(r,70)+22,15,'#fff','#b8401f')}
   if(o.inv>0&&!still){ctx.globalAlpha=.28+.12*Math.sin(t*20);ctx.fillStyle='#9cc0ff';ctx.beginPath();ctx.ellipse(x,y,o.w*.6,o.h*.85,0,0,7);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='#e6f0ff';ctx.lineWidth=3;ctx.stroke()}
 }
 function drawObj(o,t){
@@ -1878,7 +1889,7 @@ function drawHazards(t,sy){
   for(let i=0;i<3;i++)if(R.ice[i]>0){ctx.fillStyle='#bfe8ffaa';ctx.globalAlpha=Math.min(1,R.ice[i]);ctx.fillRect(i*LW,0,LW,Hl);ctx.globalAlpha=1}
   for(const h of R.hz){
     const p=1-h.t/h.max;
-    if(h.k==='slam'||h.k==='frz'){const x0=h.lane*LW;ctx.fillStyle=h.k==='frz'?'#7fd0ff':'#e0483d';ctx.globalAlpha=.15+.25*p;ctx.fillRect(x0,Hl*.25,LW,Hl);ctx.globalAlpha=.6;ctx.fillRect(x0,Hl*.25+(Hl*.75)*(1-p),LW,4);ctx.globalAlpha=1}
+    if(h.k==='slam'||h.k==='frz'){const x0=h.lane*LW,col=h.k==='frz'?'#1f7fe0':'#ff2d1f';ctx.fillStyle=col;ctx.globalAlpha=.18+.27*p;ctx.fillRect(x0,Hl*.25,LW,Hl);ctx.globalAlpha=.85;ctx.fillRect(x0,Hl*.25+(Hl*.75)*(1-p),LW,5);ctx.globalAlpha=.9;ctx.fillStyle=INK;ctx.fillRect(x0,Hl*.25,4,Hl);ctx.fillRect(x0+LW-4,Hl*.25,4,Hl);ctx.fillStyle='#fff';ctx.fillRect(x0+4,Hl*.25,2,Hl);ctx.fillRect(x0+LW-6,Hl*.25,2,Hl);ctx.globalAlpha=1;label(h.k==='frz'?'FREEZE':'SLAM',x0+LW/2,Hl*.25+16,15,'#fff',h.k==='frz'?'#1a5fa8':'#9e2a22')}
     else if(h.k==='rush'){const cx=h.lane*LW+LW/2;ctx.fillStyle='#e0483d';ctx.globalAlpha=.2+.2*Math.sin(t*20);ctx.fillRect(h.lane*LW,0,LW,Hl);ctx.globalAlpha=1;label('RUSH',cx,Hl*.18,20,'#fff','#9e2a22')}
     else if(h.k==='shell'){const qx=h.sx+(h.x-h.sx)*p,qy=h.sy+(h.y-h.sy)*p-Math.sin(p*Math.PI)*60;dot(qx,qy,4,'#ffb020','#9a6a10')}
     else if(h.k==='spit'){const ty=h.mine?h.y:sy,qx=h.sx+(h.x-h.sx)*p,qy=h.sy+(ty-h.sy)*p-Math.sin(p*Math.PI)*90;
@@ -2039,7 +2050,7 @@ function draw(){
     if(R.gear.flash){const lx=laneOf(R.x)*LW;ctx.save();ctx.beginPath();ctx.rect(-20,-20,W+40,Hl+40);ctx.rect(lx+LW,-20,-LW,sy+20);ctx.clip('evenodd');ctx.fillRect(-20,-20,W+40,Hl+40);ctx.restore();const bg=ctx.createLinearGradient(0,sy,0,0);bg.addColorStop(0,'#fff6c000');bg.addColorStop(1,'#fff6c022');ctx.fillStyle=bg;ctx.fillRect(lx,0,LW,sy)}
     else ctx.fillRect(-20,-20,W+40,Hl+40);
     // gates and walls decide your route, so they stay lit; zombies in the dark show glowing eyes
-    for(const o of R.objs)if(!o.dead&&(o.k==='gate'||o.k==='wall'))drawObj(o,t);
+    for(const o of R.objs)if(!o.dead&&(o.k==='gate'||o.k==='wall'||o.sigWind))drawObj(o,t);
     ctx.fillStyle='#ff5a4a';for(const o of R.objs)if(!o.dead&&o.k==='enemy'&&o.y>-10){const ey=o.y-(o.h||22)*.38,dx=o.x-R.x,dy=ey-(sy-60);if(dx*dx+dy*dy<120*120)continue;ctx.globalAlpha=.85;ctx.fillRect(o.x-4.5,ey,3.5,3.5);ctx.fillRect(o.x+1.5,ey,3.5,3.5)}ctx.globalAlpha=1}
   ctx.globalAlpha=1;const bA=Math.max(.35,.9-Math.max(0,R.bul.length-60)/250)*(R.boss&&!R.boss.dead?.75:1);for(const b of R.bul){ctx.globalAlpha=b.fl?1:bA;
     const col=b.c||(b.t==='rifle'?TRAIL:b.t==='drone'?'#7fffd4':weaponDef(b.t).col);
@@ -2073,7 +2084,7 @@ function draw(){
     for(let i=0;i<14;i++){const a=i/14*6.283+R.t*1.4,b=Math.sin(R.t*6+i)>.3;ctx.fillStyle=b?'#ffffff':'#7fb2ff';ctx.fillRect(R.x+Math.cos(a)*cr-1.5,cy+Math.sin(a)*cr*.9-1.5,3,3)}
     ctx.globalAlpha=1}
   {const dw=R.weps.find(w=>w.k==='drone');if(dw){const nd=weaponDef('drone').drone;for(let i=0;i<nd;i++){const p=dronePos(i,sy);shadow(p.x,p.y+16,7);ctx.strokeStyle=INK;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x-9,p.y-4);ctx.lineTo(p.x+9,p.y+4);ctx.moveTo(p.x+9,p.y-4);ctx.lineTo(p.x-9,p.y+4);ctx.stroke();ctx.fillStyle='#7fffd4';ctx.beginPath();ctx.arc(p.x,p.y,5,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#e6fffa';for(const [dx,dy] of [[-9,-4],[9,-4],[-9,4],[9,4]]){ctx.globalAlpha=.6;ctx.beginPath();ctx.ellipse(p.x+dx,p.y+dy,4.5,1.6,R.t*30,0,7);ctx.fill()}ctx.globalAlpha=1}}}
-  const cntY=Math.min(sy+crowdR(R.n)*.75+18,Hl-hudH()-16);label(R.dieT?'0':R.n>capN()?R.n+'/'+capN():String(R.n),R.x,cntY,20*(1+R.pop),'#fff',R.n>capN()?'#e0962a':'#4a7dff');
+  const ovr=R.n>capN()&&!R.dieT,cntY=Math.min(sy+crowdR(R.n)*.75+18,Hl-hudH()-(ovr?28:16));label(R.dieT?'0':String(R.n),R.x,cntY,20*(1+R.pop),'#fff',ovr?'#e0962a':'#4a7dff');if(ovr)label('limit '+capN(),R.x,cntY+20,11,'#ffd08a');
   {const lx=R.x-34*(1+R.pop*.5),ly=cntY;ctx.fillStyle=CMDS[R.cmd].col;ctx.beginPath();ctx.arc(lx,ly,13.5,0,7);ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=2.2;ctx.stroke();ctx.save();ctx.beginPath();ctx.arc(lx,ly,11,0,7);ctx.clip();face(R.cmd,lx,ly+1,.85);ctx.restore()}
   // conditional buffs, shown where you look: chips beside the squad count (ring = charge), a ring around the squad when one is live
   {const B=buffState();if(B.length){const act=B.filter(b=>b.on);
@@ -2113,7 +2124,7 @@ function draw(){
 
   Object.keys(R.gear).forEach((g,i)=>{const it=GEAR.find(x=>x.id===g),im=iconImg(it.ic,'#ffc531');if(im.complete&&im.naturalWidth){ctx.fillStyle='#2a1838cc';ctx.beginPath();ctx.arc(W-19-i*21,58,10,0,7);ctx.fill();ctx.drawImage(im,W-26-i*21,51,14,14)}});
   {const g=ctx.createLinearGradient(0,0,0,84);g.addColorStop(0,'#1e1428b0');g.addColorStop(1,'#1e142800');ctx.fillStyle=g;ctx.fillRect(0,0,W,84)}
-  label(Math.floor(R.dist)+' m',W/2,34,21,'#fff');if(R.cl!=null&&!R.boss){const L=CLV[R.cl];bar(W/2,48,110,R.dist/L.len,C.gold);label('Boss',W/2+66,51,11,'#ffb0b2',null,'left')}else label('Enemies ×'+((1+.7*diff()+.3*diff()**2)*distMul()*stageMul()).toFixed(1),W/2,51,11,'#ffb0b2');
+  label(Math.floor(R.dist)+' m',W/2,34,21,'#fff');if(R.daily&&R.dTw)label('Daily orders · '+R.dTw.n,W/2,67,11,'#7fd6ff');if(R.cl!=null&&!R.boss){const L=CLV[R.cl];bar(W/2,48,110,R.dist/L.len,C.gold);label('Boss',W/2+66,51,11,'#ffb0b2',null,'left')}else if(R.cl==null)label('Enemies ×'+((1+.7*diff()+.3*diff()**2)*distMul()*stageMul()).toFixed(1),W/2,51,11,'#ffb0b2');
   {const cs=17*(1+R.coinPulse*1.2);ctx.font=`${cs}px "Pixelify Sans",system-ui`;const tw=ctx.measureText(String(R.coins)).width,pw=tw+cs+20,L=W-10-pw;
     ctx.fillStyle='#2a1838dd';ctx.beginPath();ctx.roundRect(L,34-cs*.72,pw,cs*1.45,cs*.72);ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=2;ctx.stroke();
     coin(L+cs*.72,34,cs*.42);label(String(R.coins),L+cs*1.35,34,cs,C.gold,null,'left')}
@@ -2449,7 +2460,7 @@ function menu(){musicFor('menu');
   ${recovered?`<p class="gain">+${recovered} XP recovered from your unfinished run</p>`:''}
   <button class="carrot" data-a="map">${icon('map','#ffc83d')}<span><em class="rar" style="--rc:#ffc83d">Campaign</em><b>${bestStage()>=0?'Furthest: '+REG[CLV[bestStage()].r].n+' '+(CLV[bestStage()].s+1):'The road starts at the Outskirts'}</b><small>${libCount()} / 8 regions liberated · ${save.cwins||0} wins</small><div class="prog"><i style="width:${(bestStage()+1)/CLV.length*100}%"></i></div></span></button>
   <div class="duo"><button class="big gold" data-a="camprun">${bi('play','New run')}</button>${endlessOpen()?`<button class="big" data-a="play">${bi('play',heatVal()?'Heat '+heatVal():'Endless')}</button>`:`<button class="big" disabled title="Liberate 2 regions">${bi('play','Endless')}</button>`}</div>
-  ${endlessOpen()?(()=>{const D=daily(),dr=dailyRec();return `<button class="carrot" data-a="daily">${icon('flag','#7fd6ff')}<span><em class="rar" style="--rc:#7fd6ff">Daily orders</em><b>${D.tw.n}</b><small>${D.tw.d}</small><small>${CMDS[D.c].n} leads. ${D.heat.map(x=>x.d).join('. ')}</small><small style="color:#ffd76a">${dr.tries?'Best today: '+dr.best+' m':'First try today pays a medal'}</small></span></button>`})():'<p class="hint">Endless unlocks after you liberate 2 regions.</p>'}
+  ${endlessOpen()?(()=>{const D=daily(),dr=dailyRec();return `<button class="carrot" data-a="daily">${icon('flag','#7fd6ff')}<span><em class="rar" style="--rc:#7fd6ff">Daily orders</em><b>${D.tw.n}</b><small>${D.tw.d}</small><small>${CMDS[D.c].n} leads</small><small>Today's dangers: ${D.heat.map(x=>x.d.charAt(0).toLowerCase()+x.d.slice(1)).join(', ')}</small><small style="color:#ffd76a">${dr.tries?'Best today: '+dr.best+' m':'First try today pays a medal'}</small></span></button>`})():'<p class="hint">Endless unlocks after you liberate 2 regions.</p>'}
   <div class="duo"><button class="${ptsLeft()>0?'':'ghost'}" data-a="store">${bi('perk','Skill Tree')}${ptsLeft()>0?`<span class="badge">${ptsLeft()}</span>`:''}</button><button class="ghost" data-a="cmds">${bi('squad',CMDS[save.cmd].n)}</button></div>
   <div class="duo"><button class="ghost" data-a="codex">${bi('book','Codex')}</button><button class="ghost" data-a="style">${bi('shirt','Style')}</button></div>
   <div class="duo">${heatOpen()?`<button class="ghost" data-a="heat">${bi('fire','Heat '+heatVal())}</button>`:''}${muteBtn()}</div>
@@ -2891,7 +2902,7 @@ function rankRewards(){
 function gameOver(retreat){musicStop();
   state='over';skillBtn.hidden=pauseBtn.hidden=true;R.live=0;R.shake=0;R.hurt=0;R.stop=0;
   const earned=runEarnings();save.pending=null;recovered=0;
-  let dl='';if(R.daily&&R.daily===dayKey()){const dr=dailyRec(),d=Math.floor(R.dist),imp=d>dr.best;if(dr.tries===1&&!dr.paid){dr.paid=1;save.medals+=1}const old=dr.best;dr.best=Math.max(dr.best,d);save.daily=dr;dl=`<p class="${imp?'gain':'sub'}">Daily orders: ${d} m${imp&&old?' · new best today':(!imp?' · best today '+dr.best+' m':'')}${dr.tries===1?' · +1 medal for today':''}</p>`}
+  let dl='';if(R.daily&&R.daily===dayKey()){const dr=dailyRec(),d=Math.floor(R.dist),imp=d>dr.best;let pd=0;if(!dr.paid){dr.paid=1;pd=1;save.medals+=1}const old=dr.best;dr.best=Math.max(dr.best,d);save.daily=dr;dl=`<p class="${imp?'gain':'sub'}">Daily orders: ${d} m${imp&&old?' · new best today':(!imp?' · best today '+dr.best+' m':'')}${pd?' · +1 medal for today':''}</p>`}
   const nb=!R.daily&&R.dist>save.best;if(!R.daily)save.best=Math.max(save.best,R.dist);save.bestSec=Math.max(save.bestSec,R.sectorIdx);
   const hc=R.heat&&R.bossKills>=5&&R.heat>save.heatBest;if(R.heat&&R.bossKills>=5)save.heatBest=Math.max(save.heatBest,R.heat);
   checkAch();const xp=earned;save.xp+=xp;const rw=rankRewards();persist();
