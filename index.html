@@ -1050,7 +1050,7 @@ const goodVal=()=>Math.round(rand(2,5+diff()*4)), badVal=()=>-Math.round(rand(3,
 function spawnZ(id,x,y,elite){
   const d=diff(),z=ZT[id],em=R.elite?1.4:1,el=elite?pick(Object.keys(ELITE)):null;
   const aff=!el&&id!=='brute'?rollAff():null;
-  const hp=(R.zhpK||1)*2.85*(1+.7*d+.3*d*d)*distMul()*stageMul()*(1+.13*(R.heat||0))*z.hp*em*(el?14:1)*(aff==='hulk'?2:1)*(R.hm.hard?1.4:1)*R.mods.zhp*(R.ease||1),sz=14*z.s*(el?1.2:aff==='hulk'?1.15:1);
+  const hp=2.85*(1+.7*d+.3*d*d)*distMul()*stageMul()*(1+.13*(R.heat||0))*z.hp*em*(el?14:1)*(aff==='hulk'?2:1)*(R.hm.hard?1.4:1)*R.mods.zhp*(R.ease||1),sz=14*z.s*(el?1.2:aff==='hulk'?1.15:1);
   const o={k:'enemy',zt:id,def:z,x:clamp(x,12,W-12),y,w:sz,h:z.low?sz*.6:sz,hp,max:hp,pow:z.pow+(el?3:aff==='hulk'?1:0),coin:z.coin+(el?10:aff?1:0),
     sp:(el==='fast'?80:z.sp)*(aff==='swift'?1.5:1)*R.mods.zsp*(1+Math.min(.6,d*.06)),el,aff,seed:rand(0,6.28),cloth:z.cloth||pick(CLOTH)};
   R.objs.push(o);seeZ(id);if(el)seeZ('elite');if(aff)save.affSeen=1;return o;
@@ -1061,13 +1061,11 @@ function spawnZombies(cx,cnt,yo=0){
   if(d>2.4)zt.jugg=Math.min(14,4+(d-2.4)*5);
   if(R.elite)cnt++;if(R.ease)cnt=Math.max(1,Math.round(cnt*R.ease));
   if(R.hm.swarm)cnt=Math.round(cnt*1.3+Math.random()*.4);
-  {const live=R.objs.reduce((a,o)=>a+(o.k==='enemy'&&!o.dead?1:0),0),CAP=R.sector.extra?85:60;R.zhpK=1;if(live>CAP*.6){const k=Math.max(.35,1-(live-CAP*.6)/(CAP*.8));const c2=Math.max(1,Math.round(cnt*k));R.zhpK=cnt/c2;cnt=c2}}
   const eliteP=(R.sectorIdx>=2||R.t>90)?Math.min(.025,.004+.004*d)+(R.elite?.015:0):0,eliteP2=R.gear.charm?eliteP*2:eliteP;
   for(let j=0;j<cnt;j++){
     const id=wpick(zt),n=id==='swarmer'?3:1;
     for(let k=0;k<n;k++)spawnZ(id,cx+rand(-40,40),-20-rand(0,70)+yo,id!=='brute'&&Math.random()<eliteP2);
   }
-  R.zhpK=1
 }
 function spawnGate(cx,val,yo=0){
   const d=diff(),sc=(1+d*.5+.15*d*d)*Math.sqrt(distMul()),o={k:'gate',x:cx,y:-20+yo,w:LW-12,h:36,val};
@@ -1352,7 +1350,7 @@ function update(dt){
 }
   for(const t of R.toasts)t.l-=dt;R.toasts=R.toasts.filter(t=>t.l>0);
   for(const n of R.notes)n.l-=dt;R.notes=R.notes.filter(n=>n.l>0);
-  R.noteGap=(R.noteGap||0)-dt;if(R.noteQ&&R.noteQ.length&&R.noteGap<=0&&R.notes.length<2){R.notes.push(R.noteQ.shift());R.noteGap=1.4}
+  R.noteGap=(R.noteGap||0)-dt;if(R.noteQ&&R.noteQ.length&&R.noteGap<=0&&R.notes.length<1){R.notes.push(R.noteQ.shift());R.noteGap=.4}
   if((R.comboT-=dt)<=0){R.combo=0;R.comboTier=0}
   R.speed=Math.min(140,85*(1+d*.08));R.dist+=R.speed*dt/10;stat('dist',R.speed*dt/10);R.scroll+=R.speed*dt;
   if(keys.ArrowLeft||keys.a)R.tx-=280*dt;if(keys.ArrowRight||keys.d)R.tx+=280*dt;
@@ -1918,18 +1916,18 @@ function draw(){
     // gates and walls decide your route, so they stay lit; zombies in the dark show glowing eyes
     for(const o of R.objs)if(!o.dead&&(o.k==='gate'||o.k==='wall'))drawObj(o,t);
     ctx.fillStyle='#ff5a4a';for(const o of R.objs)if(!o.dead&&o.k==='enemy'&&o.y>-10){const ey=o.y-(o.h||22)*.38,dx=o.x-R.x,dy=ey-(sy-60);if(dx*dx+dy*dy<120*120)continue;ctx.globalAlpha=.85;ctx.fillRect(o.x-4,ey,2.4,2.4);ctx.fillRect(o.x+1.6,ey,2.4,2.4)}ctx.globalAlpha=1}
-  for(const b of R.bul){
+  ctx.globalAlpha=1;for(const b of R.bul){ctx.globalAlpha=b.fl?1:.72;
     const col=b.c||(b.t==='rifle'?TRAIL:b.t==='drone'?'#7fffd4':weaponDef(b.t).col);
     if(b.lob){const q=b.q||0,hy=Math.sin(q*Math.PI)*90;ctx.fillStyle='#2a183840';ctx.beginPath();ctx.ellipse(b.x,b.y,5,2,0,0,7);ctx.fill();ctx.fillStyle=col;ctx.beginPath();ctx.arc(b.x,b.y-hy,5.5,0,7);ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=1.4;ctx.stroke();if(q>.7){ctx.strokeStyle='#ff5a2a';ctx.globalAlpha=.6;ctx.beginPath();ctx.arc(b.tx,b.ty,b.aoe*(q-.6),0,7);ctx.stroke();ctx.globalAlpha=1}}
     else if(b.harp){const a=Math.atan2(b.vy,b.vx);ctx.save();ctx.translate(b.x,b.y);ctx.rotate(a);ctx.strokeStyle=INK;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-18,0);ctx.lineTo(6,0);ctx.stroke();ctx.strokeStyle=col;ctx.lineWidth=2.4;ctx.stroke();ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(2,-5);ctx.lineTo(2,5);ctx.fill();ctx.restore()}
-    else if(b.fl){const a=b.age||0;ctx.globalAlpha=Math.max(0,.85-a*1.8);ctx.fillStyle=a<.12?(b.cold?'#ffffff':'#fff3a0'):col;ctx.beginPath();ctx.arc(b.x,b.y,4+a*34,0,7);ctx.fill();ctx.globalAlpha=1}
+    else if(b.fl){const a=b.age||0;ctx.globalAlpha=Math.max(0,.45-a*1.3);ctx.fillStyle=a<.12?(b.cold?'#ffffff':'#fff3a0'):col;ctx.beginPath();ctx.arc(b.x,b.y,3+a*18,0,7);ctx.fill();ctx.globalAlpha=1}
     else if(b.saw){const rr=b.t==='saw'&&R.wevo.saw?7:6;ctx.save();ctx.translate(b.x,b.y);ctx.rotate((b.age||0)*30);ctx.fillStyle=col;ctx.beginPath();for(let k=0;k<16;k++){const ang=k/16*6.283,q=k%2?rr:rr+3;ctx.lineTo(Math.cos(ang)*q,Math.sin(ang)*q)}ctx.closePath();ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=1.4;ctx.stroke();ctx.fillStyle=INK;ctx.beginPath();ctx.arc(0,0,2,0,7);ctx.fill();ctx.restore()}
     else if(b.big){ctx.fillStyle='#fff3a0';ctx.beginPath();ctx.roundRect(b.x-3,b.y-8,6,14,3);ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=1.4;ctx.stroke()}
     else if(b.t==='laser'){ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.035,b.y-b.vy*.035);ctx.stroke()}
     else if(b.t==='rockets'){ctx.strokeStyle='#ffffff66';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.05,b.y-b.vy*.05);ctx.stroke();ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(b.x-3,b.y-7,6,13,3);ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=1.2;ctx.stroke()}
     else if(WP){const PK=PXW/W,X=Math.round(b.x*PK),Y=Math.round(b.y*PK);ctx.fillStyle=col+'66';ctx.fillRect(X/PK,(Y+2)/PK,1/PK,5/PK);ctx.fillStyle=col;ctx.fillRect((X-.5)/PK,(Y-2)/PK,2/PK,4/PK);ctx.fillStyle='#ffffff';ctx.fillRect(X/PK,(Y-2)/PK,1/PK,1/PK)}
     else{ctx.strokeStyle=col+'88';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(b.x,b.y+4);ctx.lineTo(b.x-b.vx*.025,b.y-b.vy*.025+4);ctx.stroke();ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(b.x-1.6,b.y-4.5,3.2,9,1.6);ctx.fill()}
-  }
+  }ctx.globalAlpha=1;
   if(R.boss&&(R.sector.fog||R.mods.dark)){const B=R.boss,wx=B.x+B.wp.dx,wy=B.y+B.h/2-14;ctx.fillStyle='#ffd23d';ctx.beginPath();ctx.arc(wx,wy,7,0,7);ctx.fill()}
   if(R.rally&&WP&&ATLOK){const Q=R.rally,t=Q.t,ty=Math.min(sy+14,Hl-hudH()-20),jy=t<.35?Hl+40-(Hl+40-ty)*(t/.35):t<1?ty:ty+(t-1)*260;
     shadow(Q.x,jy+10,16);asp('fx_jeep',0,Q.x,jy+18);
