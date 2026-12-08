@@ -651,7 +651,7 @@ let recovered=0;
 if(save.pending){recovered=save.pending.xp||0;save.xp+=recovered;save.best=Math.max(save.best,save.pending.dist);save.pending=null}
 const dimL=l=>l<=10?l:10+20*Math.log(1+(l-10)/20);
 const capBase=()=>30+6*T('barr')+(T('legion')?20:0)+Math.floor(dimL(T('inf_squad')));
-const capN=()=>capBase()+(R&&R.live?R.capBonus:0), overN=()=>Math.floor(capN()*1.5);
+const capN=()=>capBase()+(R&&R.live?R.capBonus+(R.gear&&R.gear.payroll?Math.min(15,Math.floor((R.coins+R.chest)/30)):0):0), overN=()=>Math.floor(capN()*1.5);
 const heatVal=()=>heatOpen()?HEAT.filter(h=>save.heatSel[h.id]).reduce((a,h)=>a+h.p,0):0;
 const ownedTW=()=>Object.keys(TEMP).filter(wUnlocked);
 persist();applyCos();
@@ -1005,7 +1005,7 @@ const runEarnings=()=>Math.round(((R.dist+(R.runDist||0))/10+R.kills*.5+50*R.bos
 function checkpoint(){if(R&&['play','paused','perk','shop','fork','deal','relic'].includes(state)){save.pending={xp:runEarnings(),dist:R.dist};persist()}}
 function float(x,y,txt,c){R.floats.push({x,y,txt,c,l:1})}
 function burst(x,y,c,n,sp,sz){for(let i=0;i<n;i++){const a=rand(0,6.28),v=rand(.3,1)*(sp||120);R.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rand(.35,.7),c,s:sz||rand(1.6,3)})}}
-function loss(v){if(R.shield>0)return;R.lossAcc+=v*(ST().assist?.65:1)*R.mods.armor*(R.mods.still&&R.stillT>1?Math.pow(.84,R.mods.still):1)*(R.gear.plates&&R.boss&&!R.boss.dead?.7:1)*(rel('bulwark')?.7:1);const w=Math.floor(R.lossAcc);if(w>0){R.lossAcc-=w;R.n-=w;R.hurt=.25;shake(Math.min(8,2+w*.4));kick(Math.min(4,1+w*.3));if(R.dir){R.dir.I+=w*6;R.lastHurtT=R.t}SFX.hurt();burst(R.x,sqY(),C.uni,Math.min(w*2,14),140)}}
+function loss(v){if(R.shield>0)return;R.lossAcc+=v*(ST().assist?.65:1)*R.mods.armor*(R.mods.still&&R.stillT>1?Math.pow(.84,R.mods.still):1)*(R.gear.plates&&R.boss&&!R.boss.dead?.7:1)*(rel('bulwark')?.7:1);const w=Math.floor(R.lossAcc);if(w>0){R.lossAcc-=w;R.n-=w;if(R.gear.insure)R.coins+=2*w;R.hurt=.25;shake(Math.min(8,2+w*.4));kick(Math.min(4,1+w*.3));if(R.dir){R.dir.I+=w*6;R.lastHurtT=R.t}SFX.hurt();burst(R.x,sqY(),C.uni,Math.min(w*2,14),140)}}
 function toast(txt,c){if(R)R.toasts.push({txt,c:c||'#fff',l:3.2})}
 // just-in-time teaching: shown once per save, skipped for players who already know the game
 function tip(k,txt,c){const T2=save.tips||(save.tips={});if(T2[k])return;T2[k]=1;if((save.cruns||0)>6||(save.best||0)>3000)return;if(R)(R.tipQ||(R.tipQ=[])).push({txt,c:c||'#ffe27a',l:2.6,tip:1})}
@@ -1041,7 +1041,7 @@ function addKill(o){
   stat('kill');if(R.boss&&o.y>0&&o.y<R.boss.y+160)brkAdd(R.boss,.015);if(o.zt==='brute')stat('brute');if(o.el){stat('elite');killZ('elite')}
   if(o.zt)killZ(o.zt);if(save.codex.r[R.regId])save.codex.r[R.regId].k++;R.secKills++;
   const cm=1;
-  if(rel('blood'))R.coins++;R.coinFrac+=(o.coin*.28*(1+(comboMult()-1)*.4)*cm*R.mods.coin*(1+R.mods.pg))*R.secCoin;const w=Math.floor(R.coinFrac);R.coinFrac-=w;R.coins+=w;
+  if(R.gear.bounty&&(o.el||o.zt==='brute'||o.zt==='giant'||o.zt==='jugg')){R.coins+=4;float(o.x,o.y-14,'+4','#ffc531')}if(rel('blood'))R.coins++;R.coinFrac+=(o.coin*.28*(1+(comboMult()-1)*.4)*cm*R.mods.coin*(1+R.mods.pg))*R.secCoin;const w=Math.floor(R.coinFrac);R.coinFrac-=w;R.coins+=w;
   for(let i=0;i<Math.min(w,3);i++)if(R.flies.length<30)R.flies.push({x0:o.x,y0:o.y,t:-i*.06});
 }
 
@@ -1404,7 +1404,7 @@ function update(dt){
   // firing: every carried weapon, each on its own clock
   {const ln=laneOf(R.x);if(ln!==R.lastLane){R.lastLane=ln;if(rel('steady')&&R.stillT>.6&&R.n>1){R.n--;float(R.x,sy-40,'-1','#ff9a9d')}R.stillT=0;if(rel('momentum'))R.momT=1.5}else R.stillT+=dt;R.momT=Math.max(0,R.momT-dt)}
   const zerk=rel('berserk')&&R.n<capN()*.4,dug=rel('steady')&&R.stillT>=3;
-  const base=R.mods.dmg*(1+R.mods.pd)*(1+.005*T('otrain')*(R.crank||0))*(zerk?1.5:1)*(dug?1.6:1)*(R.cmd==='laststand'?1+(.02+(R.lsB||0))*Math.max(0,capN()-R.n):1)*(R.cmd==='tycoon'?1+(.01+(R.tyB||0))*Math.floor((R.coins+R.chest)/10):1);
+  const base=R.mods.dmg*(1+R.mods.pd)*(R.gear.gilded?1+Math.min(.4,Math.floor(wallet()/15)*.01):1)*(1+.005*T('otrain')*(R.crank||0))*(zerk?1.5:1)*(dug?1.6:1)*(R.cmd==='laststand'?1+(.02+(R.lsB||0))*Math.max(0,capN()-R.n):1)*(R.cmd==='tycoon'?1+(.01+(R.tyB||0))*Math.floor((R.coins+R.chest)/10):1);
   const rateM=R.mods.rate*(1+R.mods.pr)*(R.mods.mrate&&R.stillT<2?1+R.mods.mrate:1)*(zerk?2:1)*(R.momT>0?1.7:1)*(rel('momentum')&&R.stillT>3?.7:1);let shot=0;
   const fire=(src,wp,bps,dmg0,bt,rifle)=>{const vcap=wp.cap||45,over=Math.max(1,bps/vcap);src.acc=(src.acc||0)+Math.min(bps,vcap)*dt;const dmg=dmg0*over;
     while(src.acc>=1){src.acc--;shot=1;SFX.wep(bt);if(wp.zap||wp.snipe){special(wp,dmg,bt);continue}
@@ -2522,6 +2522,7 @@ function renderPerks(){
 }
 function forkScreen(){
   state='fork';skillBtn.hidden=pauseBtn.hidden=true;
+  if(!R.forkOpen)campIncome();
   if(R.cl!=null){if(!R.forkOpen){R.forkOpen=1;R.campDone=0;if(R.phoenixUsed)R.noRecruit=0;if(T('supnet')&&CLV[R.cl].s===2){const u=gainField(pick(FIELD).id);note('Supply Network',u.n+' · '+u.d,iconImg(u.ic,u.col),u.col)}}}
   else if(!R.forkOpen){let pool=sectorPool();if(pool.length<2)pool=[...new Set([...pool,...Object.keys(REG).filter(x=>x!=='outskirts'&&x!==R.regId&&save.codex.r[x])])];if(pool.length<2)pool=Object.keys(REG).filter(x=>x!=='outskirts'&&x!==R.regId);
     const [a,b]=shuffle(pool.slice());R.fork={a,b,elite:'b'};R.forkOpen=1;R.campDone=0}
@@ -2530,7 +2531,7 @@ function forkScreen(){
     return `<button class="road${el?' elite':''}" data-a="fork" data-k="${k}"><img src="${thumbArt(id)}" alt=""><span><em class="rar" style="--rc:${el?'#ff6b3d':'#9cc0ff'}">${el?'Elite road':'Road'}</em><b>${REG[id].n}</b><small>${known?REG[id].haz:'Unexplored'}${save.codex.b[REG[id].boss]?' · Boss: '+b.n:''}</small>${el?'<small class="bad">Tougher horde and boss · 2× coins · +50% XP</small>':''}</span></button>`};
   show(`<div class="camphead"><img src="${campArt(R.regId)}" alt=""><i class="glow"></i><div class="cap"><h2>Camp</h2><p>${REG[R.regId].n} ${R.cl!=null?(CLV[R.cl].s===2?'liberated':'stage '+(CLV[R.cl].s+1)+' cleared'):'cleared · Sector '+R.sectorIdx}</p></div></div>
   <div class="stats"><span>${R.n} / ${cap} soldiers</span><span>Level ${R.lvl}</span><span class="c">● ${R.coins+R.chest}</span></div>
-  ${R.campGain?`<p class="gain">+${R.campGain} coins from the road</p>`:''}
+  ${R.campGain?`<p class="gain">+${R.campGain} coins from the road</p>`:''}${R.campInt?`<p class="gain">+${R.campInt} coins from interest and investments</p>`:''}
   <h3>Intelligence</h3>${R.cl!=null?(CLV[R.cl+1]?`<div class="rows">${intel(CLV[R.cl+1].r,CLV[R.cl+1].boss,false,CLV[R.cl+1].s)}</div>`:''):`<div class="rows">${intel(F.a,REG[F.a].boss,F.elite==='a')}${intel(F.b,REG[F.b].boss,F.elite==='b')}</div>`}
   <h3>Recruits</h3><div class="row">${icon('squad','#7fb2ff')}<div class="txt"><b>${rn>0?'Recruit '+rn+' soldiers':'Expand the barracks'}</b><span>${R.noRecruit?'The Phoenix Feather forbids it until it burns':rn<=0?'Squad is full: +5 squad limit, filled with fresh recruits':'Price rises with every hire this run'}</span><i class="fl">"Volunteers, mostly. One of 'em's my nephew, so go easy."</i></div><button data-a="recruit" ${R.noRecruit||wallet<rc?'disabled':''}>● ${rc}</button></div>
   ${R.hm.aust?'':`<h3>Gus's wagon</h3><div class="rows">${R.shop.stock.map(shopRow).join('')}</div><button class="ghost" data-a="restock" ${wallet<restockCost()?'disabled':''}>Restock · ● ${restockCost()}</button>`}
@@ -2549,6 +2550,7 @@ function buffState(){const L=[],s=R.stillT||0;
   if(rel('berserk'))L.push({id:'zerk',ic:'fire',c:'#ff5a5f',p:Math.min(1,R.n/(capN()*.4)),on:R.n<capN()*.4,msg:'Berserk!'});
   if(R.mods.still)L.push({id:'skin',ic:'shield',c:'#9cc0ff',p:Math.min(1,s/1),on:s>1,msg:null});
   return L}
+function campIncome(){R.campInt=0;if(R.gear.bond)R.campInt+=Math.min(50,Math.floor(wallet()*.1));if(R.invest){R.campInt+=R.invest;R.invest=0}R.coins+=R.campInt}
 const pay=c=>{const fc=Math.min(R.chest,c);R.chest-=fc;R.coins-=c-fc};
 let relicOpts=[];
 function relicScreen(){
@@ -2574,8 +2576,15 @@ const GEAR=[
   {id:'flask',n:'Field Surgeon',d:'Under half squad: +1 soldier every 3s',ic:'heart',c:210},
   {id:'plates',n:'Ceramic Plates',d:'Lose 30% fewer soldiers while a boss is on screen',ic:'shield',c:240},
   {id:'scav',n:'Scavenger Kit',d:'Crates give 2× XP and 5 coins',ic:'chest',c:180},
-  {id:'scope',n:'Long Scopes',d:'Zombies in the far half of the road take +20% damage',ic:'goal',c:230}
+  {id:'scope',n:'Long Scopes',d:'Zombies in the far half of the road take +20% damage',ic:'goal',c:230},
+  {id:'bond',n:'Savings Bond',d:'At every camp, earn 10% interest on the coins you hold (up to 50)',ic:'coin',c:150},
+  {id:'gilded',n:'Gilded Rounds',d:'+1% damage for every 15 coins you hold (up to +40%)',ic:'coin',c:200},
+  {id:'payroll',n:'Payroll',d:'+1 squad limit for every 30 coins you hold (up to +15)',ic:'coin',c:180},
+  {id:'bounty',n:'Bounty Board',d:'Brutes, giants, bomb suits and elites pay +4 coins',ic:'coin',c:150},
+  {id:'insure',n:'Insurance Policy',d:'Every soldier you lose refunds 2 coins',ic:'coin',c:140},
+  {id:'haggler',n:'Coupon Book',d:'Merchant and restock prices −20%',ic:'coin',c:160}
 ];
+const wallet=()=>R.coins+R.chest;
 const SUPPLIES=[
   {id:'rr',n:'Reroll Token',d:'+1 reroll for level-up picks',ic:'dice',c:45,f:()=>{R.rerolls++;note('Reroll Token','Rerolls: '+R.rerolls,iconImg('dice','#8fd18a'),'#8fd18a')}},
   {id:'contract',n:'Bounty Contract',d:'The next boss pays 3× coins',ic:'swords',c:70,ok:()=>!R.contract,no:'Contract already active',f:()=>{R.contract=1;note('Bounty Contract','Next boss pays 3×',iconImg('swords','#ffc531'),'#ffc531')}},
@@ -2583,13 +2592,14 @@ const SUPPLIES=[
   {id:'manual',n:'Field Manual',d:'+1 level to a random passive under level 5',ic:'book',c:120,ok:()=>Object.values(R.plv).some(l=>l<WMAXLV),no:'Every passive is maxed',f:()=>{const id=pick(Object.keys(R.plv).filter(k=>R.plv[k]<WMAXLV)),q=PASS.find(x=>x.id===id);q.f(R.mods,R);R.plv[id]++;note('Field Manual',q.n+' level '+R.plv[id],iconImg(q.ic,q.col),q.col)}},
   {id:'crate2',n:'Supply Crate',d:'A random field upgrade',ic:'chest',c:130,f:()=>{const u=gainField(pick(FIELD).id);note('Field upgrade',u.n+' · '+u.d,iconImg(u.ic,u.col),u.col)}},
   {id:'tent',n:'Barracks Tent',d:'+6 squad limit, and the new bunks come filled',ic:'squad',c:90,f:()=>{R.capBonus+=6;R.n+=6}},
+  {id:'invest',n:'Investment',d:'Pay 60 now, collect 120 at the next camp',ic:'coin',c:60,ok:()=>!R.invest,no:'Already invested',f:()=>{R.invest=120;note('Investment','Collect 120 at the next camp',iconImg('coin','#ffc531'),'#ffc531')}},
   {id:'relic',n:'Relic Cache',d:'Choose a boss relic',ic:'relic',c:300,ok:()=>RELICS.some(x=>!R.relics.includes(x.id)),no:'No relics left',f:()=>{R.shopRet=1;relicScreen();return 1}}
 ];
-const restockCost=()=>Math.round(30*shopMul()*(1-.2*T('rsdeal')));
+const restockCost=()=>Math.round(30*(R.gear.haggler?.8:1)*shopMul()*(1-.2*T('rsdeal')));
 const shopMul=()=>(R.cl!=null?1+.1*R.cl:1+.35*Math.max(0,R.sectorIdx-1))*(1-.06*T('haggle'))*(R.cmd==='quarter'?1-.03*Math.min(10,R.crank||0):1);
 const shopKey=()=>R.cl!=null?'c'+R.cl+(state==='fork'?'f':'s'):R.sectorIdx+(state==='fork'?'f':'s');
 const recruitN=()=>Math.max(4,Math.round(capN()*.2)), recruitCost=n=>{if(n==null){const r=Math.min(recruitN(),capN()-R.n);n=r>0?r:5}return Math.round(n*3*Math.pow(1.12,R.recruits||0)*shopMul()*(rel('blood')?2:1))};
-const price=it=>Math.round(it.c*shopMul()*(1+.2*((R.shop&&R.shop.n)||0))*(R.cmd==='tycoon'?1.5:1));
+const price=it=>Math.round((R.gear.haggler?.8:1)*it.c*shopMul()*(1+.2*((R.shop&&R.shop.n)||0))*(R.cmd==='tycoon'?1.5:1));
 const shopItem=id=>SUPPLIES.find(x=>x.id===id)||GEAR.find(x=>x.id===id);
 function rollStock(){const g=shuffle(GEAR.filter(x=>!R.gear[x.id]&&(!x.ok||x.ok()))).slice(0,3+T('wagon')).map(x=>x.id);return [...shuffle(SUPPLIES.filter(x=>!x.ok||x.ok()).map(x=>x.id)).slice(0,3),...g]}
 function ensureShop(){const k=shopKey();if(!R.shop||R.shop.sec!==k)R.shop={sec:k,stock:rollStock(),bought:{}}}
