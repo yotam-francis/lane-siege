@@ -1050,7 +1050,7 @@ const goodVal=()=>Math.round(rand(2,5+diff()*4)), badVal=()=>-Math.round(rand(3,
 function spawnZ(id,x,y,elite){
   const d=diff(),z=ZT[id],em=R.elite?1.4:1,el=elite?pick(Object.keys(ELITE)):null;
   const aff=!el&&id!=='brute'?rollAff():null;
-  const hp=2.85*(1+.7*d+.3*d*d)*distMul()*stageMul()*(1+.13*(R.heat||0))*z.hp*em*(el?14:1)*(aff==='hulk'?2:1)*(R.hm.hard?1.4:1)*R.mods.zhp*(R.ease||1),sz=14*z.s*(el?1.2:aff==='hulk'?1.15:1);
+  const hp=(R.zhpK||1)*2.85*(1+.7*d+.3*d*d)*distMul()*stageMul()*(1+.13*(R.heat||0))*z.hp*em*(el?14:1)*(aff==='hulk'?2:1)*(R.hm.hard?1.4:1)*R.mods.zhp*(R.ease||1),sz=14*z.s*(el?1.2:aff==='hulk'?1.15:1);
   const o={k:'enemy',zt:id,def:z,x:clamp(x,12,W-12),y,w:sz,h:z.low?sz*.6:sz,hp,max:hp,pow:z.pow+(el?3:aff==='hulk'?1:0),coin:z.coin+(el?10:aff?1:0),
     sp:(el==='fast'?80:z.sp)*(aff==='swift'?1.5:1)*R.mods.zsp*(1+Math.min(.6,d*.06)),el,aff,seed:rand(0,6.28),cloth:z.cloth||pick(CLOTH)};
   R.objs.push(o);seeZ(id);if(el)seeZ('elite');if(aff)save.affSeen=1;return o;
@@ -1061,11 +1061,13 @@ function spawnZombies(cx,cnt,yo=0){
   if(d>2.4)zt.jugg=Math.min(14,4+(d-2.4)*5);
   if(R.elite)cnt++;if(R.ease)cnt=Math.max(1,Math.round(cnt*R.ease));
   if(R.hm.swarm)cnt=Math.round(cnt*1.3+Math.random()*.4);
+  {const live=R.objs.reduce((a,o)=>a+(o.k==='enemy'&&!o.dead?1:0),0),CAP=R.sector.extra?85:60;R.zhpK=1;if(live>CAP*.6){const k=Math.max(.35,1-(live-CAP*.6)/(CAP*.8));const c2=Math.max(1,Math.round(cnt*k));R.zhpK=cnt/c2;cnt=c2}}
   const eliteP=(R.sectorIdx>=2||R.t>90)?Math.min(.025,.004+.004*d)+(R.elite?.015:0):0,eliteP2=R.gear.charm?eliteP*2:eliteP;
   for(let j=0;j<cnt;j++){
     const id=wpick(zt),n=id==='swarmer'?3:1;
     for(let k=0;k<n;k++)spawnZ(id,cx+rand(-40,40),-20-rand(0,70)+yo,id!=='brute'&&Math.random()<eliteP2);
   }
+  R.zhpK=1
 }
 function spawnGate(cx,val,yo=0){
   const d=diff(),sc=(1+d*.5+.15*d*d)*Math.sqrt(distMul()),o={k:'gate',x:cx,y:-20+yo,w:LW-12,h:36,val};
@@ -1462,7 +1464,7 @@ function update(dt){
   for(const o of R.objs){
     if(o.dead)continue;
     if(o.flash>0)o.flash-=dt;
-    if(o.dacc&&(o.dnt=(o.dnt||0)-dt)<=0){R.nums.push({x:o.x+rand(-14,14),y:o.y-o.h/2-4,t:String(Math.round(o.dacc)),l:.6});o.dacc=0;o.dnt=.22}
+    if(o.dacc&&(o.dnt=(o.dnt||0)-dt)<=0){if(o.dacc>=1&&R.nums.length<8)R.nums.push({x:o.x+rand(-14,14),y:o.y-o.h/2-4,t:String(Math.round(o.dacc)),l:.6});o.dacc=0;o.dnt=.22}
     if(o.burn){o.burn.t-=dt;damage(o,o.burn.dps*dt,true,true);if(Math.random()<dt*8)R.parts.push({x:o.x+rand(-5,5),y:o.y-4,vx:rand(-10,10),vy:-40,l:.4,c:pick(['#ff8a2a','#ffd23d','#ff5a2a']),s:2.2});if(o.burn.t<=0)o.burn=null;if(o.dead)continue}
     if(o.k==='boss'){updateBoss(o,dt,sy,cr);continue}
     let sp=o.sp||0;
@@ -1910,9 +1912,12 @@ function draw(){
   if(R.dead)for(const d of R.dead){ctx.globalAlpha=Math.min(1,(2.2-d.t)*1.5);asp(d.n,Math.min(AIDX[d.n][4]-1,d.t*14),d.x,d.y,{map:d.map,flip:d.fl})}ctx.globalAlpha=1;
   for(const o of R.objs)if(o.k==='gate'||o.k==='toxic'||o.k==='wire'||o.k==='mine')drawObj(o,t);
   for(const o of R.objs.filter(o=>!['gate','toxic','wire','mine'].includes(o.k)).sort((a,b)=>a.y-b.y))drawObj(o,t);
-  if(R.sector.fog||R.mods.dark||R.darkT>0){const g=ctx.createRadialGradient(R.x,sy-60,25,R.x,sy-60,230);g.addColorStop(0,'#120a1e00');g.addColorStop(.45,'#120a1eb0');g.addColorStop(1,'#120a1ef8');ctx.fillStyle=g;
+  if(R.sector.fog||R.mods.dark||R.darkT>0){const g=ctx.createRadialGradient(R.x,sy-60,30,R.x,sy-60,290);g.addColorStop(0,'#120a1e00');g.addColorStop(.45,'#120a1e80');g.addColorStop(1,'#120a1ed8');ctx.fillStyle=g;
     if(R.gear.flash){const lx=laneOf(R.x)*LW;ctx.save();ctx.beginPath();ctx.rect(-20,-20,W+40,Hl+40);ctx.rect(lx+LW,-20,-LW,sy+20);ctx.clip('evenodd');ctx.fillRect(-20,-20,W+40,Hl+40);ctx.restore();const bg=ctx.createLinearGradient(0,sy,0,0);bg.addColorStop(0,'#fff6c000');bg.addColorStop(1,'#fff6c022');ctx.fillStyle=bg;ctx.fillRect(lx,0,LW,sy)}
-    else ctx.fillRect(-20,-20,W+40,Hl+40)}
+    else ctx.fillRect(-20,-20,W+40,Hl+40);
+    // gates and walls decide your route, so they stay lit; zombies in the dark show glowing eyes
+    for(const o of R.objs)if(!o.dead&&(o.k==='gate'||o.k==='wall'))drawObj(o,t);
+    ctx.fillStyle='#ff5a4a';for(const o of R.objs)if(!o.dead&&o.k==='enemy'&&o.y>-10){const ey=o.y-(o.h||22)*.38,dx=o.x-R.x,dy=ey-(sy-60);if(dx*dx+dy*dy<120*120)continue;ctx.globalAlpha=.85;ctx.fillRect(o.x-4,ey,2.4,2.4);ctx.fillRect(o.x+1.6,ey,2.4,2.4)}ctx.globalAlpha=1}
   for(const b of R.bul){
     const col=b.c||(b.t==='rifle'?TRAIL:b.t==='drone'?'#7fffd4':weaponDef(b.t).col);
     if(b.lob){const q=b.q||0,hy=Math.sin(q*Math.PI)*90;ctx.fillStyle='#2a183840';ctx.beginPath();ctx.ellipse(b.x,b.y,5,2,0,0,7);ctx.fill();ctx.fillStyle=col;ctx.beginPath();ctx.arc(b.x,b.y-hy,5.5,0,7);ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=1.4;ctx.stroke();if(q>.7){ctx.strokeStyle='#ff5a2a';ctx.globalAlpha=.6;ctx.beginPath();ctx.arc(b.tx,b.ty,b.aoe*(q-.6),0,7);ctx.stroke();ctx.globalAlpha=1}}
