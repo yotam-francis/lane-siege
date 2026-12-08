@@ -1149,7 +1149,7 @@ function sigAttack(o,a,dm){const def=o.def,yl=o.y+o.h/2,my=laneOf(R.x),others=[0
 function sigBody(o,a,dm,def,yl,my,others){
   const slam=(l,t)=>R.hz.push({k:'slam',lane:l,t,max:t,dmg:dm});
   if(a==='wave'){const safe=ri(3);[0,1,2].filter(l=>l!==safe).forEach(l=>slam(l,1.4))}
-  else if(a==='eggs'){for(let i=0;i<3+o.phase;i++){const x=rand(30,W-30),hp=6*hsc();R.objs.push({k:'egg',x,y:yl+rand(10,120),w:18,h:22,hp,max:hp,hatch:3.2})}}
+  else if(a==='eggs'){for(let i=0;i<3+o.phase;i++){const x=rand(30,W-30),hp=6*hsc();const y=yl+rand(10,120);R.objs.push({k:'egg',x,y,w:18,h:22,hp,max:hp,hatch:clamp((sqY()-190-y)/Math.max(R.speed,1),.9,3.2)})}}
   else if(a==='chain'){const y=Hl*.28,gap=ri(3);for(let l=0;l<3;l++)if(l!==gap||o.phase>=2)for(let j=0;j<2;j++)spawnMine(LANES[l]+(j?22:-22),y)}
   else if(a==='ram'){o.ramN=2;o.lunge={st:'tele',t:.9,y0:o.y,hit:0};o.x=o.tx=LANES[my]}
   else if(a==='toll'){const free=ri(3);for(let l=0;l<3;l++){if(l===free)spawnGate(LANES[l],Math.round(6+3*bTier()),yl+60-(-20));else{spawnWall(LANES[l],yl+80);const w=R.objs[R.objs.length-1];w.hp=w.max=w.hp*.8}}}
@@ -1487,7 +1487,7 @@ function update(dt){
       if(o.fuse!=null){if(Math.floor(o.fuse*10)!==Math.floor((o.fuse-dt)*10)&&thr('beep2',90))tone(o.fuse<.4?1800:1400,.05,'square',.04);o.fuse-=dt;
         if(o.fuse<=0){o.dead=true;const r=o.big?70:60;explode(o.x,o.y,r,7*hsc()*R.mods.barrel,false);const ex=Math.max(Math.abs(o.x-R.x)-cr*.5,0),ey=Math.max(Math.abs(o.y-sy)-cr*.5,0);
           if(ex*ex+ey*ey<r*r&&!rel('demol')&&!R.mods.safeBoom){const l=Math.round((o.big?8:6)*(1+.1*bTierS())*(1-.08*T('eng')));loss(l);R.hurt=.3;shake(8)}continue}}}
-    if(o.k==='egg'){if((o.hatch-=dt)<=0){o.dead=true;for(let i=0;i<4;i++)spawnZ('swarmer',o.x+rand(-14,14),o.y+rand(-8,8),false);burst(o.x,o.y,'#f0e6c8',10,120)}continue}
+    if(o.k==='egg'){if((o.hatch-=dt)<=0||o.y>sy-150){o.dead=true;for(let i=0;i<4;i++)spawnZ('swarmer',o.x+rand(-14,14),o.y+rand(-8,8),false);burst(o.x,o.y,'#f0e6c8',10,120)}continue}
     if(o.k==='tag'){if(dx*dx+dy*dy<(cr+6)**2){o.dead=true;save.medals++;persist();note('Rare find: Golden Dog Tag','+1 medal',iconImg('crown','#ffd23d'),'#ffd23d');SFX.crate();hitstop(.08);burst(o.x,o.y,'#ffd23d',24,180)}continue}
     if(o.k==='chest'||o.k==='cart'){if(state==='play'&&dx*dx+dy*dy<(cr+4)**2){o.dead=true;if(o.k==='chest'){SFX.crate();perkPick('Elite chest')}else shopScreen()}continue}
     if(o.k==='wire'||o.k==='toxic'){if(touch){loss((o.k==='wire'?5*R.mods.wire*(1-.08*T('eng')):6)*dt);if(Math.random()<.2)burst(R.x+rand(-cr,cr),sy,o.k==='wire'?'#c9c9c9':'#9fe05a',1,60)}continue}
