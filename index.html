@@ -1021,7 +1021,7 @@ function newRun(cl=null){
   R.hm={};R.heat=heatVal();if(R.heat)for(const h of HEAT)if(save.heatSel[h.id])R.hm[h.id]=1;
   const m=R.mods;m.coin*=1+.15*R.heat;if(R.hm.haste)m.zsp*=1.25;if(R.hm.tyrant)m.bossHp*=1.5;if(R.hm.fragile)m.armor*=1.5;if(R.hm.norr)R.rerolls=0;
   const cm=R.cmd=CMDS[save.cmd]?save.cmd:'sarge';
-  R.coins+=40*T('kit');if(T('master')){const rr=RELICS.filter(x=>x.syn&&!x.syn.includes(' '));R.relics.push(pick(rr).id)}
+  R.coins+=40*T('kit');if(T('master')){const rr=RELICS.filter(x=>x.syn&&!x.syn.includes(' ')&&relOpen(x));R.relics.push(pick(rr).id)}
   if(cm==='sarge'){R.n+=3;m.dmg*=1.05}
   else if(cm==='quarter'){R.rerolls+=1;R.chest+=40}
   else if(cm==='pyro'){R.plv.inc=2;m.burn+=.16;m.burnX=2;m.dmg*=.8}
@@ -2756,7 +2756,7 @@ const EVENTS=[
    {t:'Bet 50 coins',s:()=>'Half the time you win 110',ok:()=>wallet()>=50,f:()=>{pay(50);if(Math.random()<.5){R.coins+=110;return 'Won 110 coins'}return 'Lost the bet'}},
    {t:'Break it up',s:()=>'Nothing happens',f:()=>'Back to work'}]},
  {id:'curse',ic:'relic',n:'Glowing crate',d:'Something inside hums. The zombies seem drawn to it.',c:[
-   {t:'Open it',s:()=>'A random rare relic, but zombies have 10% more health for the rest of the run',ok:()=>RELICS.some(x=>x.syn&&!x.syn.includes(' ')&&!R.relics.includes(x.id)),f:()=>{const r=pick(RELICS.filter(x=>x.syn&&!x.syn.includes(' ')&&!R.relics.includes(x.id)));R.relics.push(r.id);if(r.f)r.f(R.mods,R);R.mods.zhp*=1.1;return 'Found '+r.n}},
+   {t:'Open it',s:()=>'A random rare relic, but zombies have 10% more health for the rest of the run',ok:()=>RELICS.some(x=>x.syn&&!x.syn.includes(' ')&&relOpen(x)&&!R.relics.includes(x.id)),f:()=>{const r=pick(RELICS.filter(x=>x.syn&&!x.syn.includes(' ')&&relOpen(x)&&!R.relics.includes(x.id)));R.relics.push(r.id);if(r.f)r.f(R.mods,R);R.mods.zhp*=1.1;return 'Found '+r.n}},
    {t:'Bury it',s:()=>'Nothing happens',f:()=>'Probably for the best'}]},
  {id:'fuel',ic:'fire',n:'Fuel depot',d:'Full tanks, and the noise of the pumps would carry for miles.',c:[
    {t:'Fill up',s:()=>'An extra upgrade pick, but zombies move 8% faster for the rest of the run',f:()=>{R.mods.zsp*=1.08;R.evtPick=1;return 'Tanks full'}},
@@ -2778,7 +2778,7 @@ const pay=c=>{spent(c);const fc=Math.min(R.chest,c);R.chest-=fc;R.coins-=c-fc};
 let relicOpts=[];
 function relicScreen(){
   state='relic';skillBtn.hidden=pauseBtn.hidden=true;
-  {const n=3+T('relichunt')+(T('firewalk')&&R.heat>=4?1:0)+(R.relPicked?0:T('doctr')),c=synCount(),pool=RELICS.filter(x=>!R.relics.includes(x.id)&&(!relNeeds[x.id]||relNeeds[x.id]())&&(!x.syn||!x.syn.includes(' ')||x.syn.split(' ').every(a=>c[a]>=(T('collect')?1:2))||Math.random()<.08)),top=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,2).filter(a=>c[a]>=2);
+  {const n=3+T('relichunt')+(T('firewalk')&&R.heat>=4?1:0)+(R.relPicked?0:T('doctr')),c=synCount(),pool=RELICS.filter(x=>!R.relics.includes(x.id)&&relOpen(x)&&(!relNeeds[x.id]||relNeeds[x.id]())&&(!x.syn||!x.syn.includes(' ')||x.syn.split(' ').every(a=>c[a]>=(T('collect')?1:2))||Math.random()<.08)),top=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,2).filter(a=>c[a]>=2);
     // each slot leans toward your build (40% chance to draw from relics that fit it), otherwise anything goes
     const fitP=pool.filter(x=>x.syn&&x.syn.split(' ').some(a=>top.includes(a)));relicOpts=[];
     for(let i=0;i<n;i++){const left=pool.filter(x=>!relicOpts.includes(x)),lf=fitP.filter(x=>!relicOpts.includes(x));if(!left.length)break;relicOpts.push(rarPick(lf.length&&Math.random()<.4+.1*T('rscholar')?lf:left))}}
@@ -2855,9 +2855,12 @@ function nearGoals(){
   for(const id in save.codex.b){const k=save.codex.b[id].k;if(k>=1&&k<3)g.push({t:'Master '+BOSS[id].n,p:k/3,r:(3-k)+' defeats'})}
   return g.filter(x=>x.p>0&&x.p<1).sort((a,b)=>b.p-a.p).slice(0,3);
 }
+const RELRANK={bastion:1,slip:1,wildfire:1,numbers:1,apex:1,midas:1,sandbag:3,afterb:3,cinder:4,permafrost:4,martyr:5,secondw:5,chainrx:6,payload:6,overcharge:7,static:7,shatter:8,conscript:8,profiteer:9,trophy:9,thermal:12,citadel:15,warchest:18};
+const relOpen=x=>!RELRANK[x.id]||save.rank>=RELRANK[x.id];
 function rankRewards(){
   const out=[];
-  while(save.xp>=rankNeed(save.rank)){save.xp-=rankNeed(save.rank);save.rank++;out.push('Rank '+save.rank+' · +1 skill point')}
+  while(save.xp>=rankNeed(save.rank)){save.xp-=rankNeed(save.rank);save.rank++;out.push('Rank '+save.rank+' · +1 skill point');
+    for(const x of RELICS)if(RELRANK[x.id]===save.rank)out.push('New relic in the pool: '+x.n)}
   return out;
 }
 function gameOver(retreat){musicStop();
