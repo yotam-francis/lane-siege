@@ -591,6 +591,30 @@ const RELICS=[
   {id:'redgate',n:'Turncoat',ic:'squad',up:'Shoot down a red gate: +3 soldiers',dn:'Blue gates give 30% fewer soldiers',f:m=>{m.gateGain*=.7}},
   {id:'blood',n:'Blood Money',ic:'coin',up:'Every kill drops a coin',dn:'Recruiting costs twice as much'},
   {id:'heavy',n:'Heavy Pack',ic:'chest',up:'+1 weapon slot',dn:'−2 passive slots',f:(m,R)=>{R.wsB=1;R.psB=-2}}
+,
+  {id:'bastion',n:'Bastion',ic:'shield',syn:'fort',up:'While you hold a lane: ×1.07 damage for every heavy, stationary weapon, armor piece or fortification you carry',dn:'−8% damage'},
+  {id:'sandbag',n:'Sandbag Line',ic:'shield',syn:'fort',up:'While you hold a lane: ×0.94 soldier losses for every heavy, stationary weapon, armor piece or fortification you carry',dn:'−8% damage'},
+  {id:'slip',n:'Slipstream',ic:'rate',syn:'blitz',up:'For 2s after a lane switch: ×1.07 damage for every fast-moving weapon, perk or gear you carry',dn:'−8% damage'},
+  {id:'afterb',n:'Afterburner',ic:'rate',syn:'blitz',up:'Each lane switch builds a stack (up to 5): +2% fire rate per stack for every fast-moving weapon, perk or gear you carry. Holding 3s clears it',dn:'−8% damage'},
+  {id:'wildfire',n:'Wildfire',ic:'fire',syn:'fire',up:'Burns deal ×1.12 damage for every fire weapon, perk or relic you carry',dn:'−8% damage'},
+  {id:'cinder',n:'Cinder Heart',ic:'fire',syn:'fire',up:'Burning zombies take ×1.06 damage from everything for every fire weapon, perk or relic you carry',dn:'−8% damage'},
+  {id:'permafrost',n:'Permafrost',ic:'moon',syn:'frost',up:'Chilled zombies take ×1.07 damage for every cold weapon, perk or relic you carry',dn:'−8% damage'},
+  {id:'shatter',n:'Shatter',ic:'moon',syn:'frost',up:'Chilled zombies burst when they die, dealing 8% of their health to the crowd for every cold weapon, perk or relic you carry',dn:'−8% damage'},
+  {id:'chainrx',n:'Chain Reaction',ic:'rockets',syn:'boom',up:'Explosions deal ×1.08 damage for every explosive weapon, perk or relic you carry',dn:'−8% damage'},
+  {id:'payload',n:'Payload',ic:'rockets',syn:'boom',up:'Explosions are 6% wider for every explosive weapon, perk or relic you carry, and zombies they kill can blow up again',dn:'−8% damage'},
+  {id:'numbers',n:'Strength in Numbers',ic:'squad',syn:'horde',up:'+0.15% damage per soldier for every gate, recruiting or squad-size item you carry',dn:'−8% damage'},
+  {id:'conscript',n:'Conscription',ic:'squad',syn:'horde',up:'Blue gates give +8% soldiers for every gate, recruiting or squad-size item you carry',dn:'−8% damage'},
+  {id:'martyr',n:'Martyrdom',ic:'heart',syn:'last',up:'Every soldier lost this stage: +0.4% damage for every desperate-measures relic or gear you carry',dn:'−8% damage'},
+  {id:'secondw',n:'Second Wind',ic:'heart',syn:'last',up:'Under 40% squad: ×0.9 soldier losses for every desperate-measures relic or gear you carry',dn:'−8% damage'},
+  {id:'profiteer',n:'War Profiteer',ic:'coin',syn:'gold',up:'+1% damage per Armory level you have bought, for every money item you carry',dn:'−8% damage'},
+  {id:'midas',n:'Midas Touch',ic:'coin',syn:'gold',up:'×1.05 coins and a 1% chance per kill to drop 5 coins, both for every money item you carry',dn:'−8% damage'},
+  {id:'overcharge',n:'Overcharge',ic:'tesla',syn:'storm',up:'Arcs and bounces deal ×1.1 damage for every lightning, chain or bounce item you carry',dn:'−8% damage'},
+  {id:'static',n:'Static Field',ic:'tesla',syn:'storm',up:'Every 2s, a bolt jumps between zombies once for every lightning, chain or bounce item you carry',dn:'−8% damage'},
+  {id:'apex',n:'Apex Predator',ic:'goal',syn:'hunt',up:'Big zombies, elites and bosses take ×1.08 damage for every big-game weapon, perk or gear you carry',dn:'−8% damage'},
+  {id:'trophy',n:'Trophy Rack',ic:'crown',syn:'hunt',up:'Every boss killed this run: +1% damage for every big-game weapon, perk or gear you carry',dn:'−8% damage'},
+  {id:'thermal',n:'Thermal Shock',ic:'fire',syn:'fire frost',up:'Zombies both burning and chilled take +4% damage × your fire pieces × your cold pieces',dn:'−12% damage'},
+  {id:'citadel',n:'Mobile Citadel',ic:'shield',syn:'fort blitz',up:'+1% damage × your stationary pieces × your fast-moving pieces',dn:'−12% damage'},
+  {id:'warchest',n:'War Chest',ic:'coin',syn:'gold horde',up:'Every Armory purchase also brings one fresh soldier for every gate or squad-size item you carry',dn:'−12% damage'}
 ];
 const rankNeed=l=>100+40*l;
 const CDX={walker:[300,1e9],swarmer:[300,1e9],runner:[200,1e9],crawler:[150,1e9],brute:[40,1e9],jugg:[40,1e9],giant:[40,1e9],elite:[25,1e9]},cdx=id=>CDX[id]||[100,1e9];
@@ -995,17 +1019,17 @@ function newRun(cl=null){
 }
 const diff=()=>(R.dist+(R.dOff||0))/520;
 // campaign stages grow exponentially; Endless ramps by boss count
-const stageMul=()=>R.cl!=null?Math.pow(1.075,R.cl)*Math.pow(1.075,Math.max(0,R.cl-11)):Math.pow(1.12,Math.max(0,(R.bossIdx||0)-1));
+const stageMul=()=>R.cl!=null?Math.pow(1.075,R.cl)*Math.pow(1.1,Math.max(0,R.cl-11)):Math.pow(1.12,Math.max(0,(R.bossIdx||0)-1));
 const AFF={hulk:{n:'Hulking',c:'#ff5a5f'},swift:{n:'Swift',c:'#ffb020'},plated:{n:'Plated',c:'#9cc0ff'}};
 const rollAff=()=>{const t=R.cl!=null?R.cl-8:(R.bossIdx||0)-3;if(t<=0)return null;return Math.random()<Math.min(.35,.04*t)?pick(Object.keys(AFF)):null};
-const distMul=()=>Math.pow(1.17,(R.dist+(R.dOff||0))/500);
+const distMul=()=>Math.pow(1.2,(R.dist+(R.dOff||0))/500);
 const shake=m=>R.shake=Math.max(R.shake,m), hitstop=s=>R.stop=Math.max(R.stop,s), kick=v=>{R.kickY=Math.max(-6,Math.min(6,(R.kickY||0)+v))};
 const comboMult=()=>1;
 const runEarnings=()=>Math.round(((R.dist+(R.runDist||0))/10+R.kills*.5+50*R.bossKills)*(1+.15*R.heat)*(1+.1*T('train'))*(1+.05*T('hxp')*(R.heat||0)));
 function checkpoint(){if(R&&['play','paused','perk','shop','fork','deal','relic'].includes(state)){save.pending={xp:runEarnings(),dist:R.dist};persist()}}
 function float(x,y,txt,c){R.floats.push({x,y,txt,c,l:1})}
 function burst(x,y,c,n,sp,sz){for(let i=0;i<n;i++){const a=rand(0,6.28),v=rand(.3,1)*(sp||120);R.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rand(.35,.7),c,s:sz||rand(1.6,3)})}}
-function loss(v){if(R.shield>0)return;R.lossAcc+=v*(ST().assist?.65:1)*R.mods.armor*(R.mods.still&&R.stillT>1?Math.pow(.84,R.mods.still):1)*(R.gear.plates&&R.boss&&!R.boss.dead?.7:1)*(rel('bulwark')?.7:1);const w=Math.floor(R.lossAcc);if(w>0){R.lossAcc-=w;R.n-=w;if(R.gear.insure)R.coins+=2*w;R.hurt=.25;shake(Math.min(8,2+w*.4));kick(Math.min(4,1+w*.3));if(R.dir){R.dir.I+=w*6;R.lastHurtT=R.t}SFX.hurt();burst(R.x,sqY(),C.uni,Math.min(w*2,14),140)}}
+function loss(v){if(R.shield>0)return;R.lossAcc+=v*synLoss()*(ST().assist?.65:1)*R.mods.armor*(R.mods.still&&R.stillT>1?Math.pow(.84,R.mods.still):1)*(R.gear.plates&&R.boss&&!R.boss.dead?.7:1)*(rel('bulwark')?.7:1);const w=Math.floor(R.lossAcc);if(w>0){R.lossAcc-=w;R.n-=w;R.lostStage=(R.lostStage||0)+w;if(R.gear.insure)R.coins+=2*w;R.hurt=.25;shake(Math.min(8,2+w*.4));kick(Math.min(4,1+w*.3));if(R.dir){R.dir.I+=w*6;R.lastHurtT=R.t}SFX.hurt();burst(R.x,sqY(),C.uni,Math.min(w*2,14),140)}}
 function toast(txt,c){if(R)R.toasts.push({txt,c:c||'#fff',l:3.2})}
 // just-in-time teaching: shown once per save, skipped for players who already know the game
 function tip(k,txt,c){const T2=save.tips||(save.tips={});if(T2[k])return;T2[k]=1;if((save.cruns||0)>6||(save.best||0)>3000)return;if(R)(R.tipQ||(R.tipQ=[])).push({txt,c:c||'#ffe27a',l:2.6,tip:1})}
@@ -1041,7 +1065,10 @@ function addKill(o){
   stat('kill');if(R.boss&&o.y>0&&o.y<R.boss.y+160)brkAdd(R.boss,.015);if(o.zt==='brute')stat('brute');if(o.el){stat('elite');killZ('elite')}
   if(o.zt)killZ(o.zt);if(save.codex.r[R.regId])save.codex.r[R.regId].k++;R.secKills++;
   const cm=1;
-  if(R.gear.bounty&&(o.el||o.zt==='brute'||o.zt==='giant'||o.zt==='jugg')){R.coins+=4;float(o.x,o.y-14,'+4','#ffc531')}if(rel('blood'))R.coins++;R.coinFrac+=(o.coin*.28*(1+(comboMult()-1)*.4)*cm*R.mods.coin*(1+R.mods.pg))*R.secCoin;const w=Math.floor(R.coinFrac);R.coinFrac-=w;R.coins+=w;
+  if(rel('midas')&&Math.random()<.01*synN('gold')){R.coins+=5;float(o.x,o.y-14,'+5','#ffc531')}
+  if(rel('shatter')&&o.chill>0&&o.max){const sd=o.max*.08*synN('frost');for(const q of R.objs)if(q.k==='enemy'&&!q.dead&&q!==o&&Math.abs(q.x-o.x)<45&&Math.abs(q.y-o.y)<45)damage(q,sd,true,true);burst(o.x,o.y,'#cfefff',8,120)}
+  if(rel('payload')&&o.boomKill&&Math.random()<.25&&!R.payD){R.payD=1;explode(o.x,o.y,30,o.max*.3,false,true);R.payD=0}
+  if(R.gear.bounty&&(o.el||o.zt==='brute'||o.zt==='giant'||o.zt==='jugg')){R.coins+=4;float(o.x,o.y-14,'+4','#ffc531')}if(rel('blood'))R.coins++;R.coinFrac+=(o.coin*.28*(1+(comboMult()-1)*.4)*cm*synCoin()*R.mods.coin*(1+R.mods.pg))*R.secCoin;const w=Math.floor(R.coinFrac);R.coinFrac-=w;R.coins+=w;
   for(let i=0;i<Math.min(w,3);i++)if(R.flies.length<30)R.flies.push({x0:o.x,y0:o.y,t:-i*.06});
 }
 
@@ -1104,7 +1131,7 @@ function spawnBoss(){
 }
 const bTier=()=>R.cl!=null?1+R.cl*.22:R.bossIdx;
 const sectorPool=()=>Object.keys(REG).filter(id=>id!=='outskirts'&&id!==R.regId&&regionOpen(id));
-function enterSector(id,elite){R.stChest=0;
+function enterSector(id,elite){R.stChest=0;R.lostStage=0;
   R.secKills=0;R.sectorIdx++;R.regId=id;R.sector=REG[id];R.elite=elite;R.secCoin=elite?2:1;R.medkitReady=1;R.shop=null;R.shopSeen=0;R.ice=[0,0,0];
   save.bestSec=Math.max(save.bestSec,R.sectorIdx);if(R.warden)R.shield=Math.max(R.shield,R.wardS||3);
   SFX.sector();visitRegion(id);
@@ -1115,7 +1142,7 @@ function arc(from,dmg,n){
   for(let i=0;i<n;i++){let best=null,bd=110*110;
     for(const z of R.objs){if(z.k!=='enemy'||z.dead||hit.has(z))continue;const d2=(z.x-src.x)**2+(z.y-src.y)**2;if(d2<bd){bd=d2;best=z}}
     if(!best)break;hit.add(best);R.fx.push({bolt:1,x:src.x,y:src.y,x2:best.x,y2:best.y,l:.14});
-    damage(best,dmg,true);src=best}
+    damage(best,dmg*synArc(),true);src=best}
   if(thr('zap',90)){noise(.05,.05,6000,{type:'highpass'});tone(rand(70,90),.08,'sawtooth',.025,50)}
 }
 
@@ -1228,13 +1255,14 @@ function damage(o,dmg,pen,quiet){
   if(o.def&&o.def.armor&&o.k==='enemy'&&!pen)dmg*=o.def.armor;
   if(o.aff==='plated'&&!pen)dmg*=.55;
   if(o.chill>0)dmg*=1+.25*(o.chillX||1)+(R.mods.snap||0);
+  if(o.k==='enemy'||o.k==='boss')dmg*=synTarget(o);
   if(!quiet)o.flash=.07;
   if(o.k==='gate'){
     o.hp-=dmg*R.mods.gate;
     if(o.hp>0){if(thr('gh',70)){noise(.04,.05,o.val<0?900:2400+(1-o.hp/o.max)*3000,{type:'bandpass',q:4});if(o.val>0)tone(400+(1-o.hp/o.max)*500,.05,'sine',.02)};return}
     o.dead=true;
     if(o.val<0){if(rel('redgate')){R.n=Math.min(capN(),R.n+3);R.pop=.3}float(o.x,o.y,rel('redgate')?'+3':'Cleared','#fff');burst(o.x,o.y,'#ff8a80',16,160);SFX.click()}
-    else{if(rel('golden')){R.coins+=1+Math.round(o.val/4);R.xp+=Math.min(o.val,xpNeed()*.25)}stat('gate');if(o.mult)stat('mult');if(o.mult===3)stat('mult3');const b=R.n;R.n=Math.min(Math.max(R.n,overN()),o.mult?R.n*o.mult:R.n+Math.max(1,Math.round(o.val*R.mods.gateGain)));const dv=R.n-b;
+    else{if(rel('golden')){R.coins+=1+Math.round(o.val/4);R.xp+=Math.min(o.val,xpNeed()*.25)}stat('gate');if(o.mult)stat('mult');if(o.mult===3)stat('mult3');const b=R.n;R.n=Math.min(Math.max(R.n,overN()),o.mult?R.n*o.mult:R.n+Math.max(1,Math.round(o.val*R.mods.gateGain*(rel('conscript')?1+.08*synN('horde'):1))));const dv=R.n-b;
       float(o.x,o.y,(o.mult?'×'+o.mult+'  ':'')+'+'+dv,o.mult?'#d8b4fe':C.blue);burst(o.x,o.y,o.mult?'#c084fc':'#9cc0ff',o.mult?30:20,200);SFX.good();R.pop=.45;hitstop(o.mult?.08:.03);if(o.mult)shake(4)}
     return}
   o.hp-=dmg;
@@ -1269,12 +1297,13 @@ function damage(o,dmg,pen,quiet){
   }
 }
 function explode(x,y,r,dmg,hurt,small){
+  r*=synBoomR();dmg*=synBoom();
   R.fx.push({x,y,r,l:small?.2:.35});if(!small&&r>=40){R.fx.push({boomspr:1,x,y,l:.6});decal(x,y,Math.min(22,r*.35),'#3a2a2e');if(Math.abs(y-sqY())<160)vib(25)}
   if(small){if(thr('rk',90))noise(.15,.12,1200);burst(x,y,'#ffb43a',5,r*2)}
   else{SFX.boom(x);shake(6);burst(x,y,'#ffb43a',14,r*3);burst(x,y,'#5a4a3a',8,r*1.5,3.5)}
   for(const o of R.objs){if(o.k==='gate'||o.nohit||o.dead)continue;
     const dx=Math.max(Math.abs(o.x-x)-o.w/2,0),dy=Math.max(Math.abs(o.y-y)-o.h/2,0);
-    if(dx*dx+dy*dy<r*r)damage(o,o.k==='boss'?dmg*.5:dmg,true)}
+    if(dx*dx+dy*dy<r*r){o.boomKill=1;damage(o,o.k==='boss'?dmg*.5:dmg,true);o.boomKill=0}}
   const dy=sqY()-y,dx=R.x-x;if(hurt&&!R.mods.safeBoom&&dx*dx+dy*dy<(r+crowdR(R.n)*.5)**2)loss(4);
 }
 function useSkill(){
@@ -1356,6 +1385,7 @@ function update(dt){
   if(keys.ArrowLeft||keys.a)R.tx-=280*dt;if(keys.ArrowRight||keys.d)R.tx+=280*dt;
   const cr=crowdR(R.n);R.tx=clamp(R.tx,cr,W-cr);
   const slide=R.sector.ice||R.ice[laneOf(R.x)]>0;R.x+=(R.tx-R.x)*Math.min(1,dt*(slide?2.6:14)*(R.gear.boots?1.4:1));
+  if(rel('static')&&(R.stT=(R.stT==null?2:R.stT)-dt)<=0){R.stT=2;const ys=sqY();let src=null,bd=1e9;for(const z of R.objs)if(z.k==='enemy'&&!z.dead&&z.y>20&&z.y<ys){const d2=(z.x-R.x)**2+(z.y-ys)**2;if(d2<bd){bd=d2;src=z}}if(src){damage(src,1.5*hsc()*R.mods.dmg*synArc(),true);arc(src,1.5*hsc()*R.mods.dmg,synN('storm'))}}
   if(R.gear.sling&&(R.slingT=(R.slingT==null?7:R.slingT)-dt)<=0){R.slingT=7;let best=null,bn=-1;const ys=sqY();for(const z of R.objs){if(z.k!=='enemy'||z.dead||z.y<30||z.y>ys-70)continue;let n=0;for(const q of R.objs)if(q.k==='enemy'&&!q.dead&&Math.abs(q.x-z.x)<50&&Math.abs(q.y-z.y)<50)n++;if(n>bn){bn=n;best=z}}if(best)explode(best.x,best.y,55,5*hsc()*R.mods.dmg,false)}
   R.cd=Math.max(0,R.cd-dt);R.shield=Math.max(0,R.shield-dt);R.screamT=Math.max(0,(R.screamT||0)-dt);R.darkT=Math.max(0,(R.darkT||0)-dt);
 
@@ -1403,10 +1433,10 @@ function update(dt){
   if(R.gear.flask&&R.n<capN()*.5&&(R.flT=(R.flT||0)+dt)>=3){R.flT=0;R.n++;R.pop=.2}
   if(R.mods.medic&&(R.medicT+=dt)>=R.mods.medic){R.medicT=0;if(R.n<capN()){R.n++;R.pop=.25}}
   // firing: every carried weapon, each on its own clock
-  {const ln=laneOf(R.x);if(ln!==R.lastLane){R.lastLane=ln;if(rel('steady')&&R.stillT>.6&&R.n>1){R.n--;float(R.x,sy-40,'-1','#ff9a9d')}R.stillT=0;if(rel('momentum'))R.momT=1.5}else R.stillT+=dt;R.momT=Math.max(0,R.momT-dt)}
+  {const ln=laneOf(R.x);if(ln!==R.lastLane){R.lastLane=ln;if(rel('steady')&&R.stillT>.6&&R.n>1){R.n--;float(R.x,sy-40,'-1','#ff9a9d')}R.stillT=0;if(rel('momentum'))R.momT=1.5;if(rel('afterb'))R.abSt=Math.min(5,(R.abSt||0)+1)}else{R.stillT+=dt;if(R.stillT>3)R.abSt=0}R.momT=Math.max(0,R.momT-dt)}
   const zerk=rel('berserk')&&R.n<capN()*.4,dug=rel('steady')&&R.stillT>=3;
-  const base=R.mods.dmg*(1+R.mods.pd)*(R.gear.gilded?1+Math.min(.4,Math.floor(wallet()/15)*.01):1)*(1+.005*T('otrain')*(R.crank||0))*(zerk?1.5:1)*(dug?1.6:1)*(R.cmd==='laststand'?1+(.02+(R.lsB||0))*Math.max(0,capN()-R.n):1)*(R.cmd==='tycoon'?1+(.01+(R.tyB||0))*Math.floor((R.coins+R.chest)/10):1);
-  const rateM=R.mods.rate*(1+R.mods.pr)*(R.mods.mrate&&R.stillT<2?1+R.mods.mrate:1)*(zerk?2:1)*(R.momT>0?1.7:1)*(rel('momentum')&&R.stillT>3?.7:1);let shot=0;
+  const base=synDmg()*R.mods.dmg*(1+R.mods.pd)*(R.gear.gilded?1+Math.min(.4,Math.floor(wallet()/15)*.01):1)*(1+.005*T('otrain')*(R.crank||0))*(zerk?1.5:1)*(dug?1.6:1)*(R.cmd==='laststand'?1+(.02+(R.lsB||0))*Math.max(0,capN()-R.n):1)*(R.cmd==='tycoon'?1+(.01+(R.tyB||0))*Math.floor((R.coins+R.chest)/10):1);
+  const rateM=synRate()*R.mods.rate*(1+R.mods.pr)*(R.mods.mrate&&R.stillT<2?1+R.mods.mrate:1)*(zerk?2:1)*(R.momT>0?1.7:1)*(rel('momentum')&&R.stillT>3?.7:1);let shot=0;
   const fire=(src,wp,bps,dmg0,bt,rifle)=>{const vcap=wp.cap||45,over=Math.max(1,bps/vcap);src.acc=(src.acc||0)+Math.min(bps,vcap)*dt;const dmg=dmg0*over;
     while(src.acc>=1){src.acc--;shot=1;SFX.wep(bt);if(wp.zap||wp.snipe){special(wp,dmg,bt);continue}
       if(wp.lob){const used=new Set();for(let q=0;q<wp.lob;q++){const tg=clusterTarget(used,sy);if(!tg)break;used.add(tg);R.bul.push({lob:1,tg,sx:R.x,sy:sy-14,tx:tg.x,ty:tg.y,x:R.x,y:sy-14,vx:0,vy:0,t2:0,max:.75,dmg,aoe:wp.aoe*(R.mods.aoe||1),t:bt,age:0})}continue}
@@ -1437,7 +1467,7 @@ function update(dt){
       if(Math.abs(b.x-o.x)<o.w/2&&Math.abs(b.y-o.y)<o.h/2){
         let bd=b.dmg;const pen=!!(b.pierce||b.aoe);
         if(R.mods.head&&Math.random()<R.mods.head){bd*=3;if(Math.random()<.3)burst(b.x,b.y,'#fff3a0',3,80)}
-        const bb=R.mods.burn+(b.wb||0);if(bb&&(o.k==='enemy'||o.k==='boss')&&!o.def.noburn)o.burn={t:3,dps:Math.max(o.burn?o.burn.dps:0,bd*bb*5*(R.mods.burnX||1))};
+        const bb=R.mods.burn+(b.wb||0);if(bb&&(o.k==='enemy'||o.k==='boss')&&!o.def.noburn)o.burn={t:3+(R.gear.napalm?2:0),dps:Math.max(o.burn?o.burn.dps:0,bd*bb*5*(R.mods.burnX||1)*synBurn())};
         if(R.mods.chain&&o.k==='enemy'&&Math.random()<R.mods.chain)arc(o,bd*.6,2);
         if(R.mods.chillP&&o.k==='enemy'&&Math.random()<R.mods.chillP)o.chill=Math.max(o.chill||0,1.5);
         if(o.k==='boss'){const crit=Math.abs(b.x-(o.x+o.wp.dx))<(o.stun>0?44:o.rec>0?26:16);bd*=R.mods.bossDmg*(crit?3+R.mods.wpBonus:(o.def.armor||1)*R.mods.bossBody)*(o.stun>0?1.35:1);if(crit){stat('crit');SFX.crit();if(Math.random()<.3)burst(o.x+o.wp.dx,o.y+o.h/2-12,'#ffe58a',3,90);brkAdd(o,bd/(o.max*.1*(1+.6*o.brkN)))}}
@@ -2368,7 +2398,7 @@ function stageClear(){
   forkScreen();
 }
 function advanceStage(){
-  R.cl++;const L=CLV[R.cl];R.dist=0;R.objs=[];R.bul=[];R.hz=[];R.boss=null;R.bossCalled=0;R.nextBoss=1e9;R.regId=L.r;R.sector=REG[L.r];R.dOff=L.off;R.ease=[.8,1.5,1.9][L.i]||1;R.bease=[.6,1.2,1.8][L.i]||1;
+  R.cl++;R.lostStage=0;const L=CLV[R.cl];R.dist=0;R.objs=[];R.bul=[];R.hz=[];R.boss=null;R.bossCalled=0;R.nextBoss=1e9;R.regId=L.r;R.sector=REG[L.r];R.dOff=L.off;R.ease=[.8,1.5,1.9][L.i]||1;R.bease=[.6,1.2,1.8][L.i]||1;
   R.ice=[0,0,0];R.stChest=0;R.shopSeen=0;R.shop=null;R.medkitReady=1;R.forkOpen=0;R.campMode=0;R.laneT=[1.2,.6,1.6];R.patT=5;if(R.warden)R.shield=R.wardS||3;R.screamT=0;R.darkT=0;
   visitRegion(L.r);SFX.sector();resume();
 }
@@ -2559,17 +2589,71 @@ const ARMORY=[
   {id:'a_cap',n:'Extra Bunks',ic:'squad',c:50,d:'+4 squad limit, filled',f:()=>{R.capBonus+=4;R.n+=4}},
   {id:'a_arm',n:'Kevlar Vests',ic:'shield',c:70,d:'Lose 5% fewer soldiers',f:()=>R.mods.armor*=.95},
   {id:'a_coin',n:'Loot Bags',ic:'coin',c:45,d:'+8% coins',f:()=>R.mods.coin*=1.08}];
-const armLv=id=>(R.arm&&R.arm[id])||0, armCost=it=>Math.round(it.c*Math.pow(1.4,armLv(it.id))*(R.gear.haggler?.8:1)*(R.cl!=null?1+.05*R.cl:1+.15*Math.max(0,R.sectorIdx-1)));
+const armLv=id=>(R.arm&&R.arm[id])||0, armCost=it=>Math.round(it.c*Math.pow(1.4,armLv(it.id))*(1-.07*synTier('gold'))*(R.gear.haggler?.8:1)*(R.cl!=null?1+.05*R.cl:1+.15*Math.max(0,R.sectorIdx-1)));
 const armRow=it=>{const c=armCost(it),l=armLv(it.id);return `<div class="row">${icon(it.ic,'#9cd8ff')}<div class="txt"><b>${it.n}${l?' · Lv '+l:''}</b><span>${hl(it.d)} each time${l?` · now ${it.id==='a_cap'?'+'+4*l+' limit':it.id==='a_arm'?'−'+Math.round(100-100*.95**l)+'% losses':'+'+Math.round((Math.pow(it.id==='a_dmg'?1.06:it.id==='a_rate'?1.05:1.08,l)-1)*100)+'%'}`:''}</span></div><button data-a="arm" data-k="${it.id}" ${wallet()<c?'disabled':''}>● ${c}</button></div>`};
 const spent=c=>{if(R.gear.payroll){R.spentAcc=(R.spentAcc||0)+c;while(R.spentAcc>=100){R.spentAcc-=100;R.capBonus+=3;R.n+=3}}};
+
+// hidden build families. Everything you carry can count toward one or two; synergy relics and set bonuses scale with the count
+const SYNT={
+ fort:'w:minigun w:sniper w:mortar p:skin r:steady r:demol g:riot g:bayonet g:plates r:bulwark a:a_arm c:gunner c:warden r:bastion r:sandbag r:citadel',
+ blitz:'w:rifle w:drone w:shotgun w:saw p:rate p:watch r:momentum r:ricochet g:boots g:ammo g:smoke a:a_rate c:pilot c:ace r:slip r:afterb r:citadel',
+ fire:'w:flame p:inc c:pyro g:napalm r:wildfire r:cinder r:thermal',
+ frost:'w:cryo p:snap r:warp g:smoke g:coolant c:glacia r:permafrost r:shatter r:thermal',
+ boom:'w:rockets w:mortar p:boom r:demol g:sling g:breach c:engineer c:chief r:chainrx r:payload',
+ horde:'p:gate r:mirror r:redgate r:reaper g:banner a:a_cap r:golden r:numbers r:conscript r:warchest',
+ last:'r:berserk r:phoenix g:medkit g:flask g:insure c:laststand r:martyr r:secondw',
+ gold:'r:golden r:blood r:hoard g:magnet g:bond g:gilded g:payroll g:bounty g:insure g:haggler g:scav a:a_coin c:tycoon c:quarter r:profiteer r:midas r:warchest',
+ storm:'w:tesla w:nail p:chain p:tips p:pierce r:tesla c:medic r:overcharge r:static',
+ hunt:'w:sniper w:harpoon w:laser p:game p:dmg p:spot g:tracer g:scope g:charm c:hunter r:apex r:trophy'};
+const SYNK={};for(const a in SYNT)for(const k of SYNT[a].split(' '))(SYNK[k]||(SYNK[k]=[])).push(a);
+function synCount(){const c={};for(const a in SYNT)c[a]=0;const add=(k,v)=>{for(const a of SYNK[k]||[])c[a]+=v};
+  for(const w of R.weps)add('w:'+w.k,R.wevo&&R.wevo[w.k]?2:1);
+  for(const id in R.plv)add('p:'+id,R.plv[id]>=5?2:1);
+  for(const id of R.relics)add('r:'+id,1);
+  for(const id in R.gear)add('g:'+id,1);
+  for(const id in (R.arm||{}))add('a:'+id,Math.floor(R.arm[id]/2));
+  add('c:'+R.cmd,1);return c}
+const synN=a=>{const now=performance.now();if(!R.synC||now-(R.synT||0)>400){R.synC=synCount();R.synT=now}return R.synC[a]||0};
+const synTier=a=>{const n=synN(a);return n>=7?3:n>=5?2:n>=3?1:0};
+const armTotal=()=>Object.values(R.arm||{}).reduce((a,b)=>a+b,0);
+// global damage: set bonuses + synergy relics that depend on the squad's state
+function synDmg(){let m=1;const s=R.stillT||0,hold=s>1,post=s<2;
+  for(const x of R.relics){const d=relDef(x);if(d&&d.syn)m*=d.syn.includes(' ')?.88:.92}
+  if(hold)m*=1+.1*synTier('fort');
+  m*=1+.004*R.n*synTier('horde');
+  m*=1+.015*Math.max(0,capN()-R.n)*synTier('last');
+  if(rel('bastion')&&hold)m*=Math.pow(1.07,synN('fort'));
+  if(rel('slip')&&post)m*=Math.pow(1.07,synN('blitz'));
+  if(rel('numbers'))m*=1+.0015*R.n*synN('horde');
+  if(rel('martyr'))m*=1+.004*(R.lostStage||0)*synN('last');
+  if(rel('profiteer'))m*=1+.01*armTotal()*synN('gold');
+  if(rel('trophy'))m*=1+.01*(R.bossKills||0)*synN('hunt');
+  if(rel('citadel'))m*=1+.01*synN('fort')*synN('blitz');
+  return m}
+function synRate(){let m=1;const s=R.stillT||0;if(s<2)m*=1+.12*synTier('blitz');if(rel('afterb'))m*=1+.02*(R.abSt||0)*synN('blitz');return m}
+function synLoss(){let m=1;const hold=(R.stillT||0)>1;if(hold)m*=1-.1*synTier('fort');if(rel('sandbag')&&hold)m*=Math.pow(.94,synN('fort'));if(rel('secondw')&&R.n<capN()*.4)m*=Math.pow(.9,synN('last'));return m}
+// damage a specific target takes
+function synTarget(o){let m=1;const burn=!!o.burn,chill=o.chill>0,big=o.k==='boss'||o.el||o.zt==='brute'||o.zt==='giant'||o.zt==='jugg';
+  if(burn){m*=1+.08*synTier('fire');if(rel('cinder'))m*=Math.pow(1.06,synN('fire'))}
+  if(chill){m*=1+.1*synTier('frost');if(rel('permafrost'))m*=Math.pow(1.07,synN('frost'))}
+  if(burn&&chill&&rel('thermal'))m*=1+.04*synN('fire')*synN('frost');
+  if(big){m*=1+.12*synTier('hunt');if(rel('apex'))m*=Math.pow(1.08,synN('hunt'))}
+  return m}
+const synBurn=()=>(1+.25*synTier('fire'))*(rel('wildfire')?Math.pow(1.12,synN('fire')):1);
+const synBoom=()=>(1+.15*synTier('boom'))*(rel('chainrx')?Math.pow(1.08,synN('boom')):1);
+const synBoomR=()=>(1+.08*synTier('boom'))*(rel('payload')?1+.06*synN('boom'):1);
+const synArc=()=>(1+.2*synTier('storm'))*(rel('overcharge')?Math.pow(1.1,synN('storm')):1);
+const synCoin=()=>(1+.15*synTier('gold'))*(rel('midas')?Math.pow(1.05,synN('gold')):1);
+const relRar=x=>x.leg?['Legendary relic','#ff7ad9']:x.syn&&x.syn.includes(' ')?['Epic relic','#b07aff']:x.syn?['Rare relic','#4aa8ff']:['Relic','#ffb020'];
 const pay=c=>{spent(c);const fc=Math.min(R.chest,c);R.chest-=fc;R.coins-=c-fc};
 let relicOpts=[];
 function relicScreen(){
   state='relic';skillBtn.hidden=pauseBtn.hidden=true;
-  relicOpts=shuffle(RELICS.filter(x=>!R.relics.includes(x.id))).slice(0,3+T('relichunt')+(T('firewalk')&&R.heat>=4?1:0));
+  {const n=3+T('relichunt')+(T('firewalk')&&R.heat>=4?1:0),c=synCount(),pool=RELICS.filter(x=>!R.relics.includes(x.id)&&(!x.syn||!x.syn.includes(' ')||x.syn.split(' ').every(a=>c[a]>=2)||Math.random()<.08)),top=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,2).filter(a=>c[a]>=2);
+    const fit=shuffle(pool.filter(x=>x.syn&&x.syn.split(' ').some(a=>top.includes(a)))).slice(0,Math.min(2,n-1));relicOpts=[...fit,...shuffle(pool.filter(x=>!fit.includes(x)))].slice(0,n);relicOpts=shuffle(relicOpts)}
   const legOk=R.cl!=null?R.cl>=11:(R.bossIdx||0)>=5,lg=shuffle(LEGEND.filter(x=>!R.relics.includes(x.id)));if(legOk&&lg.length){relicOpts=relicOpts.slice(0,relicOpts.length-1);relicOpts.push(lg[0])}
   if(!relicOpts.length){forkScreen();return}
-  show(`<h2>Boss relic</h2><p class="sub">The boss dropped something. Every relic has a price, and you keep it for the whole run.</p><div class="rows">${relicOpts.map((x,i)=>`<button class="perk" style="--rc:${x.leg?'#ff7ad9':'#ffb020'}" data-a="relic" data-k="${i}">${icon(x.ic||'relic',x.leg?'#ff7ad9':'#ffb020')}<span><em class="rar">${x.leg?'Legendary relic':'Relic'}${save.relicSeen[x.id]?'':' · New'}</em>${x.n}<small class="good">▲ ${hl(x.up)}</small>${x.dn?`<small class="bad">▼ ${hl(x.dn)}</small>`:''}${fl('r:'+x.id)}</span></button>`).join('')}</div>
+  show(`<h2>Boss relic</h2><p class="sub">The boss dropped something. Every relic has a price, and you keep it for the whole run.</p><div class="rows">${relicOpts.map((x,i)=>`<button class="perk" style="--rc:${relRar(x)[1]}" data-a="relic" data-k="${i}">${icon(x.ic||'relic',relRar(x)[1])}<span><em class="rar">${relRar(x)[0]}${save.relicSeen[x.id]?'':' · New'}</em>${x.n}<small class="good">▲ ${hl(x.up)}</small>${x.dn?`<small class="bad">▼ ${hl(x.dn)}</small>`:''}${fl('r:'+x.id)}</span></button>`).join('')}</div>
   <button class="ghost" data-a="relic" data-k="-1">Take nothing</button>${R.relics.length?`<p class="hint">Carrying: ${R.relics.map(id=>relDef(id).n).join(', ')}</p>`:''}`);
 }
 const GEAR=[
@@ -2591,6 +2675,8 @@ const GEAR=[
   {id:'tracer',n:'Tracer Rounds',d:'+15% damage to bosses',ic:'goal',c:190,f:()=>R.mods.bossDmg*=1.15},
   {id:'boots',n:'Combat Boots',d:'Switch lanes 40% faster',ic:'rate',c:150},
   {id:'sling',n:'Grenade Sling',d:'Every 7s, a grenade lands on the thickest crowd',ic:'rockets',c:230},
+  {id:'napalm',n:'Napalm Canisters',d:'Burns last 2s longer',ic:'fire',c:170},
+  {id:'coolant',n:'Coolant Lines',d:'+10% of hits chill',ic:'moon',c:170,f:()=>R.mods.chillP=(R.mods.chillP||0)+.1},
   {id:'bond',n:'Savings Bond',d:'At every camp, earn 10% interest on the coins you hold (up to 50)',ic:'coin',c:150},
   {id:'gilded',n:'Gilded Rounds',d:'+1% damage for every 15 coins you hold (up to +40%)',ic:'coin',c:200},
   {id:'payroll',n:'Payroll',d:'Every 100 coins you spend: +3 squad limit, filled',ic:'coin',c:180},
@@ -2717,7 +2803,7 @@ panel.addEventListener('click',e=>{
   else if(a==='buy'){const it=shopItem(k);if(!it)return;const c=price(it);
     if(R.coins+R.chest>=c&&!R.shop.bought[k]&&(!it.ok||it.ok())){spent(c);const fc=Math.min(R.chest,c);R.chest-=fc;R.coins-=c-fc;R.shop.bought[k]=1;R.shop.n=(R.shop.n||0)+1;stat('merchant');checkAch();SFX.coin();
       if(GEAR.includes(it)){R.gear[k]=1;if(it.f)it.f();if(k==='medkit')R.medkitReady=1;note('Minor relic: '+it.n,it.d,iconImg(it.ic,'#ffb020'),'#ffb020');reShop()}else if(!it.f())reShop()}}
-  else if(a==='arm'){const it=ARMORY.find(x=>x.id===k),c=it&&armCost(it);if(it&&wallet()>=c){pay(c);(R.arm||(R.arm={}))[k]=armLv(k)+1;it.f();SFX.coin();reShop()}}
+  else if(a==='arm'){const it=ARMORY.find(x=>x.id===k),c=it&&armCost(it);if(it&&wallet()>=c){pay(c);(R.arm||(R.arm={}))[k]=armLv(k)+1;it.f();if(rel('warchest')){const g=synN('horde');R.capBonus+=g;R.n+=g}SFX.coin();reShop()}}
   else if(a==='restock'){const c=restockCost();if(R.coins+R.chest>=c){spent(c);const fc=Math.min(R.chest,c);R.chest-=fc;R.coins-=c-fc;R.shop.stock=rollStock();R.shop.bought={};reShop()}}
   else if(a==='shopleave'){if(R.forkOpen)forkScreen();else resume()}
   else if(a==='shopfork'){shopScreen()}
