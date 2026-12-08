@@ -1066,7 +1066,7 @@ function newRun(cl=null){
 }
 const easeFor=i=>((save.cruns||0)<4?[.5,.65,.8,.82,.88,.94]:[.6,.8,.95,.9,.95,1])[i]||1;
 const bDist=()=>R.boss&&R.bdF!=null?R.bdF:R.dist;
-const diff=()=>(bDist()+(R.dOff||0))/520;
+const diff=()=>(bDist()+(R.dOff||0))/(R.cl!=null?520:680);
 // campaign stages grow exponentially; Endless ramps by boss count
 const stageMul=()=>R.cl!=null?Math.pow(1.075,R.cl)*Math.pow(1.04,Math.min(12,Math.max(0,R.cl-5)))*Math.pow(1.08,Math.max(0,R.cl-17)):Math.pow(1.12,Math.max(0,(R.bossIdx||0)-1));
 const AFF={hulk:{n:'Hulking',c:'#ff5a5f'},swift:{n:'Swift',c:'#ffb020'},plated:{n:'Plated',c:'#9cc0ff'}};
