@@ -1031,7 +1031,7 @@ const xpNeed=()=>Math.round(10*1.2**(R.lvl-1)+4*R.lvl);
 // codex bookkeeping
 function seeZ(id){const c=save.codex.z;if(!c[id]){c[id]={k:0}}}
 function killZ(id){const c=save.codex.z[id]||(save.codex.z[id]={k:0});c.k++;const [c1,c2]=cdx(id);if(c.k===c2&&!c.m){c.m=1;save.medals++;note('Mastered · +1 medal',(ZT[id]?ZT[id].n:'Elite zombies'),portImg('z'+id),'#ffd98a')}}
-function visitRegion(id){const c=save.codex.r;if(!c[id]){c[id]={v:0,k:0};if(R.sectorIdx>1)note('New region',REG[id].n+' · '+REG[id].haz,iconImg('map',REG[id].road[0]),'#c9d6c4')}c[id].v++}
+function visitRegion(id){const c=save.codex.r;if(!c[id]){c[id]={v:0,k:0}}c[id].v++}
 function addKill(o){
   if(R.dir&&o.y>sqY()-140)R.dir.I+=1.5;R.combo++;R.comboT=2.2;R.kills++;if(rel('reaper')&&R.kills%20===0){R.n=Math.min(overN(),R.n+2);R.pop=.25}
   const tier=Math.min(8,Math.floor(R.combo/10));
@@ -1109,7 +1109,7 @@ const sectorPool=()=>Object.keys(REG).filter(id=>id!=='outskirts'&&id!==R.regId&
 function enterSector(id,elite){R.stChest=0;
   R.secKills=0;R.sectorIdx++;R.regId=id;R.sector=REG[id];R.elite=elite;R.secCoin=elite?2:1;R.medkitReady=1;R.shop=null;R.shopSeen=0;R.ice=[0,0,0];
   save.bestSec=Math.max(save.bestSec,R.sectorIdx);if(R.warden)R.shield=Math.max(R.shield,R.wardS||3);
-  R.banner={t:2.6,a:'Sector '+R.sectorIdx+' · '+R.sector.n+(elite?' · Elite':'')};SFX.sector();visitRegion(id);
+  SFX.sector();visitRegion(id);
 }
 
 function arc(from,dmg,n){
@@ -2363,7 +2363,7 @@ function stageClear(){
 function advanceStage(){
   R.cl++;const L=CLV[R.cl];R.dist=0;R.objs=[];R.bul=[];R.hz=[];R.boss=null;R.bossCalled=0;R.nextBoss=1e9;R.regId=L.r;R.sector=REG[L.r];R.dOff=L.off;R.ease=[.8,1.5,1.9][L.i]||1;R.bease=[.6,1.2,1.8][L.i]||1;
   R.ice=[0,0,0];R.stChest=0;R.shopSeen=0;R.shop=null;R.medkitReady=1;R.forkOpen=0;R.campMode=0;R.laneT=[1.2,.6,1.6];R.patT=5;if(R.warden)R.shield=R.wardS||3;R.screamT=0;R.darkT=0;
-  visitRegion(L.r);R.banner={t:2.6,a:REG[L.r].n+' · Stage '+(L.s+1)};SFX.sector();resume();
+  visitRegion(L.r);SFX.sector();resume();
 }
 function campaignWon(){musicStop();
   state='over';skillBtn.hidden=pauseBtn.hidden=true;R.live=0;R.shake=0;R.hurt=0;R.stop=0;
@@ -2525,10 +2525,16 @@ function forkScreen(){
   show(`<div class="camphead"><img src="${campArt(R.regId)}" alt=""><i class="glow"></i><div class="cap"><h2>Camp</h2><p>${REG[R.regId].n} ${R.cl!=null?(CLV[R.cl].s===2?'liberated':'stage '+(CLV[R.cl].s+1)+' cleared'):'cleared · Sector '+R.sectorIdx}</p></div></div>
   <div class="stats"><span>${R.n} / ${cap} soldiers</span><span>Level ${R.lvl}</span><span class="c">● ${R.coins+R.chest}</span></div>
   ${R.campGain?`<p class="gain">+${R.campGain} coins from the road</p>`:''}
+  <h3>Intelligence</h3>${R.cl!=null?(CLV[R.cl+1]?`<div class="rows">${intel(CLV[R.cl+1].r,CLV[R.cl+1].boss,false,CLV[R.cl+1].s)}</div>`:''):`<div class="rows">${intel(F.a,REG[F.a].boss,F.elite==='a')}${intel(F.b,REG[F.b].boss,F.elite==='b')}</div>`}
   <h3>Recruits</h3><div class="row">${icon('squad','#7fb2ff')}<div class="txt"><b>${rn>0?'Recruit '+rn+' soldiers':'Expand the barracks'}</b><span>${R.noRecruit?'The Phoenix Feather forbids it until it burns':rn<=0?'Squad is full: +5 squad limit, filled with fresh recruits':'Price rises with every hire this run'}</span><i class="fl">"Volunteers, mostly. One of 'em's my nephew, so go easy."</i></div><button data-a="recruit" ${R.noRecruit||wallet<rc?'disabled':''}>● ${rc}</button></div>
   ${R.hm.aust?'':`<h3>Gus's wagon</h3><div class="rows">${R.shop.stock.map(shopRow).join('')}</div><button class="ghost" data-a="restock" ${wallet<restockCost()?'disabled':''}>Restock · ● ${restockCost()}</button>`}
   ${R.cl!=null?`<button class="big" data-a="nextstage">${bi('play','March on')}<small class="to">to ${REG[CLV[R.cl+1].r].n}</small></button>`:`<h3>Choose your road</h3><div class="rows">${road('a')}${road('b')}</div>`}`);
 }
+// intelligence: what waits on the next stage or road, shown in camp instead of announced mid-run
+function intel(rid,bossId,elite,stg){const g=REG[rid],known=save.codex.r[rid],zt=Object.entries(g.zt).sort((a,b)=>b[1]-a[1]);
+  const foes=zt.slice(0,4).map(([z])=>ZT[z].n).join(', ');
+  const key=zt.find(([z])=>z!=='walker'&&z!=='runner'),kz=key?ZT[key[0]]:null,b=bossId&&BOSS[bossId],bk=!!b;
+  return `<div class="row">${icon('map',known?'#9cc0ff':'#ffd76a')}<div class="txt"><b>${g.n}${stg!=null?' · Stage '+(stg+1):''}${known?'':' · New region'}${elite?' · Elite':''}</b><span>Hazard: ${g.haz}</span><span>Expect: ${foes}</span>${kz?`<span>${kz.n}: ${kz.tip}</span>`:''}${b?`<span>Boss: ${bk?b.n+(SIGOF[bossId]?' · '+ATK[SIGOF[bossId]]:'')+(R.hm.extreme&&EXM[bossId]?' + '+ATK[EXM[bossId]]:''):'Unknown'}</span>${bk&&b.tip?`<span>${b.tip}</span>`:''}`:''}</div></div>`}
 const pay=c=>{const fc=Math.min(R.chest,c);R.chest-=fc;R.coins-=c-fc};
 let relicOpts=[];
 function relicScreen(){
@@ -2666,7 +2672,7 @@ panel.addEventListener('click',e=>{
     const first=R.t===0;if(first&&R.openLeft>0){R.openLeft--;perkPick('Pick another upgrade');return}
     if(R.shopRet){R.shopRet=0;shopScreen();return}
     if(R.forkOpen){forkScreen();return}
-    resume();if(first)R.banner={t:2.6,a:R.cl!=null?R.sector.n+' · Stage '+(CLV[R.cl].s+1):'Sector 1 · '+R.sector.n}}
+    resume()}
   else if(a==='reroll'){if(R.rerolls>0){R.rerolls--;cards=rollCards();renderPerks()}}
   else if(a==='fork'){const id=R.fork[k],el=R.fork.elite===k;R.forkOpen=0;enterSector(id,el);resume()}
   else if(a==='campfire'){if(R.campDone)return;R.campDone=1;if(k==='rest'){R.n=Math.min(capN(),R.n+Math.ceil(capN()*.25));SFX.good();forkScreen()}else if(k==='forage'){R.coins+=25+15*(R.cl!=null?1+Math.floor(R.cl/3):R.sectorIdx);SFX.coin();forkScreen()}else perkPick('Drill')}
