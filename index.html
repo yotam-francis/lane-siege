@@ -376,13 +376,13 @@ const TREE={
     {id:'vet',n:'Veteran Squad',ic:'squad',max:4,d:l=>`+${2*l} starting soldiers`},
     {id:'second',n:'Second in Command',ic:'crown',max:1,cost:3,cap:1,d:()=>'Every commander rank also gives +2% damage and +1 squad limit'}]},
   doctrine:{n:'Doctrine',col:'#b07aff',nodes:[
-    {id:'spec',n:'Specialist',ic:'book',max:3,d:l=>`Build set bonuses are ${10*l}% stronger`},
+    {id:'spec',n:'Specialist',ic:'book',max:3,d:l=>`Bonuses for carrying lots of matching gear are ${10*l}% stronger`},
     {id:'discip',n:'Discipline',ic:'shield',max:3,d:l=>`Rare and epic relics cost ${2*l}% / ${3*l}% less damage`},
-    {id:'rscholar',n:'Relic Scholar',ic:'relic',max:2,cost:2,d:l=>`Boss relic offers lean harder toward your build (${40+10*l}% per slot)`},
-    {id:'doctr',n:'Field Doctrine',ic:'flag',max:2,cost:2,d:l=>`Your strongest build counts as ${l} extra piece${l>1?'s':''}`},
-    {id:'collect',n:'Collector',ic:'crown',max:1,cost:2,d:()=>'Epic relics show up once you own 1 piece of each of their builds'},
+    {id:'rscholar',n:'Relic Scholar',ic:'relic',max:2,cost:2,d:l=>`Boss relics are more likely to suit what you carry (${40+10*l}% per slot)`},
+    {id:'doctr',n:'Field Doctrine',ic:'flag',max:2,cost:2,d:l=>`Whatever kind of gear you carry most counts as ${l} extra item${l>1?'s':''}`},
+    {id:'collect',n:'Collector',ic:'crown',max:1,cost:2,d:()=>'Epic relics show up once you carry one item of each kind they combine'},
     {id:'master',n:'Masterwork',ic:'relic',max:1,cost:3,cap:1,d:()=>'Start every run with a random rare relic'},
-    {id:'inf_doc',n:'Endless Study',ic:'book',inf:1,d:l=>`Set bonuses +${dimL(l).toFixed(1)}% stronger${l>10?' (past level 10 each level adds less)':''}`}]},
+    {id:'inf_doc',n:'Endless Study',ic:'book',inf:1,d:l=>`Bonuses for matching gear +${dimL(l).toFixed(1)}% stronger${l>10?' (past level 10 each level adds less)':''}`}]},
   logistics:{n:'Logistics',col:'#ffc531',nodes:[
     {id:'wagon',n:'Bigger Wagon',ic:'chest',max:2,cost:2,d:l=>`Gus stocks ${l} more minor relic${l>1?'s':''}`},
     {id:'rsdeal',n:'Restock Deals',ic:'dice',max:3,d:l=>`Restocks cost ${20*l}% less`},
@@ -2380,7 +2380,7 @@ function mapScreen(){
   const path=CLV.map((l,i)=>{const p=pt(i);return `${i?'L':'M'}${p.x*3.3} ${p.y}`}).join(' ');
   const nodes=CLV.map((l,i)=>{const p=pt(i),st=save.cstars[i]||0,open=i<=bestStage()+1,boss=l.s===2;
     return `<button class="node${boss?' boss':''}${i===cur?' cur':''}${open?'':' lock'}" style="left:${p.x}%;top:${p.y}px" data-a="lvl" data-k="${i}" ${open?'':'disabled'} aria-label="Stage ${i+1}">${boss?(save.codex.b[l.boss]&&PORT['b'+l.boss]?`<img src="${PORT['b'+l.boss]}" alt="">`:'<svg viewBox="0 0 24 24">'+SVG.crown+'</svg>'):l.s+1}</button>`}).join('');
-  show(`<h2>Campaign</h2><p class="sub">One run, 24 stages. Your squad and build carry from stage to stage. Fall, and you start over from the Outskirts.</p>
+  show(`<h2>Campaign</h2><p class="sub">One run, 24 stages. Your squad and everything it carries goes from stage to stage. Fall, and you start over from the Outskirts.</p>
   <button class="big" data-a="camprun">${bi('play','Start a run')}</button><p class="hint">Furthest: ${bestStage()>=0?REG[CLV[bestStage()].r].n+' '+(CLV[bestStage()].s+1):'not started'} · Runs ${save.cruns||0} · Wins ${save.cwins||0}${heatOpen()?' · Heat '+heatVal()+' selected · Best win: '+(save.hwin==null?'none':'Heat '+save.hwin):''} · Every first clear gives a skill point</p>
   <div class="cmap" style="height:${H}px;background-image:url(${art})">${bands}${nodes}</div>
   <button class="ghost" data-a="menu">Back</button>`);
