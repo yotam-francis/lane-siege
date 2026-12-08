@@ -1,5 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#2a1838"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lane Siege"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}details.more{margin:10px 0}details.more summary{cursor:pointer;font-weight:800;color:#d8c8f0;padding:10px 4px;list-style:none}details.more summary::before{content:'▸ ';color:#ffc83d}details.more[open] summary::before{content:'▾ '}
 #panel{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.zfs{display:flex;gap:4px;margin:3px 0}.zf{width:30px;height:30px;border-radius:8px;object-fit:cover;object-position:50% 25%;background:#00000030;border:2px solid var(--ink2)}
 </style></head><body>
 <title>Lane Siege</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -2673,7 +2674,9 @@ function forkScreen(){
 function intel(rid,bossId,elite,stg){const g=REG[rid],known=save.codex.r[rid],zt=Object.entries(g.zt).sort((a,b)=>b[1]-a[1]);
   const foes=zt.slice(0,4).map(([z])=>ZT[z].n).join(', ');
   const key=zt.find(([z])=>z!=='walker'&&z!=='runner'),kz=key?ZT[key[0]]:null,b=bossId&&BOSS[bossId],bk=!!b;
-  return `<div class="row">${icon('map',known?'#9cc0ff':'#ffd76a')}<div class="txt"><b>${g.n}${stg!=null?' · Stage '+(stg+1):''}${known?'':' · New region'}${elite?' · Elite':''}</b><span>Hazard: ${g.haz}</span><span>Expect: ${foes}</span>${kz?`<span>${kz.n}: ${kz.tip}</span>`:''}${b?`<span>Boss: ${bk?b.n+(SIGOF[bossId]?' · '+ATK[SIGOF[bossId]]:'')+(R.hm.extreme&&EXM[bossId]?' + '+ATK[EXM[bossId]]:''):'Unknown'}</span>${bk&&b.tip?`<span>${b.tip}</span>`:''}`:''}</div></div>`}
+  if(!PORT.zwalker)makePortraits();const faces=zt.slice(0,5).map(([z])=>PORT['z'+z]?`<img class="zf" src="${PORT['z'+z]}" alt="${ZT[z].n}" title="${ZT[z].n}">`:'').join('');
+  const tip=b&&bk&&b.tip&&stg===2?b.tip:kz?kz.n+': '+kz.tip:'';
+  return `<div class="row">${icon('map',known?'#9cc0ff':'#ffd76a')}<div class="txt"><b>${g.n}${stg!=null?' · Stage '+(stg+1):''}${known?'':' · New region'}${elite?' · Elite':''}</b>${faces?`<div class="zfs">${faces}</div>`:`<span>${foes}</span>`}<span>${g.haz==='None'?'No hazard':'Hazard: '+g.haz}${b?' · Boss: '+(bk?b.n+(SIGOF[bossId]?' ('+ATK[SIGOF[bossId]]+(R.hm.extreme&&EXM[bossId]?' + '+ATK[EXM[bossId]]:'')+')':''):'unknown'):''}</span>${tip?`<i class="fl">${tip}</i>`:''}</div></div>`}
 function buffState(){const L=[],s=R.stillT||0;
   if(rel('steady'))L.push({id:'dug',ic:'shield',c:'#ffd23d',p:Math.min(1,s/3),on:s>=3,msg:'Dug in +60% dmg'});
   if(R.weps.some(w=>w.k==='minigun'&&!(R.wevo&&R.wevo.minigun)))L.push({id:'spin',ic:'minigun',c:'#ffd23d',p:Math.min(1,s/2.5),on:s>=2.5,msg:null});
