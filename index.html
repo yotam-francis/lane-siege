@@ -1006,6 +1006,21 @@ const crowdR=n=>6.6*Math.sqrt(Math.min(Math.max(n,1),ND))+6;
 // ---------- run ----------
 let R=null,state='menu',scale=1,Hl=640,last=0;
 const sqY=()=>Hl*.8;
+const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const TWISTS=[
+ {n:'Gold rush',d:'Coins ×2',f:m=>{m.coin*=2}},
+ {n:'Reinforced',d:'Start with 10 extra soldiers',f:(m,R)=>{R.n+=10}},
+ {n:'Glass cannon',d:'Damage ×1.5, soldier losses ×1.5',f:m=>{m.dmg*=1.5;m.armor*=1.5}},
+ {n:'Trigger discipline',d:'Fire rate ×1.3, zombies 15% faster',f:m=>{m.rate*=1.3;m.zsp*=1.15}},
+ {n:'Lucky day',d:'+3 rerolls',f:(m,R)=>{R.rerolls+=3}},
+ {n:'Trophy season',d:'Bosses +30% health and drop 60% more coins',f:m=>{m.bossHp*=1.3;m.coin*=1.6}},
+ {n:'Heavy rounds',d:'Shots pierce one more zombie, fire rate ×0.85',f:m=>{m.pierce+=1;m.rate*=.85}}];
+function daily(){const k=dayKey();let s=0;for(const c of k)s=(s*31+c.charCodeAt(0))>>>0;const r=srng(s%99991+7);r();
+  const cm=Object.keys(CMDS),c=cm[Math.floor(r()*cm.length)];
+  const hp=HEAT.filter(x=>x.id!=='aust'&&x.id!=='norr'),a=hp.splice(Math.floor(r()*hp.length),1)[0],b=hp[Math.floor(r()*hp.length)];
+  return {k,c,heat:[a,b],tw:TWISTS[Math.floor(r()*TWISTS.length)]}}
+const dailyRec=()=>{const d=save.daily;return d&&d.k===dayKey()?d:{k:dayKey(),best:0,tries:0}};
+let dailyRun=0;
 function newRun(cl=null){
   R=null;R={live:1,capBonus:0,chest:25*T('chest'),openLeft:T('open'),combos:{},staticT:0,medicT:0,t:0,dist:0,n:Math.min(capBase(),12+2*T('recr')+(T('legion')?6:0)+Math.floor(dimL(T('inf_squad'))/3)),x:W/2,tx:W/2,coins:0,tw:null,objs:[],bul:[],parts:[],floats:[],fx:[],hz:[],ice:[0,0,0],
     laneT:[1.2,.6,1.6],patT:7,rushT:6,nextBoss:55,warn:0,boss:null,bossIdx:0,speed:85,fireAcc:0,lossAcc:0,shield:0,cd:0,scroll:0,
@@ -1019,8 +1034,9 @@ function newRun(cl=null){
   visitRegion(R.regId);
   const gainW=(k,lv)=>{const w=R.weps.find(x=>x.k===k);if(w)w.lv=Math.min(capLv(w),w.lv+lv);else if(R.weps.length<wepSlots())R.weps.push({k,lv,acc:0})};
   R.hm={};R.heat=heatVal();if(R.heat)for(const h of HEAT)if(save.heatSel[h.id])R.hm[h.id]=1;
+  if(dailyRun&&cl==null){const D=daily();R.daily=D.k;R.hm={};for(const x of D.heat)R.hm[x.id]=1;R.heat=0;R.dTw=D.tw;const dr=dailyRec();dr.tries++;save.daily=dr}
   const m=R.mods;m.coin*=1+.15*R.heat;if(R.hm.haste)m.zsp*=1.25;if(R.hm.tyrant)m.bossHp*=1.5;if(R.hm.fragile)m.armor*=1.5;if(R.hm.norr)R.rerolls=0;
-  const cm=R.cmd=CMDS[save.cmd]?save.cmd:'sarge';
+  const cm=R.cmd=R.daily?daily().c:(CMDS[save.cmd]?save.cmd:'sarge');
   R.coins+=40*T('kit');if(T('master')){const rr=RELICS.filter(x=>x.syn&&!x.syn.includes(' ')&&relOpen(x));R.relics.push(pick(rr).id)}
   if(cm==='sarge'){R.n+=3;m.dmg*=1.05}
   else if(cm==='quarter'){R.rerolls+=1;R.chest+=40}
@@ -1040,7 +1056,7 @@ function newRun(cl=null){
   else if(cm==='glacia'){R.allChill=1;m.dmg*=.9}
   {const sw=CMDS[cm].w==='?'?pick(ownedTW()):CMDS[cm].w;R.startW=sw;gainW(sw,1+T('head')+(cm==='gunner'||cm==='chief'?1:0))}
   save.skill=curSkill();if(R.warden)R.shield=3;
-  for(let i=0;i<T('promo');i++)cmdRankUp(1);R.n+=2*T('vet');
+  if(R.dTw)R.dTw.f(m,R);for(let i=0;i<T('promo');i++)cmdRankUp(1);R.n+=2*T('vet');
   if(R.heat){m.dmg*=(1+.01*T('hdmg')*R.heat);m.armor*=1-Math.min(.2*T('hskin'),.02*T('hskin')*R.heat);if(T('firewalk')&&R.heat>=4)R.rerolls++}
   m.dmg*=1+.08*T('rdmg');m.rate*=1+.06*T('rrate');m.armor*=1-.05*T('hide');m.cd*=1-.06*T('cdn');m.wpBonus+=T('aim');m.wind=T('wind');
   if(T('ascend'))m.dmg*=1.1;m.dmg*=1+.015*dimL(T('inf_fire'));R.lastLane=1;R.stillT=0;R.momT=0;
@@ -2428,7 +2444,7 @@ function menu(){musicFor('menu');
   ${recovered?`<p class="gain">+${recovered} XP recovered from your unfinished run</p>`:''}
   <button class="carrot" data-a="map">${icon('map','#ffc83d')}<span><em class="rar" style="--rc:#ffc83d">Campaign</em><b>${bestStage()>=0?'Furthest: '+REG[CLV[bestStage()].r].n+' '+(CLV[bestStage()].s+1):'The road starts at the Outskirts'}</b><small>${libCount()} / 8 regions liberated · ${save.cwins||0} wins</small><div class="prog"><i style="width:${(bestStage()+1)/CLV.length*100}%"></i></div></span></button>
   <div class="duo"><button class="big gold" data-a="camprun">${bi('play','New run')}</button>${endlessOpen()?`<button class="big" data-a="play">${bi('play',heatVal()?'Heat '+heatVal():'Endless')}</button>`:`<button class="big" disabled title="Liberate 2 regions">${bi('play','Endless')}</button>`}</div>
-  ${endlessOpen()?'':'<p class="hint">Endless unlocks after you liberate 2 regions.</p>'}
+  ${endlessOpen()?(()=>{const D=daily(),dr=dailyRec();return `<button class="carrot" data-a="daily">${icon('flag','#7fd6ff')}<span><em class="rar" style="--rc:#7fd6ff">Daily orders</em><b>${D.tw.n}</b><small>${D.tw.d}</small><small>${CMDS[D.c].n} leads. ${D.heat.map(x=>x.d).join('. ')}</small><small style="color:#ffd76a">${dr.tries?'Best today: '+dr.best+' m':'First try today pays a medal'}</small></span></button>`})():'<p class="hint">Endless unlocks after you liberate 2 regions.</p>'}
   <div class="duo"><button class="${ptsLeft()>0?'':'ghost'}" data-a="store">${bi('perk','Skill Tree')}${ptsLeft()>0?`<span class="badge">${ptsLeft()}</span>`:''}</button><button class="ghost" data-a="cmds">${bi('squad',CMDS[save.cmd].n)}</button></div>
   <div class="duo"><button class="ghost" data-a="codex">${bi('book','Codex')}</button><button class="ghost" data-a="style">${bi('shirt','Style')}</button></div>
   <div class="duo">${heatOpen()?`<button class="ghost" data-a="heat">${bi('fire','Heat '+heatVal())}</button>`:''}${muteBtn()}</div>
@@ -2867,7 +2883,8 @@ function rankRewards(){
 function gameOver(retreat){musicStop();
   state='over';skillBtn.hidden=pauseBtn.hidden=true;R.live=0;R.shake=0;R.hurt=0;R.stop=0;
   const earned=runEarnings();save.pending=null;recovered=0;
-  const nb=R.dist>save.best;save.best=Math.max(save.best,R.dist);save.bestSec=Math.max(save.bestSec,R.sectorIdx);
+  let dl='';if(R.daily&&R.daily===dayKey()){const dr=dailyRec(),d=Math.floor(R.dist),imp=d>dr.best;if(dr.tries===1&&!dr.paid){dr.paid=1;save.medals+=1}const old=dr.best;dr.best=Math.max(dr.best,d);save.daily=dr;dl=`<p class="${imp?'gain':'sub'}">Daily orders: ${d} m${imp&&old?' · new best today':(!imp?' · best today '+dr.best+' m':'')}${dr.tries===1?' · +1 medal for today':''}</p>`}
+  const nb=!R.daily&&R.dist>save.best;if(!R.daily)save.best=Math.max(save.best,R.dist);save.bestSec=Math.max(save.bestSec,R.sectorIdx);
   const hc=R.heat&&R.bossKills>=5&&R.heat>save.heatBest;if(R.heat&&R.bossKills>=5)save.heatBest=Math.max(save.heatBest,R.heat);
   checkAch();const xp=earned;save.xp+=xp;const rw=rankRewards();persist();
   const goals=nearGoals();
@@ -2878,8 +2895,8 @@ function gameOver(retreat){musicStop();
   ${R.cl!=null?`<p class="sub">The run ended in ${REG[R.regId].n}, stage ${CLV[R.cl].s+1}. ${R.boss?R.boss.def.n+' had '+Math.ceil(R.boss.hp/R.boss.max*100)+'% health left.':Math.max(0,Math.ceil(CLV[R.cl].len-R.dist))+' m short of the boss.'}</p><p class="hint">Furthest ever: ${bestStage()>=0?REG[CLV[bestStage()].r].n+' '+(CLV[bestStage()].s+1):'none yet'}</p>`:''}
   ${(()=>{const L=Object.entries(R.lossBy||{}).sort((a,b)=>b[1]-a[1]).slice(0,3).filter(x=>x[1]>=1);if(!L.length)return '';const tot=Object.values(R.lossBy).reduce((a,b)=>a+b,0);
     return `<div class="rows"><div class="row">${icon('heart','#ff8a8a')}<div class="txt"><b>Where your soldiers went</b>${L.map(([k,v])=>`<span>${Math.round(v/tot*100)}% · ${k.startsWith('z:')?ZT[k.slice(2)].n+'s reaching the squad':LOSSN[k]||k}</span>`).join('')}</div></div></div>`})()}
-  ${nb?'<p class="sub">New best distance</p>':''}<p class="gain">+${xp} XP</p>${assistTip}
-  ${R.cl!=null?`<button class="big" data-a="camprun">New run</button><button class="ghost" data-a="map">Map</button>`:'<button class="big" data-a="play">Run again</button>'}
+  ${dl}${nb?'<p class="sub">New best distance</p>':''}<p class="gain">+${xp} XP</p>${assistTip}
+  ${R.cl!=null?`<button class="big" data-a="camprun">New run</button><button class="ghost" data-a="map">Map</button>`:R.daily?'<button class="big" data-a="daily">Try today\'s orders again</button><button class="ghost" data-a="menu">Menu</button>':'<button class="big" data-a="play">Run again</button>'}
   <div class="rank"><b>Rank ${save.rank}</b><div class="prog"><i style="width:${save.xp/rankNeed(save.rank)*100}%"></i></div><span class="hint">${save.xp}/${rankNeed(save.rank)}</span></div>
   ${rw.length?`<p class="gain" style="font-size:16px">${rw.join('<br>')}</p>`:''}${ptsLeft()>0?`<button class="carrot" data-a="store">${icon('perk','#ffc83d')}<span><b>${ptsLeft()} skill point${ptsLeft()>1?'s':''} to spend</b><small>Open the Skill Tree</small></span></button>`:''}
   ${goals.length?`<h3>So close</h3><div class="rows">${goals.map(g=>`<div class="row">${icon('goal','#ffc83d')}<div class="txt"><b>${g.t}</b><span class="st">${g.r}</span><div class="prog"><i style="width:${g.p*100}%"></i></div></div><span></span></div>`).join('')}</div>`:''}
@@ -2925,7 +2942,8 @@ panel.addEventListener('click',e=>{
   if(a==='fwdbase'){recovered=0;const i=+k,rg=i/3;newRun(i);R.ckpt=1;R.capBonus+=4*i;R.n=capN();R.arm={a_dmg:Math.floor(i/3),a_rate:Math.floor(i/4),a_cap:Math.floor(i/5)};R.mods.dmg*=Math.pow(1.06,R.arm.a_dmg);R.mods.rate*=Math.pow(1.05,R.arm.a_rate);R.capBonus+=4*R.arm.a_cap;R.n=capN();R.openLeft+=i;R.coins+=50*rg;R.fwdRel=rg;return}
   if(a==='nextstage'){if(R&&R.cl!=null&&R.cl<CLV.length-1){R.campGain=0;advanceStage()}return}
   if(a==='recruit'){const c=recruitCost(),n=Math.min(recruitN(),capN()-R.n);if(R&&!R.noRecruit&&R.coins+R.chest>=c){if(n>0)R.n+=n;else{R.capBonus+=5;R.n=Math.max(R.n,capN())}pay(c);R.recruits=(R.recruits||0)+1;SFX.good();forkScreen()}return}
-  if(a==='play'){recovered=0;newRun()}
+  if(a==='play'){recovered=0;dailyRun=0;newRun()}
+  if(a==='daily'){recovered=0;dailyRun=1;newRun();dailyRun=0;return}
   else if(a==='store')treeScreen();
   else if(a==='codex'){if(!PORT.zwalker)makePortraits();codex()}
   else if(a==='ctab'){codexTab=k;codex()}
