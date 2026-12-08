@@ -1135,7 +1135,7 @@ const PATTERNS={
   treasure(){const c=ri(3);LANES.forEach((cx,i)=>i===c?spawnCrate(cx):spawnWall(cx))},
   bait(){const c=ri(3);LANES.forEach((cx,i)=>{if(i===c){spawnGate(cx,goodVal()+4);spawnZombies(cx,5,-40)}else spawnGate(cx,badVal())})}
 };
-function spawnBoss(){
+function spawnBoss(){R.bhT=null;
   R.bossIdx++;const id=R.cl!=null?CLV[R.cl].boss:R.sector.boss,def=BOSS[id],hp=(R.cl!=null?1100*Math.pow(1.17,R.cl)*Math.pow(1.14,Math.max(0,R.cl-11)):1500*Math.pow(2.1,R.bossIdx-1))*(R.cl!=null&&CLV[R.cl].s===2?1.35:1)*(1+.13*(R.heat||0))*(R.bease||1)*distMul()*def.hp*1.07*R.mods.bossHp*(R.elite?1.25:1)*(R.dd?2:1);
   R.boss={k:'boss',id,def,x:W/2,tx:W/2,y:-70,w:200*(def.sc||1),h:80*(def.sc||1),hp,max:hp,phase:0,atkT:2.2,moveT:3,enr:45,wp:{dx:0,t:3},lunge:null,seed:0,atkFlash:0,dd:R.dd,brk:0,brkN:0,stun:0,rec:0,deck:[],last:null,remix:(R.heat||0)>=5};R.dd=0;
   R.objs.push(R.boss);R.bossT0=R.t;sx('boss',{wet:.5,v:.6});shake(4);
@@ -1435,7 +1435,9 @@ function update(dt){
       if(R.sector.rush&&(R.rushT-=dt)<=0){R.rushT=rand(8,12);R.hz.push({k:'rush',lane:ri(3),t:1.4,max:1.4});SFX.warn()}
       for(let i=0;i<3;i++){R.laneT[i]-=dt;if(R.laneT[i]<=0){spawnLane(i);R.laneT[i]=rand(1,2)/(1+d*.22)/((R.dir&&R.dir.m)||1)}}
     }
-  }else R.warn=0;
+  }else{R.warn=0;
+    if(R.boss.land){const ph=R.boss.hp/R.boss.max<.33?2:R.boss.hp/R.boss.max<.66?1:0;R.bhT=R.bhT||[1.5,2.3,3.1];
+      for(let i=0;i<3;i++){if((R.bhT[i]-=dt)<=0){spawnZombies(LANES[i],2+Math.floor(rand(0,2+d)),-10);R.bhT[i]=rand(1.6,2.8)/(1+.3*ph)/(1+d*.12)}}}}
   for(const h of R.hz)if(h.k==='rush'&&h.t-dt<=0&&!h.done){h.done=1;for(let i=0;i<7;i++){const z=spawnZ('runner',h.lane*LW+LW/2+rand(-25,25),-20-i*22,false);z.sp=120*R.mods.zsp}}
   updateHazards(dt,sy,cr);
   {const G=R.gear,hs=(1+.7*d+.3*d*d)*distMul();R.riotT=Math.max(0,(R.riotT||0)-dt);
@@ -2358,7 +2360,7 @@ function thumbArt(rid){const key='th'+rid;if(SCN[key])return SCN[key];
     if(rid==='nightfall'){ctx.fillStyle='#1c102966';ctx.fillRect(0,0,120,74)}})
   return SCN[key]}
 // ---------- screens ----------
-function show(html){ov.hidden=false;panel.innerHTML=html;panel.scrollTop=0}
+function show(html){const same=!ov.hidden&&show.st===state,y=panel.scrollTop;ov.hidden=false;panel.innerHTML=html;panel.scrollTop=same?y:0;show.st=state}
 function nextStage(){const i=CLV.findIndex(l=>!save.cstars[l.i]);return i<0?null:CLV[i]}
 function menu(){musicFor('menu');
   state='menu';skillBtn.hidden=pauseBtn.hidden=true;const nx=nextStage();
@@ -2709,7 +2711,7 @@ const SUPPLIES=[
   {id:'manual',n:'Field Manual',d:'+1 level to a random passive under level 5',ic:'book',c:120,ok:()=>Object.values(R.plv).some(l=>l<WMAXLV),no:'Every passive is maxed',f:()=>{const id=pick(Object.keys(R.plv).filter(k=>R.plv[k]<WMAXLV)),q=PASS.find(x=>x.id===id);q.f(R.mods,R);R.plv[id]++;note('Field Manual',q.n+' level '+R.plv[id],iconImg(q.ic,q.col),q.col)}},
   {id:'crate2',n:'Supply Crate',d:'A random field upgrade',ic:'chest',c:130,f:()=>{const u=gainField(pick(FIELD).id);note('Field upgrade',u.n+' · '+u.d,iconImg(u.ic,u.col),u.col)}},
   {id:'tent',n:'Barracks Tent',d:'+6 squad limit, and the new bunks come filled',ic:'squad',c:90,f:()=>{R.capBonus+=6;R.n+=6}},
-  {id:'invest',n:'Investment',d:'Pay 60 now, collect 120 at the next camp',ic:'coin',c:60,ok:()=>!R.invest,no:'Already invested',f:()=>{R.invest=120;note('Investment','Collect 120 at the next camp',iconImg('coin','#ffc531'),'#ffc531')}},
+  {id:'invest',n:'Investment',d:'Collect double what you pay at the next camp',ic:'coin',c:60,ok:()=>!R.invest,no:'Already invested',f:()=>{R.invest=2*(R.lastPaid||60);note('Investment','Collect '+R.invest+' at the next camp',iconImg('coin','#ffc531'),'#ffc531')}},
   {id:'relic',n:'Relic Cache',d:'Choose a boss relic',ic:'relic',c:300,ok:()=>RELICS.some(x=>!R.relics.includes(x.id)),no:'No relics left',f:()=>{R.shopRet=1;relicScreen();return 1}}
 ];
 const restockCost=()=>Math.round(30*(R.gear.haggler?.8:1)*shopMul()*(1-.2*T('rsdeal')));
@@ -2818,7 +2820,7 @@ panel.addEventListener('click',e=>{
   else if(a==='fork'){const id=R.fork[k],el=R.fork.elite===k;R.forkOpen=0;enterSector(id,el);resume()}
   else if(a==='campfire'){if(R.campDone)return;R.campDone=1;if(k==='rest'){R.n=Math.min(capN(),R.n+Math.ceil(capN()*.25));SFX.good();forkScreen()}else if(k==='forage'){R.coins+=25+15*(R.cl!=null?1+Math.floor(R.cl/3):R.sectorIdx);SFX.coin();forkScreen()}else perkPick('Drill')}
   else if(a==='buy'){const it=shopItem(k);if(!it)return;const c=price(it);
-    if(R.coins+R.chest>=c&&!R.shop.bought[k]&&(!it.ok||it.ok())){spent(c);const fc=Math.min(R.chest,c);R.chest-=fc;R.coins-=c-fc;R.shop.bought[k]=1;R.shop.n=(R.shop.n||0)+1;stat('merchant');checkAch();SFX.coin();
+    if(R.coins+R.chest>=c&&!R.shop.bought[k]&&(!it.ok||it.ok())){spent(c);R.lastPaid=c;const fc=Math.min(R.chest,c);R.chest-=fc;R.coins-=c-fc;R.shop.bought[k]=1;R.shop.n=(R.shop.n||0)+1;stat('merchant');checkAch();SFX.coin();
       if(GEAR.includes(it)){R.gear[k]=1;if(it.f)it.f();if(k==='medkit')R.medkitReady=1;note('Minor relic: '+it.n,it.d,iconImg(it.ic,'#ffb020'),'#ffb020');reShop()}else if(!it.f())reShop()}}
   else if(a==='arm'){const it=ARMORY.find(x=>x.id===k),c=it&&armCost(it);if(it&&wallet()>=c){pay(c);(R.arm||(R.arm={}))[k]=armLv(k)+1;it.f();if(rel('warchest')){R.capBonus+=3;R.n+=3}SFX.coin();reShop()}}
   else if(a==='restock'){const c=restockCost();if(R.coins+R.chest>=c){spent(c);const fc=Math.min(R.chest,c);R.chest-=fc;R.coins-=c-fc;R.shop.stock=rollStock();R.shop.bought={};reShop()}}
