@@ -282,6 +282,7 @@ const BOSS={
   glacier:{n:'Glacier',hp:1.1,col:'#4a6a80',skin:'#9cc9d9',atk:['freeze','slam','spit'],sum:'frost',feat:'ice',d:'Freezes the lane you stand in.',tip:'Iced lanes make you slide. Leave them early.'}
 };
 const SIGOF={abom:'wave',brood:'eggs',det:'chain',jugg:'ram',hoard:'toll',bull:'stampede',wraith:'haunt',glacier:'avalanche',earl:'bales',mort:'parcel',pack:'howl',choir:'hymn',sal:'plant',fuse:'kamikaze',dozer:'bulldoze',wirey:'web',fred:'pallets',rat:'plague',clown:'juggle',hoof:'trample',lamp:'snuff',bride:'bouquet',plow:'snowbank',winter:'blizzard'};
+const EXM={abom:'stampede',brood:'plague',det:'plant',jugg:'pallets',hoard:'juggle',bull:'howl',wraith:'snuff',glacier:'snowbank',earl:'kamikaze',mort:'haunt',pack:'stampede',choir:'haunt',sal:'chain',fuse:'parcel',dozer:'web',wirey:'bulldoze',fred:'bales',rat:'eggs',clown:'kamikaze',hoof:'wave',lamp:'bouquet',bride:'snuff',plow:'avalanche',winter:'wave'};
 const ATK={wave:'Crushing Wave',eggs:'Egg Clutch',chain:'Chain Reaction',ram:'Battering Ram',toll:'Toll Booth',stampede:'Stampede',haunt:'Haunting',avalanche:'Avalanche',bales:'Hay Bales',parcel:'Special Delivery',howl:'Pack Howl',hymn:'Hymn of the Dead',plant:'Minefield',kamikaze:'Short Fuse',bulldoze:'Bulldoze',web:'Barbed Web',pallets:'Pallet Drop',plague:'Plague Tide',juggle:'Juggling Act',trample:'Trample',snuff:'Snuff the Light',bouquet:'Bouquet Toss',snowbank:'Snowbank',blizzard:'Blizzard',slam:'Lane slam',spit:'Acid spit',summon:'Summon',mines:'Mine toss',lunge:'Charge',freeze:'Freeze lane',walls:'Throws walls',rushL:'Calls a stampede',scream:'War cry',teleport:'Blinks between lanes',barrage:'Barrage',wire:'Strings wire',heal:'Feeds to heal',darken:'Snuffs the light'};
 Object.assign(BOSS,{
   earl:{n:'Big Earl',reg:'outskirts',sc:.8,hp:1,col:'#4a6a9a',skin:'#8fbf6a',atk:['slam','summon'],sum:'walker',feat:'hat',d:'Farmed the same field for forty years. Still out there working it.',tip:'He telegraphs every slam. Step aside and keep shooting.'},
@@ -345,13 +346,13 @@ const TREE={
     {id:'eng',n:'Sandbags',ic:'cap',max:3,d:l=>`Walls, wire and mines cost ${8*l}% fewer soldiers`},
     {id:'s_rally',n:'Rally',ic:'rally',max:1,cost:2,eq:1,d:()=>'Skill: +10 soldiers instantly (30s cooldown)'},
     {id:'legion',n:'Eternal Legion',ic:'crown',max:1,cost:3,cap:1,d:()=>'+20 squad limit and +6 starting soldiers'},
-    {id:'inf_squad',n:'Endless Ranks',ic:'squad',inf:1,d:l=>`+${l} squad limit, +${Math.floor(l/3)} starting soldiers`}]},
+    {id:'inf_squad',n:'Endless Ranks',ic:'squad',inf:1,d:l=>`+${Math.floor(dimL(l))} squad limit, +${Math.floor(dimL(l)/3)} starting soldiers${l>10?' (past level 10 each level adds less)':''}`}]},
   fire:{n:'Firepower',col:'#ff8a5c',nodes:[
     {id:'rdmg',n:'Live Fire Drill',ic:'dmg',max:5,d:l=>`All weapons deal +${8*l}% damage`},
     {id:'rrate',n:'Trigger Discipline',ic:'rate',max:5,d:l=>`All weapons fire ${6*l}% faster`},
     {id:'aim',n:'Marksman',ic:'goal',max:1,d:()=>'Boss weak points take +1× damage'},
     {id:'ascend',n:'Ascendant Rounds',ic:'crown',max:1,cost:3,cap:1,d:()=>'+10% damage to everything and the Ascendant uniform'},
-    {id:'inf_fire',n:'Endless Drill',ic:'dmg',inf:1,d:l=>`Damage +${(1.5*l).toFixed(1)}%`}]},
+    {id:'inf_fire',n:'Endless Drill',ic:'dmg',inf:1,d:l=>`Damage +${(1.5*dimL(l)).toFixed(1)}%${l>10?' (past level 10 each level adds less)':''}`}]},
   arsenal:{n:'Arsenal',col:'#ffd23d',nodes:[
     {id:'head',n:'Head Start',ic:'minigun',max:3,d:l=>`Your starting weapon begins at level ${l+1}`},
     {id:'pk_pierce',n:'Piercing Rounds',ic:'pierce',max:1,d:()=>'Piercing Rounds can now appear on level-ups'},
@@ -434,7 +435,7 @@ const passOpen=p=>!p.lock||T(p.lock);
 const EVOW={mortar:'spot',nail:'tips',cryo:'snap',harpoon:'game',drone:'watch',rifle:'rate',sniper:'dmg',minigun:'skin',shotgun:'gate',flame:'inc',saw:'pierce',laser:'cd',rockets:'boom',tesla:'chain'};
 const EVOPICK={rifle:'a',minigun:'a',shotgun:'a',laser:'a',rockets:'a'};
 const pips=(l,mx=5)=>'●'.repeat(l)+'○'.repeat(mx-l);
-const HEATIC={swarm:'squad',hard:'shield',haste:'rate',aust:'coin',norr:'dice',tyrant:'crown',fragile:'heart',black:'moon'};
+const HEATIC={swarm:'squad',hard:'shield',haste:'rate',aust:'coin',norr:'dice',tyrant:'crown',fragile:'heart',extreme:'fire',black:'moon'};
 const HEAT=[
   {id:'swarm',n:'Swarm',d:'30% more zombies',p:1},
   {id:'hard',n:'Hardened',d:'Zombies have +40% health',p:1},
@@ -442,7 +443,8 @@ const HEAT=[
   {id:'aust',n:'Austerity',d:'No merchants at all',p:1},
   {id:'norr',n:'No Second Chances',d:'Start with no rerolls',p:1},
   {id:'tyrant',n:'Tyrants',d:'Bosses have +50% health',p:2},
-  {id:'fragile',n:'Fragile',d:'All soldier losses ×1.5',p:2}
+  {id:'fragile',n:'Fragile',d:'All soldier losses ×1.5',p:2},
+  {id:'extreme',n:'Extreme Measures',d:'Every boss learns a second signature move',p:2}
 ];
 const CMDS={
   sarge:{w:'rifle',n:'Sergeant',ic:'squad',col:'#7fb2ff',up:'+3 starting soldiers and +5% damage',fl:'"Keep your head down and your sights up. The rest sorts itself out."'},
@@ -647,7 +649,8 @@ const vib=p=>{if(!ST().hap||!navigator.vibrate)return;try{navigator.vibrate(p)}c
 const persist=()=>{try{localStorage.setItem('lanesiege',JSON.stringify(save))}catch(e){}};
 let recovered=0;
 if(save.pending){recovered=save.pending.xp||0;save.xp+=recovered;save.best=Math.max(save.best,save.pending.dist);save.pending=null}
-const capBase=()=>30+6*T('barr')+(T('legion')?20:0)+T('inf_squad');
+const dimL=l=>l<=10?l:10+20*Math.log(1+(l-10)/20);
+const capBase=()=>30+6*T('barr')+(T('legion')?20:0)+Math.floor(dimL(T('inf_squad')));
 const capN=()=>capBase()+(R&&R.live?R.capBonus:0), overN=()=>Math.floor(capN()*1.5);
 const heatVal=()=>heatOpen()?HEAT.filter(h=>save.heatSel[h.id]).reduce((a,h)=>a+h.p,0):0;
 const ownedTW=()=>Object.keys(TEMP).filter(wUnlocked);
@@ -953,7 +956,7 @@ const crowdR=n=>6.6*Math.sqrt(Math.min(Math.max(n,1),ND))+6;
 let R=null,state='menu',scale=1,Hl=640,last=0;
 const sqY=()=>Hl*.8;
 function newRun(cl=null){
-  R=null;R={live:1,capBonus:0,chest:25*T('chest'),openLeft:T('open'),combos:{},staticT:0,medicT:0,t:0,dist:0,n:Math.min(capBase(),12+2*T('recr')+(T('legion')?6:0)+Math.floor(T('inf_squad')/3)),x:W/2,tx:W/2,coins:0,tw:null,objs:[],bul:[],parts:[],floats:[],fx:[],hz:[],ice:[0,0,0],
+  R=null;R={live:1,capBonus:0,chest:25*T('chest'),openLeft:T('open'),combos:{},staticT:0,medicT:0,t:0,dist:0,n:Math.min(capBase(),12+2*T('recr')+(T('legion')?6:0)+Math.floor(dimL(T('inf_squad'))/3)),x:W/2,tx:W/2,coins:0,tw:null,objs:[],bul:[],parts:[],floats:[],fx:[],hz:[],ice:[0,0,0],
     laneT:[1.2,.6,1.6],patT:7,rushT:6,nextBoss:55,warn:0,boss:null,bossIdx:0,speed:85,fireAcc:0,lossAcc:0,shield:0,cd:0,scroll:0,
     mods:{dmg:1,rate:1,gate:1,barrel:1,coin:1,crate:1,tw:0,armor:1,cd:1,wallMul:1,gateGain:1,zsp:1,dark:0,bossHp:1,over:1,bossDmg:1,pierce:0,head:0,burn:0,pyre:0,chain:0,static:0,medic:0,zhp:1,twMul:1,pd:0,pr:0,pg:0,wpBonus:0,bossBody:1,wire:1},relics:[],secKills:0,
     gear:{},weps:[],wevo:{},lvl:1,xp:0,lvlPend:0,plv:{},legs:[],curses:[],rerolls:1+T('reroll'),elite:false,secCoin:1,toasts:[],bossKills:0,kills:0,newUnl:[],shopSeen:0,flags:{},shop:null,
@@ -987,7 +990,7 @@ function newRun(cl=null){
   for(let i=0;i<T('promo');i++)cmdRankUp(1);R.n+=2*T('vet');
   if(R.heat){m.dmg*=(1+.01*T('hdmg')*R.heat);m.armor*=1-Math.min(.2*T('hskin'),.02*T('hskin')*R.heat);if(T('firewalk')&&R.heat>=4)R.rerolls++}
   m.dmg*=1+.08*T('rdmg');m.rate*=1+.06*T('rrate');m.armor*=1-.05*T('hide');m.cd*=1-.06*T('cdn');m.wpBonus+=T('aim');m.wind=T('wind');
-  if(T('ascend'))m.dmg*=1.1;m.dmg*=1+.015*T('inf_fire');R.lastLane=1;R.stillT=0;R.momT=0;
+  if(T('ascend'))m.dmg*=1.1;m.dmg*=1+.015*dimL(T('inf_fire'));R.lastLane=1;R.stillT=0;R.momT=0;
   perkPick('Pick your first upgrade');
 }
 const diff=()=>(R.dist+(R.dOff||0))/520;
@@ -1120,6 +1123,7 @@ function arc(from,dmg,n){
 function bossAttack(o){
   const sig=SIGOF[o.id],useSig=sig&&(o.sigReady||(o.phase>=2?o.last!=='sig':Math.random()<.2+.12*o.phase+(o.remix?.15:0)));o.sigReady=0;if(useSig)o.last='sig';
   if(useSig&&!o.sigWind){o.sigWind={a:sig,t:1.2};SFX.riser(o.x);return}
+  if(R.hm.extreme&&EXM[o.id]&&!o.sigWind&&o.last!=='sig2'&&Math.random()<.22+.08*o.phase){o.last='sig2';o.sigWind={a:EXM[o.id],t:1.2};SFX.riser(o.x);return}
   const def=o.def;if(!o.deck.length){o.deck=shuffle(def.atk.slice());if(o.deck[0]===o.last&&o.deck.length>1)o.deck.push(o.deck.shift())}
   const a=o.deck.shift(),dm=Math.round((5+3*bTier())*Math.sqrt(R.bease||1));o.last=a;o.atkFlash=.6;SFX.warn();
   if(a==='slam'){const lanes=[Math.random()<.7?laneOf(R.x):ri(3)];if(o.phase>=1)lanes.push(pick([0,1,2].filter(l=>l!==lanes[0])));
