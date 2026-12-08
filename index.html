@@ -2590,7 +2590,7 @@ function renderPerks(){
 function forkScreen(){
   state='fork';skillBtn.hidden=pauseBtn.hidden=true;
   if(!R.forkOpen)campIncome();
-  if(!R.forkOpen)R.drilled=0;
+  if(!R.forkOpen){R.drilled=0;R.evtRes=null;R.evt=Math.random()<.6&&(R.campN=(R.campN||0)+1)>1?pick(EVENTS.filter(e=>e.id!==R.lastEvt)).id:null;if(R.evt)R.lastEvt=R.evt}
   if(R.cl!=null){if(!R.forkOpen){R.forkOpen=1;R.campDone=0;if(R.phoenixUsed)R.noRecruit=0;if(T('supnet')&&CLV[R.cl].s===2){const u=gainField(pick(FIELD).id);note('Supply Network',u.n+' · '+u.d,iconImg(u.ic,u.col),u.col)}}}
   else if(!R.forkOpen){let pool=sectorPool();if(pool.length<2)pool=[...new Set([...pool,...Object.keys(REG).filter(x=>x!=='outskirts'&&x!==R.regId&&save.codex.r[x])])];if(pool.length<2)pool=Object.keys(REG).filter(x=>x!=='outskirts'&&x!==R.regId);
     const [a,b]=shuffle(pool.slice());R.fork={a,b,elite:'b'};R.forkOpen=1;R.campDone=0}
@@ -2600,6 +2600,7 @@ function forkScreen(){
   show(`<div class="camphead"><img src="${campArt(R.regId)}" alt=""><i class="glow"></i><div class="cap"><h2>Camp</h2><p>${REG[R.regId].n} ${R.cl!=null?(CLV[R.cl].s===2?'liberated':'stage '+(CLV[R.cl].s+1)+' cleared'):'cleared · Sector '+R.sectorIdx}</p></div></div>
   <div class="stats"><span>${R.n} / ${cap} soldiers</span><span>Level ${R.lvl}</span><span class="c">● ${R.coins+R.chest}</span></div>
   ${R.campGain?`<p class="gain">+${R.campGain} coins from the road</p>`:''}${R.campInt?`<p class="gain">+${R.campInt} coins from interest and investments</p>`:''}
+  ${evtHTML()}
   <h3>Intelligence</h3>${R.cl!=null?(CLV[R.cl+1]?`<div class="rows">${intel(CLV[R.cl+1].r,CLV[R.cl+1].boss,false,CLV[R.cl+1].s)}</div>`:''):`<div class="rows">${intel(F.a,REG[F.a].boss,F.elite==='a')}${intel(F.b,REG[F.b].boss,F.elite==='b')}</div>`}
   <h3>Recruits</h3><div class="row">${icon('squad','#7fb2ff')}<div class="txt"><b>${rn>0?'Recruit '+rn+' soldiers':'Expand the barracks'}</b><span>${R.noRecruit?'The Phoenix Feather forbids it until it burns':rn<=0?'Squad is full: +5 squad limit, filled with fresh recruits':'Price rises with every hire this run'}</span><i class="fl">"Volunteers, mostly. One of 'em's my nephew, so go easy."</i></div><button data-a="recruit" ${R.noRecruit||wallet<rc?'disabled':''}>● ${rc}</button></div>
   <div class="row">${icon('swords','#ff9a5c')}<div class="txt"><b>Live-fire drill</b><span>${R.drilled?'Done at this camp':`Lose ${drillCost()} soldiers, gain an upgrade pick`}</span><i class="fl">"Real bullets. It's the only way they learn."</i></div><button data-a="drill" ${R.drilled||R.n<=drillCost()+3?'disabled':''}>−${drillCost()}</button></div>
@@ -2694,6 +2695,37 @@ const synCoin=()=>(1+.15*synTier('gold'))*(rel('midas')?1+.25*rs():1);
 const rarPick=L=>{const wt=x=>x.leg?1:!x.syn?6:x.syn.includes(' ')?(.8+.4*T('rscholar')+(T('collect')?.8:0)):3+.5*T('rscholar');let s=0;for(const x of L)s+=wt(x);let r=Math.random()*s;for(const x of L){r-=wt(x);if(r<=0)return x}return L[L.length-1]};
 const relRar=x=>x.leg?['Legendary relic','#ff7ad9']:x.syn&&x.syn.includes(' ')?['Epic relic','#b07aff']:x.syn?['Rare relic','#4aa8ff']:['Relic','#ffb020'];
 const drillCost=()=>Math.max(4,Math.ceil(R.n*.2));
+// roadside encounters at camp: a small risk/reward decision, Slay-the-Spire style. ok() hides a choice you can't take
+const EVENTS=[
+ {id:'armory',n:'Abandoned armory',d:'A gun locker behind a collapsed wall. Prying it open will take a few of your people.',c:[
+   {t:'Pry it open',s:()=>`Lose ${Math.ceil(R.n*.2)} soldiers, +1 level to a random weapon`,ok:()=>R.n>6&&R.weps.some(w=>w.lv<capLv(w)),f:()=>{R.n-=Math.ceil(R.n*.2);const w=pick(R.weps.filter(w=>w.lv<capLv(w)));w.lv++;return weaponDef(w.k).name+' is now level '+w.lv}},
+   {t:'Leave it',s:()=>'Nothing happens',f:()=>'You march past'}]},
+ {id:'strag',n:'Stragglers',d:'Survivors flag you down. They need food more than you need coins.',c:[
+   {t:'Take them in',s:()=>'+8 soldiers, −40 coins',ok:()=>wallet()>=40,f:()=>{pay(40);R.n+=8;return '8 new soldiers'}},
+   {t:'Share supplies',s:()=>'−25 coins, +1 card reroll',ok:()=>wallet()>=25,f:()=>{pay(25);R.rerolls=(R.rerolls||0)+1;return 'They leave you a lucky charm: +1 reroll'}},
+   {t:'Move on',s:()=>'Nothing happens',f:()=>'You keep walking'}]},
+ {id:'dice',n:'Dice in the ruins',d:'Three soldiers are running a game behind the truck.',c:[
+   {t:'Bet 50 coins',s:()=>'Half the time you win 110',ok:()=>wallet()>=50,f:()=>{pay(50);if(Math.random()<.5){R.coins+=110;return 'Won 110 coins'}return 'Lost the bet'}},
+   {t:'Break it up',s:()=>'Nothing happens',f:()=>'Back to work'}]},
+ {id:'curse',n:'Glowing crate',d:'Something inside hums. The zombies seem drawn to it.',c:[
+   {t:'Open it',s:()=>'A random rare relic, but zombies have 10% more health for the rest of the run',ok:()=>RELICS.some(x=>x.syn&&!x.syn.includes(' ')&&!R.relics.includes(x.id)),f:()=>{const r=pick(RELICS.filter(x=>x.syn&&!x.syn.includes(' ')&&!R.relics.includes(x.id)));R.relics.push(r.id);if(r.f)r.f(R.mods,R);R.mods.zhp*=1.1;return 'Found '+r.n}},
+   {t:'Bury it',s:()=>'Nothing happens',f:()=>'Probably for the best'}]},
+ {id:'fuel',n:'Fuel depot',d:'Full tanks, and the noise of the pumps would carry for miles.',c:[
+   {t:'Fill up',s:()=>'An extra upgrade pick, but zombies move 8% faster for the rest of the run',f:()=>{R.mods.zsp*=1.08;R.evtPick=1;return 'Tanks full'}},
+   {t:'Siphon quietly',s:()=>'+30 coins',f:()=>{R.coins+=30;return '+30 coins'}}]},
+ {id:'hosp',n:'Field hospital',d:'Cots, bandages, and a medic who won\'t stop talking.',c:[
+   {t:'Rest here',s:()=>'Refill the squad to its limit',ok:()=>R.n<capN(),f:()=>{R.n=capN();return 'Squad back to full strength'}},
+   {t:'Train medics',s:()=>'+6 squad limit',f:()=>{R.capBonus+=6;return '+6 squad limit'}}]},
+ {id:'shrine',n:'Roadside shrine',d:'Somebody left offerings. Somebody else left a rifle.',c:[
+   {t:'Make an offering',s:()=>'−60 coins, +12% damage for the rest of the run',ok:()=>wallet()>=60,f:()=>{pay(60);R.mods.dmg*=1.12;return '+12% damage'}},
+   {t:'Take the rifle',s:()=>'+1 level to your Rifle, red gates take 25% more',ok:()=>R.weps.some(w=>w.k==='rifle'&&w.lv<capLv(w)),f:()=>{R.weps.find(w=>w.k==='rifle').lv++;R.mods.armor*=1.25;return 'Rifle upgraded'}},
+   {t:'Leave it be',s:()=>'Nothing happens',f:()=>'You salute and move on'}]},
+ {id:'gate',n:'Strange gate',d:'A gate standing alone in a field, flickering between blue and red.',c:[
+   {t:'March through',s:()=>'Half the time +15 soldiers, otherwise −10',ok:()=>R.n>12,f:()=>{if(Math.random()<.5){R.n+=15;return '+15 soldiers'}R.n-=10;return '−10 soldiers'}},
+   {t:'Go around',s:()=>'Nothing happens',f:()=>'The long way round'}]}];
+function evtHTML(){const E=R.evt&&EVENTS.find(e=>e.id===R.evt);if(!E)return '';
+  if(R.evtRes)return `<h3>${E.n}</h3><div class="row">${icon('flag','#ffd76a')}<div class="txt"><b>${R.evtRes}</b></div></div>`;
+  return `<h3>${E.n}</h3><p class="sub" style="text-align:left">${E.d}</p><div class="rows">${E.c.map((c,i)=>c.ok&&!c.ok()?'':`<div class="row">${icon('flag','#ffd76a')}<div class="txt"><b>${c.t}</b><span>${hl(c.s())}</span></div><button data-a="evt" data-k="${i}">Choose</button></div>`).join('')}</div>`}
 const pay=c=>{spent(c);const fc=Math.min(R.chest,c);R.chest-=fc;R.coins-=c-fc};
 let relicOpts=[];
 function relicScreen(){
@@ -2834,6 +2866,7 @@ panel.addEventListener('click',e=>{
   if(a==='map'){if(!PORT.zwalker)makePortraits();mapScreen();return}
   if(a==='lvl'){lvlCard(+k);return}
   if(a==='lvlplay'||a==='camprun'){recovered=0;newRun(0);return}
+  if(a==='evt'){const E=EVENTS.find(e=>e.id===R.evt),c=E&&E.c[+k];if(c&&!R.evtRes&&(!c.ok||c.ok())){R.evtRes=c.f();SFX.coin();if(R.evtPick){R.evtPick=0;perkPick('Pick an upgrade');return}forkScreen()}return}
   if(a==='drill'){if(R&&!R.drilled&&R.n>drillCost()+3){R.n-=drillCost();R.drilled=1;sx('thump',{v:.7});perkPick('Drill: pick an upgrade')}return}
   if(a==='fwdbase'){recovered=0;const i=+k,rg=i/3;newRun(i);R.ckpt=1;R.openLeft+=2*rg;R.coins+=50*rg;return}
   if(a==='nextstage'){if(R&&R.cl!=null&&R.cl<CLV.length-1){R.campGain=0;advanceStage()}return}
