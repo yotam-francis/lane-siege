@@ -273,6 +273,7 @@ const ELITE={shield:{n:'Shielded',c:'#5fa8ff'},split:{n:'Splitter',c:'#c6f24e'},
 
 // ---------- bosses ----------
 const BOSS={
+  kraken:{n:'Dock Kraken',hp:1.05,col:'#2e4a5c',skin:'#5f9fb0',reg:'docks',atk:['slam','summon','spit','slam'],sum:'crawler',d:'Something wrapped in nets and anchor chain, pulled up with the tide.',tip:'It drags the tide with it. Fight from the dry lane and save your gates for the flood.'},
   abom:{n:'Abomination',hp:1,col:'#5b4a3a',skin:'#7fb069',atk:['slam','summon','spit','slam'],sum:'walker',d:'A fused mass of the dead. Slams lanes and calls the horde.',tip:'Step out of the red lane. The gold weak point takes triple damage.'},
   brood:{n:'Brood Mother',hp:.9,col:'#6b4f7a',skin:'#8fa86a',atk:['summon','spit','summon','slam'],sum:'swarmer',feat:'eggs',d:'Births swarmers without pause.',tip:'Clear the swarms fast; a Shotgun helps.'},
   det:{n:'Detonator',hp:.95,col:'#7a3b2a',skin:'#a88f5a',atk:['mines','summon','mines','slam'],sum:'sapper',feat:'tanks',d:'Ran the demolition crew before the outbreak. Still lobs mines onto the road, and its sappers still follow orders.',tip:'Shoot the mines early. A mine you walk near beeps once, then goes off.'},
@@ -311,6 +312,7 @@ const REG={
   horde:{n:'Horde',zt:{walker:45,swarmer:32,screamer:8,runner:10,brute:4},extra:1,w:{enemy:70,gate:14,crate:5,barrel:8,wall:3},boss:'brood',haz:'Screamers speed up the swarm',road:['#c9a57c','#bf9a70'],grass:'#7a9a3e',prop:'stump'},
   minefield:{n:'Minefield',req:'boss1',zt:{walker:48,bloater:20,sapper:14,runner:13,brute:5},w:{enemy:34,gate:18,crate:6,barrel:16,wall:3,mine:22},boss:'det',haz:'Landmines',road:['#e2a878','#d89c6c'],grass:'#b99a52',prop:'sign'},
   barricades:{n:'Barricades',req:'boss1',zt:{walker:42,shield:22,spitter:14,runner:11,brute:7},w:{enemy:30,gate:18,crate:8,barrel:8,wall:20,wire:14},boss:'jugg',haz:'Barbed wire',road:['#bdb7c9','#b2acbf'],grass:'#7f9a72',prop:'sandbag'},
+  docks:{n:'Tidewater Docks',zt:{walker:44,crawler:20,bloater:12,runner:14,brute:6,giant:4},w:{enemy:44,gate:26,crate:8,barrel:8,wall:4},flood:1,boss:'kraken',haz:'Rising tide floods a lane',road:['#b9b3a2','#aea896'],grass:'#4f8fa8',prop:'box'},
   depot:{n:'Supply Depot',zt:{walker:47,looter:15,hazmat:15,runner:13,brute:5},w:{enemy:35,gate:26,crate:16,barrel:8,wall:5,toxic:12},boss:'hoard',haz:'Toxic spills',road:['#efd59d','#e4c88e'],grass:'#5fc282',prop:'box'},
   stampede:{n:'Stampede',zt:{walker:30,runner:28,charger:20,leaper:17,brute:5},w:{enemy:55,gate:20,crate:6,barrel:8,wall:4},rush:1,boss:'bull',haz:'Lane rushes',road:['#f0b878','#e6ac6c'],grass:'#d9b03f',prop:'hay'},
   nightfall:{n:'Nightfall',req:'sec4',zt:{walker:40,stalker:24,husk:15,runner:13,brute:6},w:{enemy:45,gate:22,crate:8,barrel:10,wall:6},fog:1,boss:'wraith',haz:'Darkness',road:['#6f6584','#665c7a'],grass:'#34524a',prop:'dead'},
@@ -410,7 +412,7 @@ const liberated=ri=>(save.cstars[ri*3+2]||0)>0, libCount=()=>CORDER.filter((r,ri
 const CMD_UNLOCK={outskirts:'pyro',horde:'medic',minefield:'engineer',barricades:'gambler'},CMD_HEAT={gunner:0,warden:2};
 const CMD_ACH={chief:'heat4',hunter:'elites',pilot:'run5k',glacia:'frosty',ace:'untouch',laststand:'odds',tycoon:'nest',ranger:'evolve',scholar:'maxp',quarter:'spender'};
 const endlessOpen=()=>libCount()>=2||save.best>=1500, heatOpen=()=>libCount()>=4||(save.cwins||0)>0;
-const regionOpen=id=>liberated(CORDER.indexOf(id));
+const regionOpen=id=>id==='docks'?libCount()>=3:liberated(CORDER.indexOf(id));
 const T=id=>(save.tree&&save.tree[id])||0;
 const ncost=nd=>nd.inf?1+Math.floor(T(nd.id)/10):(nd.cost||1);
 const nspent=nd=>{if(!nd.inf)return T(nd.id)*(nd.cost||1);let t=0;for(let i=0;i<T(nd.id);i++)t+=1+Math.floor(i/10);return t};
@@ -699,7 +701,7 @@ let comp=null,rev=null;
 // ---------- soundtrack: a bouncy, happy C-major chiptune tune, transposed and re-tempoed per region ----------
 // tr = semitones from C major. root/sc/PROG stay for the stingers, which play chord tones in key.
 const MUSIC={outskirts:{tr:2,bpm:132},horde:{tr:-1,bpm:140},minefield:{tr:-3,bpm:136},barricades:{tr:5,bpm:130},
-  depot:{tr:0,bpm:138},stampede:{tr:3,bpm:150},nightfall:{tr:-5,bpm:126},frost:{tr:4,bpm:128},menu:{tr:0,bpm:124}};
+  depot:{tr:0,bpm:138},stampede:{tr:3,bpm:150},nightfall:{tr:-5,bpm:126},frost:{tr:4,bpm:128},docks:{tr:-2,bpm:134},menu:{tr:0,bpm:124}};
 // each place keeps the tune but gets its own instruments and feel
 const STY={menu:{},outskirts:{},
   horde:{lead:'saw',bass:'saw',perc:'clap',hat16:1,th:1},
@@ -708,7 +710,8 @@ const STY={menu:{},outskirts:{},
   depot:{lead:'saw',bass:'saw',perc:'clank',arp:'tri'},
   stampede:{lead:'saw',bass:'gallop',hat16:1,th:1},
   nightfall:{lead:'soft',arp:'bell',minor:1,echo:.38,kick:.55},
-  frost:{lead:'bell',arp:'bell',echo:.42,hatV:.6,th:1}};
+  frost:{lead:'bell',arp:'bell',echo:.42,hatV:.6,th:1},
+  docks:{lead:'soft',arp:'tri',bass:'bounce',echo:.34,perc:'rim'}};
 for(const k in MUSIC){MUSIC[k].root=60+MUSIC[k].tr;MUSIC[k].sc=STY[k].minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11]}
 const mnr=(n,on)=>on&&[4,9,11].includes(((n%12)+12)%12)?n-1:n;
 const PROG=[0,4,5,3];
@@ -795,7 +798,7 @@ function musicFor(id){if(!AC||save.mute){musicStop();return}if(id==='menu'){ambS
     if(MU.lpf)MU.lpf.frequency.setTargetAtTime(MU.muf?650:12000,AC.currentTime,MU.muf?.25:.8)},40)}
 // region ambience: a filtered noise bed with a slow wobble, plus a few occasional sounds
 const AMB={outskirts:{f:520,q:.6,v:.02,lfo:.07},horde:{f:320,q:.9,v:.028,lfo:.05},minefield:{f:170,q:.7,v:.032,lfo:.04},barricades:{f:900,q:.4,v:.016,lfo:.1},
-  depot:{f:1800,q:.4,v:.01,lfo:.2,hum:58},stampede:{f:700,q:.6,v:.026,lfo:.15},nightfall:{f:1300,q:2,v:.01,lfo:.06,ev:'chirp'},frost:{f:900,q:3.5,v:.034,lfo:.11}};
+  depot:{f:1800,q:.4,v:.01,lfo:.2,hum:58},docks:{f:420,q:.8,v:.03,lfo:.09},stampede:{f:700,q:.6,v:.026,lfo:.15},nightfall:{f:1300,q:2,v:.01,lfo:.06,ev:'chirp'},frost:{f:900,q:3.5,v:.034,lfo:.11}};
 let AM=null;
 function ambFor(id){if(!AC||!NB)return;if(AM&&AM.id===id)return;ambStop();const P=AMB[id]||AMB.outskirts,t=AC.currentTime,s=AC.createBufferSource(),fl=AC.createBiquadFilter(),gn=AC.createGain(),lf=AC.createOscillator(),lg=AC.createGain();
   s.buffer=NB;s.loop=true;fl.type='bandpass';fl.frequency.value=P.f;fl.Q.value=P.q;lf.frequency.value=P.lfo;lg.gain.value=P.f*.45;lf.connect(lg);lg.connect(fl.frequency);
@@ -1161,7 +1164,7 @@ function spawnBoss(){R.bhT=null;R.bdF=R.dist;
 }
 const bTier=()=>R.cl!=null?1+R.cl*.22:R.bossIdx;
 const sectorPool=()=>Object.keys(REG).filter(id=>id!=='outskirts'&&id!==R.regId&&regionOpen(id));
-function enterSector(id,elite){R.stChest=0;R.lostStage=0;R.bigK=0;
+function enterSector(id,elite){R.stChest=0;R.fl=null;R.lostStage=0;R.bigK=0;
   R.secKills=0;R.sectorIdx++;R.regId=id;R.sector=REG[id];R.elite=elite;R.secCoin=elite?2:1;R.medkitReady=1;R.shop=null;R.shopSeen=0;R.ice=[0,0,0];
   save.bestSec=Math.max(save.bestSec,R.sectorIdx);if(R.warden)R.shield=Math.max(R.shield,R.wardS||3);
   SFX.sector();visitRegion(id);
@@ -1293,7 +1296,7 @@ function damage(o,dmg,pen,quiet){
     if(o.hp>0){if(thr('gh',70)){noise(.04,.05,o.val<0?900:2400+(1-o.hp/o.max)*3000,{type:'bandpass',q:4});if(o.val>0)tone(400+(1-o.hp/o.max)*500,.05,'sine',.02)};return}
     o.dead=true;
     if(o.val<0){if(rel('redgate')){R.n=Math.min(capN(),R.n+3);R.pop=.3}float(o.x,o.y,rel('redgate')?'+3':'Cleared','#fff');burst(o.x,o.y,'#ff8a80',16,160);SFX.click()}
-    else{if(rel('golden')){R.coins+=1+Math.round(o.val/4);R.xp+=Math.min(o.val,xpNeed()*.25)}stat('gate');if(o.mult)stat('mult');if(o.mult===3)stat('mult3');const b=R.n;R.n=Math.min(Math.max(R.n,overN()),o.mult?R.n*o.mult:R.n+Math.max(1,Math.round(o.val*R.mods.gateGain*(rel('conscript')?1+.3*rs():1))));const dv=R.n-b;
+    else{if(rel('golden')){R.coins+=1+Math.round(o.val/4);R.xp+=Math.min(o.val,xpNeed()*.25)}stat('gate');if(o.mult)stat('mult');if(o.mult===3)stat('mult3');const b=R.n;R.n=Math.min(Math.max(R.n,overN()),o.mult?R.n*o.mult:R.n+Math.max(1,Math.round(o.val*R.mods.gateGain*(rel('conscript')?1+.3*rs():1)*(inFlood(laneOf(o.x))?2:1))));const dv=R.n-b;
       float(o.x,o.y,(o.mult?'×'+o.mult+'  ':'')+'+'+dv,o.mult?'#d8b4fe':C.blue);burst(o.x,o.y,o.mult?'#c084fc':'#9cc0ff',o.mult?30:20,200);SFX.good();R.pop=.45;hitstop(o.mult?.08:.03);if(o.mult)shake(4)}
     return}
   o.hp-=dmg;
@@ -1417,6 +1420,10 @@ function update(dt){
   const cr=crowdR(R.n);R.tx=clamp(R.tx,cr,W-cr);
   const slide=R.sector.ice||R.ice[laneOf(R.x)]>0;R.x+=(R.tx-R.x)*Math.min(1,dt*(slide?2.6:14)*(R.gear.boots?1.4:1));
   if((R.cntT=(R.cntT||0)-dt)<=0){R.cntT=.25;let b=0,c=0;for(const z of R.objs)if(z.k==='enemy'&&!z.dead&&z.y>-10){if(z.burn)b++;if(z.chill>0)c++}R.burnN=b;R.chillN=c}
+  if(R.sector.flood){R.fl=R.fl||{lane:ri(3),t:9,warn:0};const F=R.fl;F.t-=dt;
+    if(F.next==null&&F.t<1.6){F.next=pick([0,1,2].filter(l=>l!==F.lane));if(thr('tide',500))noise(.8,.05,500,{type:'lowpass'})}
+    if(F.t<=0){F.lane=F.next;F.next=null;F.t=rand(8,11)}
+    if(R.boss&&R.boss.id==='kraken'&&R.boss.phase>=1)F.two=1}
   if(rel('static')&&(R.stT=(R.stT==null?2:R.stT)-dt)<=0){R.stT=2;const ys=sqY();let src=null,bd=1e9;for(const z of R.objs)if(z.k==='enemy'&&!z.dead&&z.y>20&&z.y<ys){const d2=(z.x-R.x)**2+(z.y-ys)**2;if(d2<bd){bd=d2;src=z}}if(src){damage(src,1.5*hsc()*R.mods.dmg*synArc(),true);arc(src,1.5*hsc()*R.mods.dmg,Math.min(12,2+recent(R.arcTs,5)))}}
   if(R.gear.sling&&(R.slingT=(R.slingT==null?7:R.slingT)-dt)<=0){R.slingT=7;let best=null,bn=-1;const ys=sqY();for(const z of R.objs){if(z.k!=='enemy'||z.dead||z.y<30||z.y>ys-70)continue;let n=0;for(const q of R.objs)if(q.k==='enemy'&&!q.dead&&Math.abs(q.x-z.x)<50&&Math.abs(q.y-z.y)<50)n++;if(n>bn){bn=n;best=z}}if(best)explode(best.x,best.y,55,5*hsc()*R.mods.dmg,false)}
   R.cd=Math.max(0,R.cd-dt);R.shield=Math.max(0,R.shield-dt);R.screamT=Math.max(0,(R.screamT||0)-dt);R.darkT=Math.max(0,(R.darkT||0)-dt);
@@ -1541,6 +1548,7 @@ function update(dt){
       if(screamers.length&&o.zt!=='screamer'&&screamers.some(s=>Math.abs(s.x-o.x)<90&&Math.abs(s.y-o.y)<90))sp*=1.6;
       if(R.screamT>0)sp*=1.8;
       if(o.chill>0){o.chill-=dt;sp*=.5}if(o.stun>0){o.stun-=dt;sp=0}
+      if(R.sector.flood&&inFlood(laneOf(o.x)))sp*=.6;
     }
     const tf=o.k==='enemy'?(R.slow>0?.35:R.smoke>0&&o.y>sy-300?.5:1):1;o.y+=(R.speed+sp)*dt*tf;
     if(o.k==='ally'){if(o.y<-40){o.dead=true;continue}const z=R.objs.find(z=>z.k==='enemy'&&!z.dead&&Math.abs(z.x-o.x)<14&&Math.abs(z.y-o.y)<14);if(z){damage(z,o.dmg,true);o.dead=true;burst(o.x,o.y,'#8fd8ff',5,90)}continue}
@@ -1902,6 +1910,7 @@ const GSTY={
   horde:{base:'#ae907c',tones:['#a68874','#b49882','#ba9e88','#a0826e'],rut:['#9a7c68','#c4a892','#907260'],peb:['#6e5446','#ccb4a0'],crack:'#866654',dec:['tires_d','debris','trunk','cardb'],verge:['#5a7a5a','#4e6e52','#46644a'],edge:'#2c3a30',hi:'#7a9a6a',prints:1},
   minefield:{base:'#c69a74',tones:['#bf916c','#cca37e','#d4ad88','#b8896a'],rut:['#ad7f62','#dab494','#a07458'],peb:['#7a5a48','#e8c8a8'],crack:'#8a6450',dec:['crater','crater','rock','crater','crater'],verge:['#b8a060','#a89050','#c8b070'],edge:'#6a5a30',hi:'#e0d090',scorch:1},
   barricades:{base:'#a29eac',tones:['#9c98a8','#a8a4b2','#aeaab8','#96929f'],peb:['#76727f','#c8c4d0'],crack:'#7a7686',lane:'#e8e4ec',dec:['manhole','debris','plates','manhole'],verge:['#a8a4ac','#9c98a0','#b0acb4'],edge:'#5a5668',hi:'#c8c4cc',curb:1},
+  docks:{base:'#9c8f7c',tones:['#968a76','#a29682','#a89c88','#8e826e'],peb:['#6e6454','#c4b8a2'],crack:'#7e7262',lane:'#d8d0bc',solid:1,dec:['plates','manhole','debris','cardb'],verge:['#3f7f99','#46899f','#3a7690'],edge:'#20384a',hi:'#7fc0d8'},
   depot:{base:'#aaa69e',tones:['#a4a098','#b0aca4','#b6b2aa','#9e9a92'],peb:['#7a766e','#c8c4bc'],crack:'#8a867e',lane:'#e0b830',solid:1,dec:['plates','cardb','manhole','debris'],verge:['#e0b830','#e0b830','#e0b830'],edge:'#2c1d35',hi:'#f0d060',grid:1,oil:1,stripes:1},
   stampede:{base:'#d8b47a',tones:['#d2ac72','#dcba82','#e2c28c','#cca46a'],rut:['#c09a62','#e8ca94','#b8925a'],peb:['#9a7a4a','#f0d8a8'],crack:'#a8844e',dec:['rock','tire','rock','rock'],verge:['#c8a848','#b89838','#d8b858'],edge:'#7a6020',hi:'#e8d078',hoof:1},
   nightfall:{base:'#4e4860',tones:['#4a445c','#544e66','#58526a','#464058'],peb:['#3a3448','#6a6480'],crack:'#38324a',lane:'#7a7490',dec:['manhole','tbag','debris','manhole'],verge:['#34524a','#2e4a42','#3a5850'],edge:'#1e2a28',hi:'#4a6a5e'},
@@ -1928,7 +1937,7 @@ function groundStrip(rid){if(GRDS[rid])return GRDS[rid];if(!ATLOK)return null;co
   return GRDS[rid]=c}
 const GVERGE={outskirts:['bush','oak','spruce','grass1','stump','oak','fl1','tires','bush','grass2','car','spruce','fl2'],
   horde:['tree_d','bush_d','dry','trunk','grass_d','tires_d','car2','bush_d','stump','dry'],minefield:['warnsign','sign2','rock','brust','tires_y','grass_y','bush_y','sandbag','warnsign'],
-  barricades:['jersey','sandbag','cone','tcan','hydr','contg','car4','cone','bin','jersey'],depot:['pallet','pallet2','contgr','bblue','cardb','fridge','contg','barrel2','cone'],
+  barricades:['jersey','sandbag','cone','tcan','hydr','contg','car4','cone','bin','jersey'],depot:['pallet','pallet2','contgr','bblue','cardb','fridge','contg','barrel2','cone'],docks:['contgr','bblue','pallet','barrel2','contg','tires','pallet2','bblue'],
   stampede:['hay','fpost','tree_y','bush_y','tractor','hay','grass_y','fpost','tires_y'],nightfall:['slamp','dry','bench','tcan','tbag','dry','slamp','car','bush_d'],
   frost:['snowpine','snowtree','snowbush','snowpine','rock','tire','snowpine','car']};
 const RIDN={};const ridOf=()=>{const n=(R?R.sector:REG.outskirts).n;return RIDN[n]||(RIDN[n]=Object.keys(REG).find(k=>REG[k].n===n)||'outskirts')};
@@ -1982,6 +1991,11 @@ function draw(){
     // gates and walls decide your route, so they stay lit; zombies in the dark show glowing eyes
     for(const o of R.objs)if(!o.dead&&(o.k==='gate'||o.k==='wall'))drawObj(o,t);
     ctx.fillStyle='#ff5a4a';for(const o of R.objs)if(!o.dead&&o.k==='enemy'&&o.y>-10){const ey=o.y-(o.h||22)*.38,dx=o.x-R.x,dy=ey-(sy-60);if(dx*dx+dy*dy<120*120)continue;ctx.globalAlpha=.85;ctx.fillRect(o.x-4,ey,2.4,2.4);ctx.fillRect(o.x+1.6,ey,2.4,2.4)}ctx.globalAlpha=1}
+  if(R.sector.flood&&R.fl){const F=R.fl,wl=[F.lane].concat(F.two&&F.next!=null?[F.next]:[]);
+    for(const l of wl){const x0=l*LW;ctx.globalAlpha=.5;ctx.fillStyle='#2f78a8';ctx.fillRect(x0+3,0,LW-6,Hl);ctx.globalAlpha=.5;ctx.strokeStyle='#cfefff';ctx.lineWidth=2;
+      for(let k=0;k<9;k++){const yy=((R.t*40+k*80)%(Hl+40))-20;ctx.beginPath();ctx.moveTo(x0+12,yy);ctx.quadraticCurveTo(x0+LW/2,yy-6+4*Math.sin(R.t*3+k),x0+LW-12,yy);ctx.stroke()}}
+    if(F.next!=null&&!F.two){ctx.globalAlpha=.45+.3*Math.sin(R.t*12);ctx.strokeStyle='#7fd0ff';ctx.setLineDash([8,8]);ctx.lineWidth=3;ctx.strokeRect(F.next*LW+5,4,LW-10,Hl-8);ctx.setLineDash([])}
+    ctx.globalAlpha=1}
   ctx.globalAlpha=1;for(const b of R.bul){ctx.globalAlpha=b.fl?1:.72;
     const col=b.c||(b.t==='rifle'?TRAIL:b.t==='drone'?'#7fffd4':weaponDef(b.t).col);
     if(b.lob){const q=b.q||0,hy=Math.sin(q*Math.PI)*90;ctx.fillStyle='#2a183840';ctx.beginPath();ctx.ellipse(b.x,b.y,5,2,0,0,7);ctx.fill();ctx.fillStyle=col;ctx.beginPath();ctx.arc(b.x,b.y-hy,5.5,0,7);ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=1.4;ctx.stroke();if(q>.7){ctx.strokeStyle='#ff5a2a';ctx.globalAlpha=.6;ctx.beginPath();ctx.arc(b.tx,b.ty,b.aoe*(q-.6),0,7);ctx.stroke();ctx.globalAlpha=1}}
@@ -2677,7 +2691,8 @@ function synDmg(){let m=1;const s=holdT(),hold=s>1,post=(R.stillT||0)<2,k=rs();
   if(rel('profiteer'))m*=1+.02*k*armTotal();
   if(rel('trophy'))m*=1+.03*k*(R.bossKills||0);
   return m}
-function synRate(){let m=1;const cut=v=>1-v*(1-.25*T('discip'));if(rel('shatter'))m*=cut(.12);if(rel('static'))m*=cut(.1);if(rel('citadel'))m*=cut(.15);if((R.stillT||0)<2)m*=1+.12*synTier('blitz');if(rel('afterb'))m*=1+.08*rs()*(R.abSt||0);return m}
+const inFlood=l=>R.sector.flood&&R.fl&&(R.fl.lane===l||(R.fl.two&&R.fl.next===l));
+function synRate(){let m=1;if(R.sector&&R.sector.flood&&inFlood(laneOf(R.x)))m*=.5;const cut=v=>1-v*(1-.25*T('discip'));if(rel('shatter'))m*=cut(.12);if(rel('static'))m*=cut(.1);if(rel('citadel'))m*=cut(.15);if((R.stillT||0)<2)m*=1+.12*synTier('blitz');if(rel('afterb'))m*=1+.08*rs()*(R.abSt||0);return m}
 function synLoss(){let m=1;const s=holdT(),hold=s>1;if(hold)m*=1-.1*synTier('fort');if(rel('sandbag')&&hold)m*=Math.max(.5,1-.04*rs()*s);if(rel('secondw')&&R.n<capN()*.4)m*=Math.max(.25,1-.5*rs());return m}
 function synTarget(o){let m=1;const burn=!!o.burn,chill=o.chill>0,big=o.k==='boss'||o.el||o.zt==='brute'||o.zt==='giant'||o.zt==='jugg',k=rs();
   if(burn){m*=1+.08*synTier('fire');if(rel('cinder'))m*=1+.25*k}
