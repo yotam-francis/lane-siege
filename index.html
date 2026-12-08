@@ -140,6 +140,7 @@ button .to{flex-basis:100%;display:block;font-family:var(--body);font-weight:800
 .node.boss{overflow:visible}.node img{width:58px;height:58px;object-fit:cover;object-position:50% 30%;border-radius:50%;transform:scale(1.25)}
 .camphead{position:relative;margin:-20px -18px 2px;border-bottom:3px solid var(--ink2);flex-shrink:0}
 .camphead img{display:block;width:100%;height:150px;object-fit:cover;object-position:center 40%}
+.panel:has(button.big[data-a=nextstage]){padding-bottom:28px}
 .panel button.big[data-a=nextstage]{position:sticky;bottom:0;z-index:2;box-shadow:0 -10px 18px #1c1029,0 5px 0 var(--ink2)}
 .camphead .cap{position:absolute;left:0;right:0;bottom:0;text-align:center;padding:26px 0 6px;background:linear-gradient(#1c102900,#1c1029d0)}
 .camphead h2{color:#fff6ea}.camphead p{margin:0;font-weight:800;font-size:13px;color:#fff6ea;text-shadow:0 2px 0 var(--ink2)}
@@ -619,7 +620,7 @@ const RELICS=[
   {id:'conscript',n:'Conscription',ic:'squad',syn:'horde',up:'Blue gates give 30% more soldiers',dn:'Red gates take 30% more'},
   {id:'martyr',n:'Martyrdom',ic:'heart',syn:'last',up:'+1.5% damage for every soldier lost this stage',dn:'Recruiting at camp costs twice as much'},
   {id:'secondw',n:'Second Wind',ic:'heart',syn:'last',up:'Under 40% squad: lose half as many soldiers',dn:'−15% damage while above 40% squad'},
-  {id:'profiteer',n:'War Profiteer',ic:'coin',syn:'gold',f:m=>m.coin*=.8,up:'+2% damage for every Armory upgrade you have bought',dn:'−20% coins'},
+  {id:'profiteer',n:'War Profiteer',ic:'book',syn:'gold',f:m=>m.coin*=.8,up:'+2% damage for every Armory upgrade you have bought',dn:'−20% coins'},
   {id:'midas',n:'Midas Touch',ic:'coin',syn:'gold',up:'+25% coins, and every kill has a 3% chance to drop 5 more',dn:'Merchant prices +20%'},
   {id:'overcharge',n:'Overcharge',ic:'tesla',syn:'storm',up:'Arcs and bounces deal +50% damage and jump to one more zombie',dn:'−12% damage'},
   {id:'static',n:'Static Field',ic:'tesla',syn:'storm',up:'Every 2s, a bolt jumps between zombies: 2 jumps, plus 1 for every arc you landed in the last 5s (up to 12)',dn:'−10% fire rate'},
@@ -969,7 +970,7 @@ const SFX={
   shot:()=>{},
   wep:k=>{if(!thr('w'+k,k==='minigun'?55:k==='flame'?140:k==='rifle'?75:90))return;(WSND[k]||WSND.rifle)();const kv={sniper:2.2,shotgun:1.2,rockets:.9,harpoon:1,mortar:.8}[k];if(kv&&R)kick(-kv)},
   hit:x=>{if(thr('hit',50))sx('hit',{x})},
-  crit:()=>{if(thr('crit',80)){const n=R&&R.t-(R.critT||-9)<.7?Math.min(12,(R.critN||0)+1):0;if(R){R.critN=n;R.critT=R.t}sx('crit',{wet:.2,rate:1+.045*n});if(n&&n%4===0){hitstop(.05);shake(2)}}},
+  crit:()=>{if(thr('crit',80)){const n=R&&R.t-(R.critT||-9)<.7?Math.min(12,(R.critN||0)+1):0;if(R){R.critN=n;R.critT=R.t}sx('crit',{wet:.2,rate:2**([0,2,4,7,9,12][n%6]/12)});if(n%6===5){hitstop(.05);shake(2);tone(1568,.18,'sine',.05);if(R)R.critN=-1}}},
   kill:()=>{if(thr('kill',40))sx('kill')},
   brute:()=>{sx('brute');thump(80,.25,.35)},
   boom:x=>{if(thr('boom',70)){sx('boom',{wet:.3,x});thump(65,.35,.5);duck(.5)}},
@@ -1013,7 +1014,8 @@ function newRun(cl=null){
     shake:0,stop:0,hurt:0,pop:0,muzzle:0,combo:0,comboT:0,comboTier:0,coinFrac:0,flies:[],nums:[],ck:1,coinPulse:0,
     notes:[],regId:'outskirts',sector:REG.outskirts,sectorIdx:1,banner:null};
   R.cl=cl;R.dOff=0;R.dead=[];R.decals=[];R.cas=[];
-  if(cl!=null){const L=CLV[cl];R.regId=L.r;R.sector=REG[L.r];R.dOff=L.off;R.nextBoss=1e9;R.ease=[.6,.8,.95][L.i]||1;R.bease=[.6,.8,.95][L.i]||1;R.runDist=0;save.cruns=(save.cruns||0)+1}
+  if(cl==null)R.ease=.7;
+  if(cl!=null){const L=CLV[cl];R.regId=L.r;R.sector=REG[L.r];R.dOff=L.off;R.nextBoss=1e9;R.ease=easeFor(L.i);R.bease=easeFor(L.i);R.runDist=0;save.cruns=(save.cruns||0)+1}
   visitRegion(R.regId);
   const gainW=(k,lv)=>{const w=R.weps.find(x=>x.k===k);if(w)w.lv=Math.min(capLv(w),w.lv+lv);else if(R.weps.length<wepSlots())R.weps.push({k,lv,acc:0})};
   R.hm={};R.heat=heatVal();if(R.heat)for(const h of HEAT)if(save.heatSel[h.id])R.hm[h.id]=1;
@@ -1044,13 +1046,14 @@ function newRun(cl=null){
   if(T('ascend'))m.dmg*=1.1;m.dmg*=1+.015*dimL(T('inf_fire'));R.lastLane=1;R.stillT=0;R.momT=0;
   perkPick('Pick your first upgrade');
 }
+const easeFor=i=>((save.cruns||0)<4?[.5,.65,.85]:[.6,.8,.95])[i]||1;
 const bDist=()=>R.boss&&R.bdF!=null?R.bdF:R.dist;
 const diff=()=>(bDist()+(R.dOff||0))/520;
 // campaign stages grow exponentially; Endless ramps by boss count
 const stageMul=()=>R.cl!=null?Math.pow(1.075,R.cl)*Math.pow(1.04,Math.min(12,Math.max(0,R.cl-5)))*Math.pow(1.08,Math.max(0,R.cl-17)):Math.pow(1.12,Math.max(0,(R.bossIdx||0)-1));
 const AFF={hulk:{n:'Hulking',c:'#ff5a5f'},swift:{n:'Swift',c:'#ffb020'},plated:{n:'Plated',c:'#9cc0ff'}};
 const rollAff=()=>{const t=R.cl!=null?R.cl-8:(R.bossIdx||0)-3;if(t<=0)return null;return Math.random()<Math.min(.35,.04*t)?pick(Object.keys(AFF)):null};
-const distMul=()=>Math.pow(1.2,(bDist()+(R.dOff||0))/500);
+const distMul=()=>Math.pow(1.2,(bDist()+(R.dOff||0))/(R.cl!=null?500:800));
 const shake=m=>R.shake=Math.max(R.shake,m), hitstop=s=>R.stop=Math.max(R.stop,s), kick=v=>{R.kickY=Math.max(-6,Math.min(6,(R.kickY||0)+v))};
 const comboMult=()=>1;
 const runEarnings=()=>Math.round((R.ckpt?.7:1)*((R.dist+(R.runDist||0))/10+R.kills*.5+50*R.bossKills+(R.stXP||0))*(1+.15*R.heat)*(1+.1*T('train'))*(1+.05*T('hxp')*(R.heat||0)));
@@ -1164,7 +1167,7 @@ function spawnBoss(){R.bhT=null;R.bdF=R.dist;
 }
 const bTier=()=>R.cl!=null?1+R.cl*.22:R.bossIdx;
 const sectorPool=()=>Object.keys(REG).filter(id=>id!=='outskirts'&&id!==R.regId&&regionOpen(id));
-function enterSector(id,elite){R.stChest=0;R.fl=null;R.lostStage=0;R.bigK=0;
+function enterSector(id,elite){R.stChest=0;R.fl=null;R.ease=R.sectorIdx<=1?.85:1;R.lostStage=0;R.bigK=0;
   R.secKills=0;R.sectorIdx++;R.regId=id;R.sector=REG[id];R.elite=elite;R.secCoin=elite?2:1;R.medkitReady=1;R.shop=null;R.shopSeen=0;R.ice=[0,0,0];
   save.bestSec=Math.max(save.bestSec,R.sectorIdx);if(R.warden)R.shield=Math.max(R.shield,R.wardS||3);
   SFX.sector();visitRegion(id);
@@ -1188,6 +1191,7 @@ function bossAttack(o){
   const def=o.def;if(!o.deck.length){o.deck=shuffle(def.atk.slice());if(o.deck[0]===o.last&&o.deck.length>1)o.deck.push(o.deck.shift())}
   const a=o.deck.shift(),dm=Math.round((5+3*bTier())*Math.sqrt(R.bease||1));o.last=a;o.atkFlash=.6;SFX.warn();
   if(a==='slam'){const lanes=[Math.random()<.7?laneOf(R.x):ri(3)];if(o.phase>=1)lanes.push(pick([0,1,2].filter(l=>l!==lanes[0])));
+    if(R.sector.flood&&R.fl){const dry=[0,1,2].filter(l=>!inFlood(l));if(dry.length&&dry.every(l=>lanes.includes(l)))lanes.splice(lanes.indexOf(dry[0]),1);if(!lanes.length)lanes.push(R.fl.lane)}
     lanes.forEach((l,i)=>R.hz.push({k:'slam',lane:l,t:1.1+i*.4,max:1.1+i*.4,dmg:dm}))}
   else if(a==='spit'){for(let i=0;i<=o.phase;i++)R.hz.push({k:'spit',x:clamp(R.x+(i?rand(-70,70):0),20,W-20),sx:o.x,sy:o.y+o.h/2,t:1+i*.3,max:1+i*.3,r:34,dmg:Math.round(dm*.7)})}
   else if(a==='mines'){for(let i=0;i<2+o.phase;i++)R.hz.push({k:'spit',x:rand(25,W-25),y:rand(Hl*.35,Hl*.55),sx:o.x,sy:o.y+o.h/2,t:.9+i*.15,max:.9+i*.15,mine:1})}
@@ -1421,8 +1425,8 @@ function update(dt){
   const slide=R.sector.ice||R.ice[laneOf(R.x)]>0;R.x+=(R.tx-R.x)*Math.min(1,dt*(slide?2.6:14)*(R.gear.boots?1.4:1));
   if((R.cntT=(R.cntT||0)-dt)<=0){R.cntT=.25;let b=0,c=0;for(const z of R.objs)if(z.k==='enemy'&&!z.dead&&z.y>-10){if(z.burn)b++;if(z.chill>0)c++}R.burnN=b;R.chillN=c}
   if(R.sector.flood){R.fl=R.fl||{lane:ri(3),t:9,warn:0};const F=R.fl;F.t-=dt;
-    if(F.next==null&&F.t<1.6){F.next=pick([0,1,2].filter(l=>l!==F.lane));if(thr('tide',500))noise(.8,.05,500,{type:'lowpass'})}
-    if(F.t<=0){F.lane=F.next;F.next=null;F.t=rand(8,11)}
+    if(F.next==null&&F.t<2.5){F.next=pick([0,1,2].filter(l=>l!==F.lane));if(thr('tide',500))noise(.8,.05,500,{type:'lowpass'})}
+    if(F.t<=0){F.lane=F.next;F.next=null;F.t=R.boss?rand(7,9):rand(10,13)}
     if(R.boss&&R.boss.id==='kraken'&&R.boss.phase>=1)F.two=1}
   if(rel('static')&&(R.stT=(R.stT==null?2:R.stT)-dt)<=0){R.stT=2;const ys=sqY();let src=null,bd=1e9;for(const z of R.objs)if(z.k==='enemy'&&!z.dead&&z.y>20&&z.y<ys){const d2=(z.x-R.x)**2+(z.y-ys)**2;if(d2<bd){bd=d2;src=z}}if(src){damage(src,1.5*hsc()*R.mods.dmg*synArc(),true);arc(src,1.5*hsc()*R.mods.dmg,Math.min(12,2+recent(R.arcTs,5)))}}
   if(R.gear.sling&&(R.slingT=(R.slingT==null?7:R.slingT)-dt)<=0){R.slingT=7;let best=null,bn=-1;const ys=sqY();for(const z of R.objs){if(z.k!=='enemy'||z.dead||z.y<30||z.y>ys-70)continue;let n=0;for(const q of R.objs)if(q.k==='enemy'&&!q.dead&&Math.abs(q.x-z.x)<50&&Math.abs(q.y-z.y)<50)n++;if(n>bn){bn=n;best=z}}if(best)explode(best.x,best.y,55,5*hsc()*R.mods.dmg,false)}
@@ -1554,7 +1558,7 @@ function update(dt){
     if(o.k==='ally'){if(o.y<-40){o.dead=true;continue}const z=R.objs.find(z=>z.k==='enemy'&&!z.dead&&Math.abs(z.x-o.x)<14&&Math.abs(z.y-o.y)<14);if(z){damage(z,o.dmg,true);o.dead=true;burst(o.x,o.y,'#8fd8ff',5,90)}continue}
     if(o.k==='gate'){
       if(!o.done&&o.y>=sy){o.done=o.dead=true;
-        if(o.val<0&&Math.abs(R.x-o.x)<o.w/2){const lost=Math.min(R.n,Math.ceil(-o.val*o.hp/o.max*R.mods.armor*(rel('golden')?1.5:1)*(rel('conscript')?1.3:1)));R.n-=lost;lossNote('gate',lost);float(R.x,sy-50,'-'+lost,C.red);
+        if(o.val<0&&Math.abs(R.x-o.x)<o.w/2){const lost=Math.min(R.n,Math.ceil(-o.val*o.hp/o.max*R.mods.armor*(rel('golden')?1.5:1)*(rel('conscript')?1.3:1)*(R.redX||1)));R.n-=lost;lossNote('gate',lost);float(R.x,sy-50,'-'+lost,C.red);
           burst(o.x,o.y,'#ff8a80',18,180);SFX.bad();shake(4);R.hurt=.25;R.combo=0;R.comboTier=0}}
       continue;
     }
@@ -1567,14 +1571,14 @@ function update(dt){
     if(o.k==='egg'){if((o.hatch-=dt)<=0||o.y>sy-150){o.dead=true;for(let i=0;i<4;i++)spawnZ('swarmer',o.x+rand(-14,14),o.y+rand(-8,8),false);burst(o.x,o.y,'#f0e6c8',10,120)}continue}
     if(o.k==='tag'){if(dx*dx+dy*dy<(cr+6)**2){o.dead=true;save.medals++;persist();note('Rare find: Golden Dog Tag','+1 medal',iconImg('crown','#ffd23d'),'#ffd23d');SFX.crate();hitstop(.08);burst(o.x,o.y,'#ffd23d',24,180)}continue}
     if(o.k==='chest'||o.k==='cart'){if(state==='play'&&dx*dx+dy*dy<(cr+4)**2){o.dead=true;if(o.k==='chest'){SFX.crate();perkPick('Elite chest')}else shopScreen()}continue}
-    if(o.k==='wire'||o.k==='toxic'){if(touch){loss((o.k==='wire'?5*R.mods.wire*(1-.08*T('eng')):6)*dt);if(Math.random()<.2)burst(R.x+rand(-cr,cr),sy,o.k==='wire'?'#c9c9c9':'#9fe05a',1,60)}continue}
+    if(o.k==='wire'||o.k==='toxic'){if(touch){loss((o.k==='wire'?5*R.mods.wire*(1-.08*T('eng')):6)*dt,o.k);if(Math.random()<.2)burst(R.x+rand(-cr,cr),sy,o.k==='wire'?'#c9c9c9':'#9fe05a',1,60)}continue}
     if(touch){
       o.dead=true;R.combo=0;R.comboTier=0;
       if(o.k==='enemy'){if(R.gear.riot&&R.riotT<=0){R.riotT=5;float(R.x,sy-40,'Blocked','#9cc0ff')}else if(R.gear.bayonet&&o.zt!=='brute'&&Math.random()<.35)burst(o.x,o.y,'#c9c9c9',5,90);else loss(o.pow,'z:'+o.zt);if(o.def.burst)explode(o.x,o.y,55,20*(1+d),false)}
       else if(o.k==='barrel'){explode(o.x,o.y,60*Math.sqrt(R.mods.barrel),8*hsc()*R.mods.barrel);loss(4*(rel('chainrx')?2:1),'barrel')}
       else if(o.k==='mine'){explode(o.x,o.y,rel('demol')?70:45,5*hsc()*R.mods.barrel*(rel('demol')?2:1));if(!rel('demol'))loss(6*(1-.08*T('eng'))*(rel('chainrx')?2:1),'mine')}
       else if(o.k==='wall'&&rel('demol')){explode(o.x,o.y,80,20*hsc(),false);SFX.wall()}
-      else if(o.k==='wall'){loss(Math.ceil(o.hp/6)*R.mods.wallMul*(1-.08*T('eng')));SFX.wall();for(let i=0;i<6;i++)burst(o.x+rand(-40,40),o.y,C.stone,2,120,3)}
+      else if(o.k==='wall'){loss(Math.min(Math.ceil(o.hp/6),2+Math.ceil(R.n*.2))*R.mods.wallMul*(1-.08*T('eng')),'wall');SFX.wall();for(let i=0;i<6;i++)burst(o.x+rand(-40,40),o.y,C.stone,2,120,3)}
       else if(o.k==='crate'){float(o.x,o.y,'Smashed','#c7b6dc');burst(o.x,o.y,C.wood,12,140,3);SFX.hurt()}
     }
   }
@@ -2003,7 +2007,13 @@ function draw(){
     for(let i=0;i<7;i++){const ox=Math.round((rn()-.5)*q.s*2*PK),oy=Math.round((rn()-.5)*q.s*PK),w=1+Math.floor(rn()*3),h=1+Math.floor(rn()*2);ctx.fillRect(Math.round(q.x*PK+ox)/PK,Math.round(q.y*PK+oy)/PK,w/PK,h/PK)}}ctx.globalAlpha=1;
   if(R.cas){ctx.fillStyle='#e0b84a';const PK=PXW/W;for(const c of R.cas)ctx.fillRect(Math.round(c.x*PK)/PK,Math.round(c.y*PK)/PK,2/PK,1/PK)}
   if(R.dead)for(const d of R.dead){ctx.globalAlpha=Math.min(1,(2.2-d.t)*1.5);asp(d.n,Math.min(AIDX[d.n][4]-1,d.t*14),d.x,d.y,{map:d.map,flip:d.fl})}ctx.globalAlpha=1;
+  if(R.sector.flood&&R.fl){const F=R.fl,wl=[F.lane].concat(F.two&&F.next!=null?[F.next]:[]);
+    for(const l of wl){const x0=l*LW;ctx.globalAlpha=.4;ctx.fillStyle='#2f78a8';ctx.fillRect(x0+3,0,LW-6,Hl);ctx.globalAlpha=.5;ctx.strokeStyle='#cfefff';ctx.lineWidth=2;
+      for(let k=0;k<9;k++){const yy=((R.t*40+k*80)%(Hl+40))-20;ctx.beginPath();ctx.moveTo(x0+12,yy);ctx.quadraticCurveTo(x0+LW/2,yy-6+4*Math.sin(R.t*3+k),x0+LW-12,yy);ctx.stroke()}}
+    if(F.next!=null){ctx.globalAlpha=.45+.3*Math.sin(R.t*12);ctx.strokeStyle='#7fd0ff';ctx.setLineDash([8,8]);ctx.lineWidth=3;ctx.strokeRect(F.next*LW+5,4,LW-10,Hl-8);ctx.setLineDash([])}
+    ctx.globalAlpha=1}
   for(const o of R.objs)if(o.k==='gate'||o.k==='toxic'||o.k==='wire'||o.k==='mine')drawObj(o,t);
+  if(R.sector.flood&&R.fl)for(const o of R.objs)if(o.k==='gate'&&o.val>0&&!o.dead&&inFlood(laneOf(o.x)))label('×2',o.x+o.w/2-10,o.y-o.h/2-6,14,'#7fd8ff','#000c');
   for(const o of R.objs.filter(o=>!['gate','toxic','wire','mine'].includes(o.k)).sort((a,b)=>a.y-b.y))drawObj(o,t);
   if(R.sector.fog||R.mods.dark||R.darkT>0){const g=ctx.createRadialGradient(R.x,sy-60,30,R.x,sy-60,290);g.addColorStop(0,'#120a1e00');g.addColorStop(.45,'#120a1e80');g.addColorStop(1,'#120a1ed8');ctx.fillStyle=g;
     if(R.gear.flash){const lx=laneOf(R.x)*LW;ctx.save();ctx.beginPath();ctx.rect(-20,-20,W+40,Hl+40);ctx.rect(lx+LW,-20,-LW,sy+20);ctx.clip('evenodd');ctx.fillRect(-20,-20,W+40,Hl+40);ctx.restore();const bg=ctx.createLinearGradient(0,sy,0,0);bg.addColorStop(0,'#fff6c000');bg.addColorStop(1,'#fff6c022');ctx.fillStyle=bg;ctx.fillRect(lx,0,LW,sy)}
@@ -2011,11 +2021,6 @@ function draw(){
     // gates and walls decide your route, so they stay lit; zombies in the dark show glowing eyes
     for(const o of R.objs)if(!o.dead&&(o.k==='gate'||o.k==='wall'))drawObj(o,t);
     ctx.fillStyle='#ff5a4a';for(const o of R.objs)if(!o.dead&&o.k==='enemy'&&o.y>-10){const ey=o.y-(o.h||22)*.38,dx=o.x-R.x,dy=ey-(sy-60);if(dx*dx+dy*dy<120*120)continue;ctx.globalAlpha=.85;ctx.fillRect(o.x-4,ey,2.4,2.4);ctx.fillRect(o.x+1.6,ey,2.4,2.4)}ctx.globalAlpha=1}
-  if(R.sector.flood&&R.fl){const F=R.fl,wl=[F.lane].concat(F.two&&F.next!=null?[F.next]:[]);
-    for(const l of wl){const x0=l*LW;ctx.globalAlpha=.5;ctx.fillStyle='#2f78a8';ctx.fillRect(x0+3,0,LW-6,Hl);ctx.globalAlpha=.5;ctx.strokeStyle='#cfefff';ctx.lineWidth=2;
-      for(let k=0;k<9;k++){const yy=((R.t*40+k*80)%(Hl+40))-20;ctx.beginPath();ctx.moveTo(x0+12,yy);ctx.quadraticCurveTo(x0+LW/2,yy-6+4*Math.sin(R.t*3+k),x0+LW-12,yy);ctx.stroke()}}
-    if(F.next!=null&&!F.two){ctx.globalAlpha=.45+.3*Math.sin(R.t*12);ctx.strokeStyle='#7fd0ff';ctx.setLineDash([8,8]);ctx.lineWidth=3;ctx.strokeRect(F.next*LW+5,4,LW-10,Hl-8);ctx.setLineDash([])}
-    ctx.globalAlpha=1}
   ctx.globalAlpha=1;for(const b of R.bul){ctx.globalAlpha=b.fl?1:.72;
     const col=b.c||(b.t==='rifle'?TRAIL:b.t==='drone'?'#7fffd4':weaponDef(b.t).col);
     if(b.lob){const q=b.q||0,hy=Math.sin(q*Math.PI)*90;ctx.fillStyle='#2a183840';ctx.beginPath();ctx.ellipse(b.x,b.y,5,2,0,0,7);ctx.fill();ctx.fillStyle=col;ctx.beginPath();ctx.arc(b.x,b.y-hy,5.5,0,7);ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=1.4;ctx.stroke();if(q>.7){ctx.strokeStyle='#ff5a2a';ctx.globalAlpha=.6;ctx.beginPath();ctx.arc(b.tx,b.ty,b.aoe*(q-.6),0,7);ctx.stroke();ctx.globalAlpha=1}}
@@ -2451,7 +2456,7 @@ function lvlCard(i){
   ${bossKnown&&PORT['b'+L.boss]?`<img class="pt wide" style="margin:0 auto;width:150px;height:auto" src="${PORT['b'+L.boss]}" alt="">`:''}
   <div class="sgrid"><div><b>${Rg.haz}</b><span>Hazard</span></div><div><b>${bossKnown?b.n:'???'}${L.s===2?' +':''}</b><span>${L.s===2?'Region boss':'Stage boss'}</span></div></div>
   ${st?'<p class="hint">&#10003; Cleared in a past run</p>':''}
-  ${L.s===0&&i>0&&(save.cstars[i-1]||0)>0?`<button class="big" data-a="fwdbase" data-k="${i}">Deploy from here</button><p class="hint">Forward base: start the run in ${Rg.n} with ${2*(i/3)} extra upgrade picks and ${50*(i/3)} coins. Runs from a forward base earn 30% less XP.</p>`:''}
+  ${L.s===0&&i>0&&(save.cstars[i-1]||0)>0?`<button class="big" data-a="fwdbase" data-k="${i}">Deploy from here</button><p class="hint">Forward base: start the run in ${Rg.n} with a full squad, ${i} extra upgrade picks, ${i/3} relic choice${i>3?'s':''}, Armory training and ${50*(i/3)} coins. Runs from a forward base earn 30% less XP.</p>`:''}
   <button class="ghost" data-a="map">Map</button>`);
 }
 function stageClear(){
@@ -2469,7 +2474,7 @@ function stageClear(){
   forkScreen();
 }
 function advanceStage(){
-  R.cl++;R.lostStage=0;R.bigK=0;const L=CLV[R.cl];R.dist=0;R.objs=[];R.bul=[];R.hz=[];R.boss=null;R.bossCalled=0;R.nextBoss=1e9;R.regId=L.r;R.sector=REG[L.r];R.dOff=L.off;R.ease=[.6,.8,.95][L.i]||1;R.bease=[.6,.8,.95][L.i]||1;
+  R.cl++;R.lostStage=0;R.bigK=0;const L=CLV[R.cl];R.dist=0;R.objs=[];R.bul=[];R.hz=[];R.boss=null;R.bossCalled=0;R.nextBoss=1e9;R.regId=L.r;R.sector=REG[L.r];R.dOff=L.off;R.ease=easeFor(L.i);R.bease=easeFor(L.i);
   R.ice=[0,0,0];R.stChest=0;R.shopSeen=0;R.shop=null;R.medkitReady=1;R.forkOpen=0;R.campMode=0;R.laneT=[1.2,.6,1.6];R.patT=5;if(R.warden)R.shield=R.wardS||3;R.screamT=0;R.darkT=0;
   visitRegion(L.r);SFX.sector();resume();
 }
@@ -2625,7 +2630,7 @@ function renderPerks(){
 function forkScreen(){
   state='fork';skillBtn.hidden=pauseBtn.hidden=true;
   if(!R.forkOpen)campIncome();
-  if(!R.forkOpen){R.drilled=0;R.evtRes=null;R.evt=Math.random()<.6&&(R.campN=(R.campN||0)+1)>1?pick(EVENTS.filter(e=>e.id!==R.lastEvt)).id:null;if(R.evt)R.lastEvt=R.evt}
+  if(!R.forkOpen){R.drilled=0;R.evtRes=null;{const okE=EVENTS.filter(e=>e.id!==R.lastEvt&&e.c.filter(c=>!c.ok||c.ok()).length>=2);R.evt=Math.random()<.6&&(R.campN=(R.campN||0)+1)>1&&okE.length?pick(okE).id:null}if(R.evt)R.lastEvt=R.evt}
   if(R.cl!=null){if(!R.forkOpen){R.forkOpen=1;R.campDone=0;if(R.phoenixUsed)R.noRecruit=0;if(T('supnet')&&CLV[R.cl].s===2){const u=gainField(pick(FIELD).id);note('Supply Network',u.n+' · '+u.d,iconImg(u.ic,u.col),u.col)}}}
   else if(!R.forkOpen){let pool=sectorPool();if(pool.length<2)pool=[...new Set([...pool,...Object.keys(REG).filter(x=>x!=='outskirts'&&x!==R.regId&&save.codex.r[x])])];if(pool.length<2)pool=Object.keys(REG).filter(x=>x!=='outskirts'&&x!==R.regId);
     const [a,b]=shuffle(pool.slice());R.fork={a,b,elite:'b'};R.forkOpen=1;R.campDone=0}
@@ -2712,7 +2717,7 @@ function synDmg(){let m=1;const s=holdT(),hold=s>1,post=(R.stillT||0)<2,k=rs();
   if(rel('trophy'))m*=1+.03*k*(R.bossKills||0);
   return m}
 const inFlood=l=>R.sector.flood&&R.fl&&(R.fl.lane===l||(R.fl.two&&R.fl.next===l));
-function synRate(){let m=1;if(R.sector&&R.sector.flood&&inFlood(laneOf(R.x)))m*=.5;const cut=v=>1-v*(1-.25*T('discip'));if(rel('shatter'))m*=cut(.12);if(rel('static'))m*=cut(.1);if(rel('citadel'))m*=cut(.15);if((R.stillT||0)<2)m*=1+.12*synTier('blitz');if(rel('afterb'))m*=1+.08*rs()*(R.abSt||0);return m}
+function synRate(){let m=1;if(R.sector&&R.sector.flood&&inFlood(laneOf(R.x)))m*=.65;const cut=v=>1-v*(1-.25*T('discip'));if(rel('shatter'))m*=cut(.12);if(rel('static'))m*=cut(.1);if(rel('citadel'))m*=cut(.15);if((R.stillT||0)<2)m*=1+.12*synTier('blitz');if(rel('afterb'))m*=1+.08*rs()*(R.abSt||0);return m}
 function synLoss(){let m=1;const s=holdT(),hold=s>1;if(hold)m*=1-.1*synTier('fort');if(rel('sandbag')&&hold)m*=Math.max(.5,1-.04*rs()*s);if(rel('secondw')&&R.n<capN()*.4)m*=Math.max(.25,1-.5*rs());return m}
 function synTarget(o){let m=1;const burn=!!o.burn,chill=o.chill>0,big=o.k==='boss'||o.el||o.zt==='brute'||o.zt==='giant'||o.zt==='jugg',k=rs();
   if(burn){m*=1+.08*synTier('fire');if(rel('cinder'))m*=1+.25*k}
@@ -2728,52 +2733,59 @@ const synBoom=()=>(1+.15*synTier('boom'))*(rel('chainrx')?1+.1*rs()*Math.min(10,
 const synBoomR=()=>(1+.08*synTier('boom'))*(rel('payload')?1.25:1);
 const synArc=()=>(1+.2*synTier('storm'))*(rel('overcharge')?1+.5*rs():1);
 const synCoin=()=>(1+.15*synTier('gold'))*(rel('midas')?1+.25*rs():1);
-const rarPick=L=>{const wt=x=>x.leg?1:!x.syn?6:x.syn.includes(' ')?(.8+.4*T('rscholar')+(T('collect')?.8:0)):3+.5*T('rscholar');let s=0;for(const x of L)s+=wt(x);let r=Math.random()*s;for(const x of L){r-=wt(x);if(r<=0)return x}return L[L.length-1]};
-const relRollCost=()=>Math.round(60*(1+(R.relRolls||0))*shopMul());
+const rarPick=L=>{const wt0=x=>x.leg?1:!x.syn?6:x.syn.includes(' ')?(.8+.4*T('rscholar')+(T('collect')?.8:0)):3+.5*T('rscholar'),wt=x=>wt0(x)*((R.lastOffer||[]).includes(x.id)?.4:1);let s=0;for(const x of L)s+=wt(x);let r=Math.random()*s;for(const x of L){r-=wt(x);if(r<=0)return x}return L[L.length-1]};
+const relRollCost=()=>R.relRolls?Math.round(60*(1+R.relRolls)*shopMul()):30;
+const hasW=k=>R.weps.some(w=>w.k===k),hasP=k=>!!R.plv[k];
+const relNeeds={wildfire:()=>hasW('flame')||hasP('inc')||R.cmd==='pyro',cinder:()=>hasW('flame')||hasP('inc')||R.cmd==='pyro',
+  permafrost:()=>hasW('cryo')||hasP('snap')||!!R.gear.coolant||rel('warp'),shatter:()=>hasW('cryo')||hasP('snap')||!!R.gear.coolant,
+  thermal:()=>(hasW('flame')||hasP('inc'))&&(hasW('cryo')||hasP('snap')),overcharge:()=>hasW('tesla')||hasW('nail')||hasP('chain')||hasP('tips')||rel('ricochet')||rel('tesla'),
+  payload:()=>hasW('rockets')||hasW('mortar')||hasP('boom')||!!R.gear.sling,chainrx:()=>hasW('rockets')||hasW('mortar')||hasP('boom')||!!R.gear.sling,
+  profiteer:()=>!R.fwdRelic,trophy:()=>!R.fwdRelic,martyr:()=>!R.fwdRelic};
 const relRar=x=>x.leg?['Legendary relic','#ff7ad9']:x.syn&&x.syn.includes(' ')?['Epic relic','#b07aff']:x.syn?['Rare relic','#4aa8ff']:['Relic','#ffb020'];
 const drillCost=()=>Math.max(4,Math.ceil(R.n*.2));
 // roadside encounters at camp: a small risk/reward decision, Slay-the-Spire style. ok() hides a choice you can't take
 const EVENTS=[
- {id:'armory',n:'Abandoned armory',d:'A gun locker behind a collapsed wall. Prying it open will take a few of your people.',c:[
+ {id:'armory',ic:'chest',n:'Abandoned armory',d:'A gun locker behind a collapsed wall. Prying it open will take a few of your people.',c:[
    {t:'Pry it open',s:()=>`Lose ${Math.ceil(R.n*.2)} soldiers, +1 level to a random weapon`,ok:()=>R.n>6&&R.weps.some(w=>w.lv<capLv(w)),f:()=>{R.n-=Math.ceil(R.n*.2);const w=pick(R.weps.filter(w=>w.lv<capLv(w)));w.lv++;return weaponDef(w.k).name+' is now level '+w.lv}},
    {t:'Leave it',s:()=>'Nothing happens',f:()=>'You march past'}]},
- {id:'strag',n:'Stragglers',d:'Survivors flag you down. They need food more than you need coins.',c:[
-   {t:'Take them in',s:()=>'+8 soldiers, −40 coins',ok:()=>wallet()>=40,f:()=>{pay(40);R.n+=8;return '8 new soldiers'}},
+ {id:'strag',ic:'squad',n:'Stragglers',d:'Survivors flag you down. They need food more than you need coins.',c:[
+   {t:'Take them in',s:()=>`+${Math.max(8,Math.ceil(R.n*.15))} soldiers, −40 coins`,ok:()=>wallet()>=40,f:()=>{pay(40);const g=Math.max(8,Math.ceil(R.n*.15));R.n+=g;return g+' new soldiers'}},
    {t:'Share supplies',s:()=>'−25 coins, +1 card reroll',ok:()=>wallet()>=25,f:()=>{pay(25);R.rerolls=(R.rerolls||0)+1;return 'They leave you a lucky charm: +1 reroll'}},
    {t:'Move on',s:()=>'Nothing happens',f:()=>'You keep walking'}]},
- {id:'dice',n:'Dice in the ruins',d:'Three soldiers are running a game behind the truck.',c:[
+ {id:'dice',ic:'dice',n:'Dice in the ruins',d:'Three soldiers are running a game behind the truck.',c:[
    {t:'Bet 50 coins',s:()=>'Half the time you win 110',ok:()=>wallet()>=50,f:()=>{pay(50);if(Math.random()<.5){R.coins+=110;return 'Won 110 coins'}return 'Lost the bet'}},
    {t:'Break it up',s:()=>'Nothing happens',f:()=>'Back to work'}]},
- {id:'curse',n:'Glowing crate',d:'Something inside hums. The zombies seem drawn to it.',c:[
+ {id:'curse',ic:'relic',n:'Glowing crate',d:'Something inside hums. The zombies seem drawn to it.',c:[
    {t:'Open it',s:()=>'A random rare relic, but zombies have 10% more health for the rest of the run',ok:()=>RELICS.some(x=>x.syn&&!x.syn.includes(' ')&&!R.relics.includes(x.id)),f:()=>{const r=pick(RELICS.filter(x=>x.syn&&!x.syn.includes(' ')&&!R.relics.includes(x.id)));R.relics.push(r.id);if(r.f)r.f(R.mods,R);R.mods.zhp*=1.1;return 'Found '+r.n}},
    {t:'Bury it',s:()=>'Nothing happens',f:()=>'Probably for the best'}]},
- {id:'fuel',n:'Fuel depot',d:'Full tanks, and the noise of the pumps would carry for miles.',c:[
+ {id:'fuel',ic:'fire',n:'Fuel depot',d:'Full tanks, and the noise of the pumps would carry for miles.',c:[
    {t:'Fill up',s:()=>'An extra upgrade pick, but zombies move 8% faster for the rest of the run',f:()=>{R.mods.zsp*=1.08;R.evtPick=1;return 'Tanks full'}},
    {t:'Siphon quietly',s:()=>'+30 coins',f:()=>{R.coins+=30;return '+30 coins'}}]},
- {id:'hosp',n:'Field hospital',d:'Cots, bandages, and a medic who won\'t stop talking.',c:[
+ {id:'hosp',ic:'heart',n:'Field hospital',d:'Cots, bandages, and a medic who won\'t stop talking.',c:[
    {t:'Rest here',s:()=>'Refill the squad to its limit',ok:()=>R.n<capN(),f:()=>{R.n=capN();return 'Squad back to full strength'}},
    {t:'Train medics',s:()=>'+6 squad limit',f:()=>{R.capBonus+=6;return '+6 squad limit'}}]},
- {id:'shrine',n:'Roadside shrine',d:'Somebody left offerings. Somebody else left a rifle.',c:[
+ {id:'shrine',ic:'crown',n:'Roadside shrine',d:'Somebody left offerings. Somebody else left a rifle.',c:[
    {t:'Make an offering',s:()=>'−60 coins, +12% damage for the rest of the run',ok:()=>wallet()>=60,f:()=>{pay(60);R.mods.dmg*=1.12;return '+12% damage'}},
-   {t:'Take the rifle',s:()=>'+1 level to your Rifle, red gates take 25% more',ok:()=>R.weps.some(w=>w.k==='rifle'&&w.lv<capLv(w)),f:()=>{R.weps.find(w=>w.k==='rifle').lv++;R.mods.armor*=1.25;return 'Rifle upgraded'}},
+   {t:'Take the rifle',s:()=>'+1 level to your Rifle, red gates take 25% more',ok:()=>R.weps.some(w=>w.k==='rifle'&&w.lv<capLv(w)),f:()=>{R.weps.find(w=>w.k==='rifle').lv++;R.redX=(R.redX||1)*1.25;return 'Rifle upgraded'}},
    {t:'Leave it be',s:()=>'Nothing happens',f:()=>'You salute and move on'}]},
- {id:'gate',n:'Strange gate',d:'A gate standing alone in a field, flickering between blue and red.',c:[
-   {t:'March through',s:()=>'Half the time +15 soldiers, otherwise −10',ok:()=>R.n>12,f:()=>{if(Math.random()<.5){R.n+=15;return '+15 soldiers'}R.n-=10;return '−10 soldiers'}},
+ {id:'gate',ic:'flag',n:'Strange gate',d:'A gate standing alone in a field, flickering between blue and red.',c:[
+   {t:'March through',s:()=>`Half the time +${Math.ceil(R.n*.25)} soldiers, otherwise −${Math.ceil(R.n*.15)}`,ok:()=>R.n>12,f:()=>{if(Math.random()<.5){const g=Math.ceil(R.n*.25);R.n+=g;return '+'+g+' soldiers'}const l=Math.ceil(R.n*.15);R.n-=l;return '−'+l+' soldiers'}},
    {t:'Go around',s:()=>'Nothing happens',f:()=>'The long way round'}]}];
 function evtHTML(){const E=R.evt&&EVENTS.find(e=>e.id===R.evt);if(!E)return '';
-  if(R.evtRes)return `<h3>${E.n}</h3><div class="row">${icon('flag','#ffd76a')}<div class="txt"><b>${R.evtRes}</b></div></div>`;
-  return `<h3>${E.n}</h3><p class="sub" style="text-align:left">${E.d}</p><div class="rows">${E.c.map((c,i)=>c.ok&&!c.ok()?'':`<div class="row">${icon('flag','#ffd76a')}<div class="txt"><b>${c.t}</b><span>${hl(c.s())}</span></div><button data-a="evt" data-k="${i}">Choose</button></div>`).join('')}</div>`}
+  if(R.evtRes)return `<h3>${E.n}</h3><div class="row">${icon(E.ic||'flag','#ffd76a')}<div class="txt"><b>${R.evtRes}</b></div></div>`;
+  return `<h3>${E.n}</h3><p class="sub" style="text-align:left">${E.d}</p><div class="rows">${E.c.map((c,i)=>c.ok&&!c.ok()?'':`<div class="row">${icon(E.ic||'flag','#ffd76a')}<div class="txt"><b>${c.t}</b><span>${hl(c.s())}</span></div><button data-a="evt" data-k="${i}">Choose</button></div>`).join('')}</div>`}
 const pay=c=>{spent(c);const fc=Math.min(R.chest,c);R.chest-=fc;R.coins-=c-fc};
 let relicOpts=[];
 function relicScreen(){
   state='relic';skillBtn.hidden=pauseBtn.hidden=true;
-  {const n=3+T('relichunt')+(T('firewalk')&&R.heat>=4?1:0)+(R.relPicked?0:T('doctr')),c=synCount(),pool=RELICS.filter(x=>!R.relics.includes(x.id)&&(!x.syn||!x.syn.includes(' ')||x.syn.split(' ').every(a=>c[a]>=(T('collect')?1:2))||Math.random()<.08)),top=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,2).filter(a=>c[a]>=2);
+  {const n=3+T('relichunt')+(T('firewalk')&&R.heat>=4?1:0)+(R.relPicked?0:T('doctr')),c=synCount(),pool=RELICS.filter(x=>!R.relics.includes(x.id)&&(!relNeeds[x.id]||relNeeds[x.id]())&&(!x.syn||!x.syn.includes(' ')||x.syn.split(' ').every(a=>c[a]>=(T('collect')?1:2))||Math.random()<.08)),top=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,2).filter(a=>c[a]>=2);
     // each slot leans toward your build (40% chance to draw from relics that fit it), otherwise anything goes
     const fitP=pool.filter(x=>x.syn&&x.syn.split(' ').some(a=>top.includes(a)));relicOpts=[];
     for(let i=0;i<n;i++){const left=pool.filter(x=>!relicOpts.includes(x)),lf=fitP.filter(x=>!relicOpts.includes(x));if(!left.length)break;relicOpts.push(rarPick(lf.length&&Math.random()<.4+.1*T('rscholar')?lf:left))}}
   const legOk=R.cl!=null?R.cl>=11:(R.bossIdx||0)>=5,lg=shuffle(LEGEND.filter(x=>!R.relics.includes(x.id)));if(legOk&&lg.length&&Math.random()<.3+.08*(R.heat||0)){relicOpts=relicOpts.slice(0,relicOpts.length-1);relicOpts.push(lg[0])}
+  R.lastOffer=relicOpts.map(x=>x.id);
   if(!relicOpts.length){forkScreen();return}
-  show(`<h2>Boss relic</h2><p class="sub">The boss dropped something. Every relic has a price, and you keep it for the whole run.</p><div class="rows">${relicOpts.map((x,i)=>`<button class="perk" style="--rc:${relRar(x)[1]}" data-a="relic" data-k="${i}">${icon(x.ic||'relic',relRar(x)[1])}<span><em class="rar">${relRar(x)[0]}${save.relicSeen[x.id]?'':' · New'}</em>${x.n}<small class="good">▲ ${hl(x.up)}</small>${x.dn?`<small class="bad">▼ ${hl(x.dn)}</small>`:''}${fl('r:'+x.id)}</span></button>`).join('')}</div>
+  show(`<h2>${R.fwdRelic?'Supply drop':'Boss relic'}</h2><p class="sub">${R.fwdRelic?'Command sent something ahead to the forward base.':'The boss dropped something.'} Every relic has a price, and you keep it for the whole run.</p><div class="rows">${relicOpts.map((x,i)=>`<button class="perk" style="--rc:${relRar(x)[1]}" data-a="relic" data-k="${i}">${icon(x.ic||'relic',relRar(x)[1])}<span><em class="rar">${relRar(x)[0]}${save.relicSeen[x.id]?'':' · New'}</em>${x.n}<small class="good">▲ ${hl(x.up)}</small>${x.dn?`<small class="bad">▼ ${hl(x.dn)}</small>`:''}${fl('r:'+x.id)}</span></button>`).join('')}</div>
   <button class="ghost" data-a="relroll" ${wallet()<relRollCost()?'disabled':''}>Reroll the offer · ● ${relRollCost()}</button><button class="ghost" data-a="relic" data-k="-1">Take nothing</button>${R.relics.length?`<p class="hint">Carrying: ${R.relics.map(id=>relDef(id).n).join(', ')}</p>`:''}`);
 }
 const GEAR=[
@@ -2906,7 +2918,7 @@ panel.addEventListener('click',e=>{
   if(a==='relroll'){const c=relRollCost();if(wallet()>=c){pay(c);R.relRolls=(R.relRolls||0)+1;SFX.coin();relicScreen()}return}
   if(a==='evt'){const E=EVENTS.find(e=>e.id===R.evt),c=E&&E.c[+k];if(c&&!R.evtRes&&(!c.ok||c.ok())){R.evtRes=c.f();SFX.coin();if(R.evtPick){R.evtPick=0;perkPick('Pick an upgrade');return}forkScreen()}return}
   if(a==='drill'){if(R&&!R.drilled&&R.n>drillCost()+3){R.n-=drillCost();R.drilled=1;sx('thump',{v:.7});perkPick('Drill: pick an upgrade')}return}
-  if(a==='fwdbase'){recovered=0;const i=+k,rg=i/3;newRun(i);R.ckpt=1;R.capBonus+=4*i;R.n=Math.min(capN(),12+5*i);R.openLeft+=Math.round(1.5*i);R.coins+=50*rg;R.fwdRel=rg;return}
+  if(a==='fwdbase'){recovered=0;const i=+k,rg=i/3;newRun(i);R.ckpt=1;R.capBonus+=4*i;R.n=capN();R.arm={a_dmg:Math.floor(i/3),a_rate:Math.floor(i/4),a_cap:Math.floor(i/5)};R.mods.dmg*=Math.pow(1.06,R.arm.a_dmg);R.mods.rate*=Math.pow(1.05,R.arm.a_rate);R.capBonus+=4*R.arm.a_cap;R.n=capN();R.openLeft+=i;R.coins+=50*rg;R.fwdRel=rg;return}
   if(a==='nextstage'){if(R&&R.cl!=null&&R.cl<CLV.length-1){R.campGain=0;advanceStage()}return}
   if(a==='recruit'){const c=recruitCost(),n=Math.min(recruitN(),capN()-R.n);if(R&&!R.noRecruit&&R.coins+R.chest>=c){if(n>0)R.n+=n;else{R.capBonus+=5;R.n=Math.max(R.n,capN())}pay(c);R.recruits=(R.recruits||0)+1;SFX.good();forkScreen()}return}
   if(a==='play'){recovered=0;newRun()}
