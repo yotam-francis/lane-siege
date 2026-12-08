@@ -2650,7 +2650,9 @@ let relicOpts=[];
 function relicScreen(){
   state='relic';skillBtn.hidden=pauseBtn.hidden=true;
   {const n=3+T('relichunt')+(T('firewalk')&&R.heat>=4?1:0),c=synCount(),pool=RELICS.filter(x=>!R.relics.includes(x.id)&&(!x.syn||!x.syn.includes(' ')||x.syn.split(' ').every(a=>c[a]>=2)||Math.random()<.08)),top=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,2).filter(a=>c[a]>=2);
-    const fit=shuffle(pool.filter(x=>x.syn&&x.syn.split(' ').some(a=>top.includes(a)))).slice(0,Math.min(2,n-1));relicOpts=[...fit,...shuffle(pool.filter(x=>!fit.includes(x)))].slice(0,n);relicOpts=shuffle(relicOpts)}
+    // each slot leans toward your build (40% chance to draw from relics that fit it), otherwise anything goes
+    const fitP=pool.filter(x=>x.syn&&x.syn.split(' ').some(a=>top.includes(a)));relicOpts=[];
+    for(let i=0;i<n;i++){const left=pool.filter(x=>!relicOpts.includes(x)),lf=fitP.filter(x=>!relicOpts.includes(x));if(!left.length)break;relicOpts.push(pick(lf.length&&Math.random()<.4?lf:left))}}
   const legOk=R.cl!=null?R.cl>=11:(R.bossIdx||0)>=5,lg=shuffle(LEGEND.filter(x=>!R.relics.includes(x.id)));if(legOk&&lg.length){relicOpts=relicOpts.slice(0,relicOpts.length-1);relicOpts.push(lg[0])}
   if(!relicOpts.length){forkScreen();return}
   show(`<h2>Boss relic</h2><p class="sub">The boss dropped something. Every relic has a price, and you keep it for the whole run.</p><div class="rows">${relicOpts.map((x,i)=>`<button class="perk" style="--rc:${relRar(x)[1]}" data-a="relic" data-k="${i}">${icon(x.ic||'relic',relRar(x)[1])}<span><em class="rar">${relRar(x)[0]}${save.relicSeen[x.id]?'':' · New'}</em>${x.n}<small class="good">▲ ${hl(x.up)}</small>${x.dn?`<small class="bad">▼ ${hl(x.dn)}</small>`:''}${fl('r:'+x.id)}</span></button>`).join('')}</div>
