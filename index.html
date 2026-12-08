@@ -1,4 +1,5 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#2a1838"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lane Siege"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#2a1838"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lane Siege"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}details.more{margin:10px 0}details.more summary{cursor:pointer;font-weight:800;color:#d8c8f0;padding:10px 4px;list-style:none}details.more summary::before{content:'▸ ';color:#ffc83d}details.more[open] summary::before{content:'▾ '}
+</style></head><body>
 <title>Lane Siege</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Nunito:wght@600;700;800;900&display=swap">
@@ -2436,6 +2437,7 @@ function thumbArt(rid){const key='th'+rid;if(SCN[key])return SCN[key];
   return SCN[key]}
 // ---------- screens ----------
 function show(html){const same=!ov.hidden&&show.st===state,y=panel.scrollTop;ov.hidden=false;panel.innerHTML=html;panel.scrollTop=same?y:0;show.st=state}
+panel.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('more')&&R)R.armOpen=e.target.open},true);
 function nextStage(){const i=CLV.findIndex(l=>!save.cstars[l.i]);return i<0?null:CLV[i]}
 function menu(){musicFor('menu');
   state='menu';skillBtn.hidden=pauseBtn.hidden=true;const nx=nextStage();
@@ -2662,7 +2664,7 @@ function forkScreen(){
   <h3>Recruits</h3><div class="row">${icon('squad','#7fb2ff')}<div class="txt"><b>${rn>0?'Recruit '+rn+(rn===1?' soldier':' soldiers'):'Expand the barracks'}</b><span>${R.noRecruit?'The Phoenix Feather forbids it until it burns':rn<=0?'Squad is full: +5 squad limit, filled with fresh recruits':'Price rises with every hire this run'}</span><i class="fl">"Volunteers, mostly. One of 'em's my nephew, so go easy."</i></div><button data-a="recruit" ${R.noRecruit||wallet<rc?'disabled':''}>● ${rc}</button></div>
   <div class="row">${icon('swords','#ff9a5c')}<div class="txt"><b>Live-fire drill</b><span>${R.drilled?'Done at this camp':`Lose ${drillCost()} soldiers, gain an upgrade pick`}</span><i class="fl">"Real bullets. It's the only way they learn."</i></div><button data-a="drill" ${R.drilled||R.n<=drillCost()+3?'disabled':''}>−${drillCost()}</button></div>
   ${R.hm.aust?'':`<h3>Gus's wagon</h3><div class="rows">${R.shop.stock.map(shopRow).join('')}</div><button class="ghost" data-a="restock" ${wallet<restockCost()?'disabled':''}>Restock · ● ${restockCost()}</button>`}
-  <h3>Armory</h3><div class="rows">${ARMORY.map(armRow).join('')}</div>
+  ${(save.cruns||0)<=2?`<details class="more" ${R.armOpen?'open':''}><summary>Armory: training that lasts this run</summary><div class="rows">${ARMORY.map(armRow).join('')}</div></details>`:`<h3>Armory</h3><div class="rows">${ARMORY.map(armRow).join('')}</div>`}
   ${R.cl!=null?`<button class="big" data-a="nextstage">${bi('play','March on')}<small class="to">to ${REG[CLV[R.cl+1].r].n}</small></button>`:`<h3>Choose your road</h3><div class="rows">${road('a')}${road('b')}</div>`}`);
 }
 // intelligence: what waits on the next stage or road, shown in camp instead of announced mid-run
