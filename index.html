@@ -1437,7 +1437,7 @@ function update(dt){
     }
   }else{R.warn=0;
     if(R.boss.land){const ph=R.boss.hp/R.boss.max<.33?2:R.boss.hp/R.boss.max<.66?1:0;R.bhT=R.bhT||[1.5,2.3,3.1];
-      for(let i=0;i<3;i++){if((R.bhT[i]-=dt)<=0){spawnZombies(LANES[i],2+Math.floor(rand(0,2+d)),-10);R.bhT[i]=rand(1.6,2.8)/(1+.3*ph)/(1+d*.12)}}}}
+      const tr=bTierS();for(let i=0;i<3;i++){if((R.bhT[i]-=dt)<=0){spawnZombies(LANES[i],1+Math.floor(rand(0,1.5+tr*.6)),-10);R.bhT[i]=rand(2.6,3.8)/(1+.3*ph)/(1+tr*.18)}}}}
   for(const h of R.hz)if(h.k==='rush'&&h.t-dt<=0&&!h.done){h.done=1;for(let i=0;i<7;i++){const z=spawnZ('runner',h.lane*LW+LW/2+rand(-25,25),-20-i*22,false);z.sp=120*R.mods.zsp}}
   updateHazards(dt,sy,cr);
   {const G=R.gear,hs=(1+.7*d+.3*d*d)*distMul();R.riotT=Math.max(0,(R.riotT||0)-dt);
