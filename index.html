@@ -255,60 +255,60 @@ const icon=(k,c)=>`<span class="ic" style="--c:${c}"><svg viewBox="0 0 24 24">${
 
 // ---------- zombies ----------
 const ZT={
-  walker:{n:'Walker',hp:1,sp:18,pow:1,coin:1,s:1,d:'Day 3. Slow, but they never stop. Mr. Henley from the bakery is still wearing his apron.',tip:'One alone is a joke. A thousand is a problem.'},
-  runner:{n:'Runner',hp:.7,sp:75,pow:1,coin:1,s:.9,skin:'#a6c870',eye:'#ff3b2f',d:'These turned recently. Some still have step counters beeping. They arrive in bursts.',tip:'Keep fire in their lane. They arrive in bursts.'},
-  brute:{n:'Brute',hp:8,sp:14,pow:5,coin:4,s:1.8,skin:'#6f9a52',cloth:'#3b3247',d:'Big as a fridge and twice as angry. One hug from it costs five soldiers.',tip:"Can't kill it in time? Don't be there."},
-  crawler:{n:'Crawler',hp:.6,sp:38,pow:1,coin:1,s:.85,low:1,d:'Lost its legs somewhere but kept the appetite. Hard to hit that low.',tip:'Spread shots catch them. Single shots skim over.'},
-  swarmer:{n:'Swarmer',hp:.35,sp:30,pow:1,coin:.5,s:.7,skin:'#b4c97a',d:'They come in packs, like pigeons that want your brain.',tip:'One shotgun blast clears a whole pack.'},
-  screamer:{n:'Screamer',hp:2.5,sp:14,pow:1,coin:3,s:1.1,skin:'#c9a86a',aura:1,d:'When it screams, every zombie nearby speeds up by more than half. Shoot it first.',tip:'Shut it up first and the pack slows down.'},
-  bloater:{n:'Bloater',hp:3,sp:16,pow:6,coin:2,s:1.4,skin:'#9fb05a',burst:1,d:'Smells like a summer dumpster. Pops when shot or touched and splashes everything nearby.',tip:'Pop it early. The blast hits its friends too.'},
-  shield:{n:'Shieldbearer',hp:2,sp:16,pow:2,coin:3,s:1.15,armor:.35,d:'Still in riot gear from the first week. Bullets do a third of their damage. Lasers, rockets and blasts ignore the shield.',tip:"Lasers, rockets and explosions don't care about shields."},
-  looter:{n:'Looter',hp:1.5,sp:35,pow:1,coin:8,s:1,weave:1,cloth:'#3a3a3a',d:'Zigzags between lanes with a sack of coins. Old habits.',tip:'Pays far more than it looks. Chase it.'},
-  charger:{n:'Charger',hp:2.5,sp:20,pow:2,coin:2,s:1.2,charge:1,skin:'#8faf5a',d:'Shuffles along until it spots you. Then it remembers it played rugby.',tip:'Drop it early, before it builds speed.'},
-  stalker:{n:'Stalker',hp:1.5,sp:28,pow:2,coin:2,s:1,ghost:1,skin:'#a3b0a0',d:'You don\'t see it. You hear it breathing. Keep shooting into the dark.',tip:'Keep firing into the dark. Bullets still land.'},
-  sapper:{n:'Sapper',hp:1.6,sp:22,pow:2,coin:3,s:1.05,cloth:'#6b5a3a',dropMine:1,d:'Wandered off the old firing range with a satchel of mines. When it drops, the satchel fizzes for a second and then goes up.',tip:'Kill it far up the road, or get out of its lane when it falls.'},
-  spitter:{n:'Spitter',hp:1.8,sp:13,pow:1,coin:3,s:1.1,skin:'#9fc95a',spit:1,d:'Its stomach turned in week one. Now it lobs the results at you from a safe distance.',tip:'Watch for the green arc and leave the spot it is aimed at.'},
-  hazmat:{n:'Hazmat',hp:2.2,sp:16,pow:2,coin:3,s:1.15,cloth:'#e0c020',noburn:1,puddle:1,d:'Still zipped into the depot chemical suit. Fire can\'t get in, and it leaks something awful when it pops.',tip:'Burning does nothing to it. Steer around the puddle it leaves.'},
-  leaper:{n:'Leaper',hp:1.2,sp:30,pow:2,coin:2,s:.95,skin:'#b4c96a',leap:1,d:'Ran hurdles in high school. Up close it jumps straight into your lane, so dodging only works once.',tip:'Shoot it early. Sidestepping won\'t save you.'},
-  husk:{n:'Husk',hp:2,sp:16,pow:1,coin:2,s:1.2,skin:'#8a9a8a',cloth:'#2e2a38',splitC:2,d:'Something nests inside the bigger ones. Crack the shell and two crawlers spill out.',tip:'Spread shots and fire mop up whatever falls out.'},
-  giant:{n:'Frost Giant',hp:6,sp:11,pow:4,coin:5,s:1.7,skin:'#a9d4e4',cloth:'#4a6a80',iceDie:1,d:'Taller than the drifts it climbs out of. It shatters into a sheet of ice that leaves the whole lane slick.',tip:'Drop it in a lane you weren\'t planning to use.'},
-  jugg:{n:'Bomb Suit',hp:7,sp:15,pow:4,coin:5,s:1.55,armor:.4,nokb:1,plate:1,skin:'#7f9a62',cloth:'#454b55',d:'Someone welded a bomb suit shut around it. Nothing knocks it back, and pellets and bullets lose most of their bite on the plating.',tip:'Knockback does nothing here. Lasers, saws, fire and explosions cut straight through.'},
-  frost:{n:'Frostbitten',hp:2.2,sp:12,pow:1,coin:2,s:1.05,skin:'#5f93ab',cloth:'#2f4656',d:'Sat frozen in a ditch for weeks, then got up. Slow and very stubborn.',tip:'Fire rate beats raw damage against these.'}
+  walker:{n:'Walker',hp:1,sp:18,pow:1,coin:1,s:1,d:'Slow. Never stops.',tip:'Weak alone. Thin them before they stack up.'},
+  runner:{n:'Runner',hp:.7,sp:75,pow:1,coin:1,s:.9,skin:'#a6c870',eye:'#ff3b2f',d:'Fast. Arrives in bursts.',tip:'Keep fire in their lane.'},
+  brute:{n:'Brute',hp:8,sp:14,pow:5,coin:4,s:1.8,skin:'#6f9a52',cloth:'#3b3247',d:'Heavy. One hit costs 5 soldiers.',tip:'Kill it far out, or leave its lane.'},
+  crawler:{n:'Crawler',hp:.6,sp:38,pow:1,coin:1,s:.85,low:1,d:'Low and hard to hit.',tip:'Spread shots catch them. Single shots skim over.'},
+  swarmer:{n:'Swarmer',hp:.35,sp:30,pow:1,coin:.5,s:.7,skin:'#b4c97a',d:'Small. Comes in packs.',tip:'One shotgun blast clears a pack.'},
+  screamer:{n:'Screamer',hp:2.5,sp:14,pow:1,coin:3,s:1.1,skin:'#c9a86a',aura:1,d:'Its scream speeds up nearby zombies by half.',tip:'Kill it first.'},
+  bloater:{n:'Bloater',hp:3,sp:16,pow:6,coin:2,s:1.4,skin:'#9fb05a',burst:1,d:'Pops when shot or touched. Splash hits everything nearby.',tip:'Pop it early. The blast hurts its pack.'},
+  shield:{n:'Shieldbearer',hp:2,sp:16,pow:2,coin:3,s:1.15,armor:.35,d:'Riot shield. Bullets deal a third. Lasers, rockets and blasts ignore it.',tip:'Use lasers, rockets or explosions.'},
+  looter:{n:'Looter',hp:1.5,sp:35,pow:1,coin:8,s:1,weave:1,cloth:'#3a3a3a',d:'Zigzags between lanes. Carries coins.',tip:'Chase it. It pays well.'},
+  charger:{n:'Charger',hp:2.5,sp:20,pow:2,coin:2,s:1.2,charge:1,skin:'#8faf5a',d:'Speeds up when it sees you.',tip:'Drop it before it builds speed.'},
+  stalker:{n:'Stalker',hp:1.5,sp:28,pow:2,coin:2,s:1,ghost:1,skin:'#a3b0a0',d:'Invisible in the dark.',tip:'Keep firing into the dark. Bullets still land.'},
+  sapper:{n:'Sapper',hp:1.6,sp:22,pow:2,coin:3,s:1.05,cloth:'#6b5a3a',dropMine:1,d:'Carries mines. Explodes a second after it dies.',tip:'Kill it far up the road, or leave its lane.'},
+  spitter:{n:'Spitter',hp:1.8,sp:13,pow:1,coin:3,s:1.1,skin:'#9fc95a',spit:1,d:'Lobs acid from range.',tip:'Leave the spot under the green arc.'},
+  hazmat:{n:'Hazmat',hp:2.2,sp:16,pow:2,coin:3,s:1.15,cloth:'#e0c020',noburn:1,puddle:1,d:'Immune to fire. Leaves a toxic puddle.',tip:'Steer around the puddle.'},
+  leaper:{n:'Leaper',hp:1.2,sp:30,pow:2,coin:2,s:.95,skin:'#b4c96a',leap:1,d:'Jumps into your lane up close.',tip:'Kill it early. Dodging only works once.'},
+  husk:{n:'Husk',hp:2,sp:16,pow:1,coin:2,s:1.2,skin:'#8a9a8a',cloth:'#2e2a38',splitC:2,d:'Splits into 2 crawlers.',tip:'Spread shots and fire clean up.'},
+  giant:{n:'Frost Giant',hp:6,sp:11,pow:4,coin:5,s:1.7,skin:'#a9d4e4',cloth:'#4a6a80',iceDie:1,d:'Huge. Leaves the lane iced when it dies.',tip:'Kill it in a lane you will not use.'},
+  jugg:{n:'Bomb Suit',hp:7,sp:15,pow:4,coin:5,s:1.55,armor:.4,nokb:1,plate:1,skin:'#7f9a62',cloth:'#454b55',d:'Bomb suit. Immune to knockback. Pellets and bullets barely scratch it.',tip:'Use lasers, saws, fire or explosions.'},
+  frost:{n:'Frostbitten',hp:2.2,sp:12,pow:1,coin:2,s:1.05,skin:'#5f93ab',cloth:'#2f4656',d:'Slow and tough.',tip:'Fire rate beats damage here.'}
 };
 const ELITE={shield:{n:'Shielded',c:'#5fa8ff'},split:{n:'Splitter',c:'#c6f24e'},fast:{n:'Swift',c:'#ff8a2a'},rally:{n:'Rallying',c:'#ffd98a'}};
 
 // ---------- bosses ----------
 const BOSS={
-  kraken:{n:'Dock Kraken',hp:1.05,col:'#2e4a5c',skin:'#5f9fb0',reg:'docks',atk:['slam','summon','spit','slam'],sum:'crawler',d:'Something wrapped in nets and anchor chain, pulled up with the tide.',tip:'It drags the tide with it. Fight from the dry lane and save your gates for the flood.'},
-  abom:{n:'Abomination',hp:1,col:'#5b4a3a',skin:'#7fb069',atk:['slam','summon','spit','slam'],sum:'walker',d:'A fused mass of the dead. Slams lanes and calls the horde.',tip:'Step out of the red lane. The gold weak point takes triple damage.'},
-  brood:{n:'Brood Mother',hp:.9,col:'#6b4f7a',skin:'#8fa86a',atk:['summon','spit','summon','slam'],sum:'swarmer',feat:'eggs',d:'Births swarmers without pause.',tip:'Clear the swarms fast; a Shotgun helps.'},
-  det:{n:'Detonator',hp:.95,col:'#7a3b2a',skin:'#a88f5a',atk:['mines','summon','mines','slam'],sum:'sapper',feat:'tanks',d:'Ran the demolition crew before the outbreak. Still lobs mines onto the road, and its sappers still follow orders.',tip:'Shoot the mines early. A mine you walk near beeps once, then goes off.'},
-  jugg:{n:'Juggernaut',hp:.85,col:'#4a5560',skin:'#6f8a5a',atk:['lunge','slam','lunge'],armor:.5,sum:'shield',feat:'plates',d:'Armor halves your damage. Charges down a lane.',tip:'Only the weak point ignores its armor.'},
-  hoard:{n:'Hoarder',hp:1,col:'#7a6a2a',skin:'#8fbf6a',atk:['spit','summon','slam'],sum:'looter',feat:'sack',coin:2,d:'Hauls a sack of stolen coins. Pays double.',tip:'Its looters are worth chasing too.'},
-  bull:{n:'Ironhorn',hp:.9,col:'#9a3322',skin:'#7f9a5a',atk:['lunge','lunge','slam'],sum:'charger',fast:1,feat:'horns',d:'Shifts lanes fast and charges.',tip:'Keep moving; never stay in its lane.'},
-  wraith:{n:'Wraith',hp:.85,col:'#2a3040',skin:'#9aa8b0',atk:['spit','slam','summon'],ghost:1,sum:'stalker',d:'Fades from sight between attacks.',tip:'The weak point always glows. Aim there.'},
-  glacier:{n:'Glacier',hp:1.1,col:'#4a6a80',skin:'#9cc9d9',atk:['freeze','slam','spit'],sum:'frost',feat:'ice',d:'Freezes the lane you stand in.',tip:'Iced lanes make you slide. Leave them early.'}
+  kraken:{n:'Dock Kraken',hp:1.05,col:'#2e4a5c',skin:'#5f9fb0',reg:'docks',atk:['slam','summon','spit','slam'],sum:'crawler',d:'Floods lanes with the tide.',tip:'Fight from the dry lane.'},
+  abom:{n:'Abomination',hp:1,col:'#5b4a3a',skin:'#7fb069',atk:['slam','summon','spit','slam'],sum:'walker',d:'Slams lanes. Summons the horde.',tip:'Leave the red lane. The gold spot takes triple damage.'},
+  brood:{n:'Brood Mother',hp:.9,col:'#6b4f7a',skin:'#8fa86a',atk:['summon','spit','summon','slam'],sum:'swarmer',feat:'eggs',d:'Births swarmers.',tip:'Clear swarms fast. Shotguns help.'},
+  det:{n:'Detonator',hp:.95,col:'#7a3b2a',skin:'#a88f5a',atk:['mines','summon','mines','slam'],sum:'sapper',feat:'tanks',d:'Lobs mines. Commands sappers.',tip:'Shoot mines early. Near a mine, it beeps once, then blows.'},
+  jugg:{n:'Juggernaut',hp:.85,col:'#4a5560',skin:'#6f8a5a',atk:['lunge','slam','lunge'],armor:.5,sum:'shield',feat:'plates',d:'Armored. Charges down a lane.',tip:'Only the weak point ignores its armor.'},
+  hoard:{n:'Hoarder',hp:1,col:'#7a6a2a',skin:'#8fbf6a',atk:['spit','summon','slam'],sum:'looter',feat:'sack',coin:2,d:'Carries coins. Pays double.',tip:'Its looters pay too.'},
+  bull:{n:'Ironhorn',hp:.9,col:'#9a3322',skin:'#7f9a5a',atk:['lunge','lunge','slam'],sum:'charger',fast:1,feat:'horns',d:'Switches lanes fast and charges.',tip:'Never stay in its lane.'},
+  wraith:{n:'Wraith',hp:.85,col:'#2a3040',skin:'#9aa8b0',atk:['spit','slam','summon'],ghost:1,sum:'stalker',d:'Fades between attacks.',tip:'Aim at the glowing weak point.'},
+  glacier:{n:'Glacier',hp:1.1,col:'#4a6a80',skin:'#9cc9d9',atk:['freeze','slam','spit'],sum:'frost',feat:'ice',d:'Freezes your lane.',tip:'Leave iced lanes early.'}
 };
 const SIGOF={kraken:'undertow',abom:'wave',brood:'eggs',det:'chain',jugg:'ram',hoard:'toll',bull:'stampede',wraith:'haunt',glacier:'avalanche',earl:'bales',mort:'parcel',pack:'howl',choir:'hymn',sal:'plant',fuse:'kamikaze',dozer:'bulldoze',wirey:'web',fred:'pallets',rat:'plague',clown:'juggle',hoof:'trample',lamp:'snuff',bride:'bouquet',plow:'snowbank',winter:'blizzard'};
 const EXM={kraken:'wave',abom:'stampede',brood:'plague',det:'plant',jugg:'pallets',hoard:'juggle',bull:'howl',wraith:'snuff',glacier:'snowbank',earl:'kamikaze',mort:'haunt',pack:'stampede',choir:'haunt',sal:'chain',fuse:'parcel',dozer:'web',wirey:'bulldoze',fred:'bales',rat:'eggs',clown:'kamikaze',hoof:'wave',lamp:'bouquet',bride:'snuff',plow:'avalanche',winter:'wave'};
 const ATK={undertow:'Undertow',wave:'Crushing Wave',eggs:'Egg Clutch',chain:'Chain Reaction',ram:'Battering Ram',toll:'Toll Booth',stampede:'Stampede',haunt:'Haunting',avalanche:'Avalanche',bales:'Hay Bales',parcel:'Special Delivery',howl:'Pack Howl',hymn:'Hymn of the Dead',plant:'Minefield',kamikaze:'Short Fuse',bulldoze:'Bulldoze',web:'Barbed Web',pallets:'Pallet Drop',plague:'Plague Tide',juggle:'Juggling Act',trample:'Trample',snuff:'Snuff the Light',bouquet:'Bouquet Toss',snowbank:'Snowbank',blizzard:'Blizzard',slam:'Lane slam',spit:'Acid spit',summon:'Summon',mines:'Mine toss',lunge:'Charge',freeze:'Freeze lane',walls:'Throws walls',rushL:'Calls a stampede',scream:'War cry',teleport:'Blinks between lanes',barrage:'Barrage',wire:'Strings wire',heal:'Feeds to heal',darken:'Snuffs the light'};
 Object.assign(BOSS,{
-  earl:{n:'Big Earl',reg:'outskirts',sc:.8,hp:1,col:'#4a6a9a',skin:'#8fbf6a',atk:['slam','summon'],sum:'walker',feat:'hat',d:'Farmed the same field for forty years. Still out there working it.',tip:'He telegraphs every slam. Step aside and keep shooting.'},
-  mort:{n:'Mailman Mort',reg:'outskirts',sc:.8,hp:1,col:'#3a5a8a',skin:'#9fc07a',atk:['walls','spit','summon'],sum:'runner',feat:'bag',d:'Hurls sacks of undelivered mail into your path. Neither rain nor death stopped him.',tip:'Shoot the mail walls down early or change lanes.'},
-  pack:{n:'Pack Leader',reg:'horde',sc:.8,hp:.9,col:'#6a4a3a',skin:'#a6c870',atk:['rushL','summon','slam'],sum:'runner',feat:'horns',d:'Howls, and the runners come.',tip:'When it howls, get out of that lane.'},
-  choir:{n:'The Choir',reg:'horde',sc:.85,hp:.95,col:'#6a5a7a',skin:'#c9a86a',atk:['scream','summon','spit'],sum:'screamer',feat:'lantern',d:'Sang in the church every Sunday. Now sings for the horde.',tip:'Its war cry speeds everything up. Thin the pack before it sings.'},
-  sal:{n:'Sapper Sal',reg:'minefield',sc:.8,hp:.9,col:'#7a5a2a',skin:'#a88f5a',atk:['mines','teleport','spit'],sum:'bloater',feat:'tanks',d:'Plants a mine, then vanishes before you can return the favor.',tip:'It blinks to a new lane after planting. Watch the ground.'},
-  fuse:{n:'The Fuse',reg:'minefield',sc:.85,hp:1,col:'#8a3a2a',skin:'#c9a06a',atk:['barrage','mines'],sum:'bloater',feat:'spikes',d:'Short temper, shorter fuse.',tip:'Barrages land in a line down your lane. Sidestep.'},
-  dozer:{n:'Bulldozer',reg:'barricades',sc:.85,hp:.9,col:'#c9a020',skin:'#6f8a5a',atk:['lunge','walls'],armor:.7,sum:'shield',feat:'plates',d:'Wearing half a construction site.',tip:'Armor eats bullets. Aim for the weak point.'},
-  wirey:{n:'Barbwire Betty',reg:'barricades',sc:.8,hp:.95,col:'#5a5a6a',skin:'#8fa06a',atk:['wire','slam','wire'],sum:'shield',feat:'chains',d:'Strings barbed wire across the road faster than you can cut it.',tip:'Wire lanes bleed soldiers. Dodge them, do not stand in them.'},
-  fred:{n:'Forklift Fred',reg:'depot',sc:.85,hp:1,col:'#d98a2a',skin:'#8fbf6a',atk:['walls','lunge'],sum:'looter',feat:'tanks',d:'Employee of the month, every month, forever.',tip:'He stacks crates as walls, then charges. Keep moving.'},
-  rat:{n:'Rat King',reg:'depot',sc:.8,hp:.9,col:'#5a4a3a',skin:'#9fb05a',atk:['summon','heal','spit'],sum:'swarmer',feat:'crown',d:'Rules the warehouse and everything that crawls in it.',tip:'It heals while its subjects feed it. Burst it down.'},
-  clown:{n:'Rodeo Clown',reg:'stampede',sc:.8,hp:.85,col:'#d94a6a',skin:'#c9c0a0',atk:['teleport','lunge','spit'],fast:1,sum:'charger',feat:'mask',d:'The show must go on, apparently forever.',tip:'It blinks around, then charges. Read the red lane.'},
-  hoof:{n:'Thunderhoof',reg:'stampede',sc:.9,hp:1,col:'#4a3a2a',skin:'#7f9a5a',atk:['lunge','rushL','lunge'],fast:1,sum:'charger',feat:'horns',d:'You hear it a mile before you see it.',tip:'Never stay in its lane.'},
-  lamp:{n:'The Lamplighter',reg:'nightfall',sc:.8,hp:.9,col:'#3a3050',skin:'#9aa8b0',atk:['darken','spit','summon'],sum:'stalker',feat:'lantern',d:'Puts the lights out one street at a time.',tip:'When it snuffs the light, keep firing straight ahead.'},
-  bride:{n:'Hollow Bride',reg:'nightfall',sc:.85,hp:.9,col:'#e8e4f0',skin:'#b0b8c0',atk:['teleport','summon','darken'],ghost:1,sum:'stalker',feat:'veil',d:'Still waiting at the altar. Still very angry about it.',tip:'She fades between attacks. Track the glowing weak point.'},
-  plow:{n:'Snowplow',reg:'frost',sc:.85,hp:1,col:'#d9a020',skin:'#9cc9d9',atk:['walls','freeze','lunge'],sum:'frost',feat:'ice',d:'Clears the road by filling it with zombies.',tip:'Ice walls block lanes. Shoot through or slide around.'},
-  winter:{n:'Old Winter',reg:'frost',sc:.9,hp:1.05,col:'#6a8aa0',skin:'#cfe6f0',atk:['freeze','barrage','heal'],sum:'frost',feat:'crown',d:'Older than the town. Colder than the ditch it came out of.',tip:'Its healing makes long fights worse. Push hard early.'}
+  earl:{n:'Big Earl',reg:'outskirts',sc:.8,hp:1,col:'#4a6a9a',skin:'#8fbf6a',atk:['slam','summon'],sum:'walker',feat:'hat',d:'Slams lanes.',tip:'Step aside when he winds up.'},
+  mort:{n:'Mailman Mort',reg:'outskirts',sc:.8,hp:1,col:'#3a5a8a',skin:'#9fc07a',atk:['walls','spit','summon'],sum:'runner',feat:'bag',d:'Throws mail sacks as walls.',tip:'Shoot the walls or change lanes.'},
+  pack:{n:'Pack Leader',reg:'horde',sc:.8,hp:.9,col:'#6a4a3a',skin:'#a6c870',atk:['rushL','summon','slam'],sum:'runner',feat:'horns',d:'Howls to call runners.',tip:'Leave the lane when it howls.'},
+  choir:{n:'The Choir',reg:'horde',sc:.85,hp:.95,col:'#6a5a7a',skin:'#c9a86a',atk:['scream','summon','spit'],sum:'screamer',feat:'lantern',d:'Its song speeds up the horde.',tip:'Thin the pack before it sings.'},
+  sal:{n:'Sapper Sal',reg:'minefield',sc:.8,hp:.9,col:'#7a5a2a',skin:'#a88f5a',atk:['mines','teleport','spit'],sum:'bloater',feat:'tanks',d:'Plants mines, then blinks to another lane.',tip:'Watch the ground.'},
+  fuse:{n:'The Fuse',reg:'minefield',sc:.85,hp:1,col:'#8a3a2a',skin:'#c9a06a',atk:['barrage','mines'],sum:'bloater',feat:'spikes',d:'Barrages a line down your lane.',tip:'Sidestep.'},
+  dozer:{n:'Bulldozer',reg:'barricades',sc:.85,hp:.9,col:'#c9a020',skin:'#6f8a5a',atk:['lunge','walls'],armor:.7,sum:'shield',feat:'plates',d:'Armored. Charges.',tip:'Aim for the weak point.'},
+  wirey:{n:'Barbwire Betty',reg:'barricades',sc:.8,hp:.95,col:'#5a5a6a',skin:'#8fa06a',atk:['wire','slam','wire'],sum:'shield',feat:'chains',d:'Strings barbed wire across lanes.',tip:'Do not stand on wire.'},
+  fred:{n:'Forklift Fred',reg:'depot',sc:.85,hp:1,col:'#d98a2a',skin:'#8fbf6a',atk:['walls','lunge'],sum:'looter',feat:'tanks',d:'Stacks crates as walls, then charges.',tip:'Keep moving.'},
+  rat:{n:'Rat King',reg:'depot',sc:.8,hp:.9,col:'#5a4a3a',skin:'#9fb05a',atk:['summon','heal','spit'],sum:'swarmer',feat:'crown',d:'Heals while its rats feed it.',tip:'Burst it down.'},
+  clown:{n:'Rodeo Clown',reg:'stampede',sc:.8,hp:.85,col:'#d94a6a',skin:'#c9c0a0',atk:['teleport','lunge','spit'],fast:1,sum:'charger',feat:'mask',d:'Blinks around, then charges.',tip:'Read the red lane.'},
+  hoof:{n:'Thunderhoof',reg:'stampede',sc:.9,hp:1,col:'#4a3a2a',skin:'#7f9a5a',atk:['lunge','rushL','lunge'],fast:1,sum:'charger',feat:'horns',d:'Charges down lanes.',tip:'Never stay in its lane.'},
+  lamp:{n:'The Lamplighter',reg:'nightfall',sc:.8,hp:.9,col:'#3a3050',skin:'#9aa8b0',atk:['darken','spit','summon'],sum:'stalker',feat:'lantern',d:'Puts out the lights.',tip:'In the dark, keep firing straight ahead.'},
+  bride:{n:'Hollow Bride',reg:'nightfall',sc:.85,hp:.9,col:'#e8e4f0',skin:'#b0b8c0',atk:['teleport','summon','darken'],ghost:1,sum:'stalker',feat:'veil',d:'Fades between attacks.',tip:'Track the glowing weak point.'},
+  plow:{n:'Snowplow',reg:'frost',sc:.85,hp:1,col:'#d9a020',skin:'#9cc9d9',atk:['walls','freeze','lunge'],sum:'frost',feat:'ice',d:'Throws ice walls and summons zombies.',tip:'Shoot through the walls or slide around.'},
+  winter:{n:'Old Winter',reg:'frost',sc:.9,hp:1.05,col:'#6a8aa0',skin:'#cfe6f0',atk:['freeze','barrage','heal'],sum:'frost',feat:'crown',d:'Heals over time.',tip:'Push hard early.'}
 });
 const MINI={outskirts:['earl','mort'],horde:['pack','choir'],minefield:['sal','fuse'],barricades:['dozer','wirey'],depot:['fred','rat'],stampede:['clown','hoof'],nightfall:['lamp','bride'],frost:['plow','winter']};
 
@@ -328,20 +328,20 @@ const REG={
 // ---------- weapons, store, perks ----------
 const BASE={name:'Rifle',rate:1,dmg:1};
 const TEMP={
-  rifle:{name:'Rifle',rate:1.044,dmg:.88,heavy:4,col:'#fff8c8',d:'Steady shots that never slow down, even while you dodge. Every 4th round is a heavy slug that hits 3.5× and punches through 2 zombies'},
-  minigun:{name:'Minigun',rate:2.16,dmg:0.65,cap:60,spin:1,col:'#ffd23d',d:'Spins up the longer you hold a lane. Switching lanes spins it down'},
-  shotgun:{name:'Shotgun',rate:0.6,dmg:0.9,pellets:5,spread:.16,range:170,kb:11,col:'#ff9f43',d:'A close blast that knocks zombies back. Always reaches a boss'},
-  flame:{name:'Flamethrower',rate:2.52,dmg:0.28,pellets:2,spread:.32,range:135,spd:330,burn:1.1,fl:1,pierce:true,col:'#ff7a2a',d:'Short-range fire that passes through. Burning zombies spread it when they die. Levels add reach'},
-  saw:{name:'Saw Blade',rate:0.8,dmg:1.25,saw:1,pierce:true,spd:430,col:'#d9e0e8',d:'Flies out and comes back, cutting everything on both trips. Always reaches a boss'},
-  laser:{name:'Laser',rate:0.684,dmg:1.495,pierce:true,col:'#7ff3ff',d:'A slow beam that cuts through its whole lane'},
+  rifle:{name:'Rifle',rate:1.044,dmg:.88,heavy:4,col:'#fff8c8',d:'Steady fire. Every 4th round is a 3.5× slug that pierces 2'},
+  minigun:{name:'Minigun',rate:2.16,dmg:0.65,cap:60,spin:1,col:'#ffd23d',d:'Spins up while you hold a lane'},
+  shotgun:{name:'Shotgun',rate:0.6,dmg:0.9,pellets:5,spread:.16,range:170,kb:11,col:'#ff9f43',d:'Close blast with knockback. Reaches bosses'},
+  flame:{name:'Flamethrower',rate:2.52,dmg:0.28,pellets:2,spread:.32,range:135,spd:330,burn:1.1,fl:1,pierce:true,col:'#ff7a2a',d:'Short range, pierces. Burning zombies spread fire when they die'},
+  saw:{name:'Saw Blade',rate:0.8,dmg:1.25,saw:1,pierce:true,spd:430,col:'#d9e0e8',d:'Cuts going out and coming back. Reaches bosses'},
+  laser:{name:'Laser',rate:0.684,dmg:1.495,pierce:true,col:'#7ff3ff',d:'Beam. Cuts its whole lane'},
   rockets:{name:'Rockets',rate:0.4,dmg:2.76,aoe:55,col:'#ff6b3d',d:'Slow rockets that splash the whole pack'},
-  tesla:{name:'Tesla Coil',rate:0.5,dmg:0.62,zap:170,chain:2,col:'#7fd8ff',d:'Zaps zombies closing in first, otherwise the nearest target on screen. Arcs to 2 zombies'},
-  sniper:{name:'Hunting Rifle',rate:0.16,dmg:9.5,snipe:1,line:.5,col:'#fff1c1',d:'Picks off the toughest thing on screen, gates and bosses included. Everything along the shot takes half damage'},
-  mortar:{name:'Mortar',rate:.38,dmg:.85,lob:1,aoe:45,col:'#c9a06a',d:'Lobs a shell onto the thickest crowd anywhere on the road'},
-  nail:{name:'Nailgun',rate:1.8,dmg:.42,nail:2,spd:700,col:'#c8ccd2',d:'Nails bounce from zombie to zombie, hitting up to 3'},
-  cryo:{name:'Cryo Sprayer',rate:2.6,dmg:.3,pellets:2,spread:.3,range:150,spd:330,pierce:true,fl:1,cold:1,col:'#9fe8ff',d:'A freezing spray. Chilled zombies walk at half speed and take 25% more damage from everything'},
-  harpoon:{name:'Harpoon',rate:.5,dmg:3.4,harp:1,spd:760,col:'#d9b48a',d:'A heavy bolt that drags its target back up the road and pins it for a second'},
-  drone:{name:'Drone',rate:1.6,dmg:.55,drone:1,spd:640,col:'#7fffd4',d:'A little drone sweeps across the lanes and shoots the nearest zombie, wherever it is'}
+  tesla:{name:'Tesla Coil',rate:0.5,dmg:0.62,zap:170,chain:2,col:'#7fd8ff',d:'Zaps the closest zombie. Arcs to 2 more'},
+  sniper:{name:'Hunting Rifle',rate:0.16,dmg:9.5,snipe:1,line:.5,col:'#fff1c1',d:'Hits the toughest target on screen. Pierces for half damage'},
+  mortar:{name:'Mortar',rate:.38,dmg:.85,lob:1,aoe:45,col:'#c9a06a',d:'Shells the thickest crowd'},
+  nail:{name:'Nailgun',rate:1.8,dmg:.42,nail:2,spd:700,col:'#c8ccd2',d:'Nails bounce, up to 3 hits'},
+  cryo:{name:'Cryo Sprayer',rate:2.6,dmg:.3,pellets:2,spread:.3,range:150,spd:330,pierce:true,fl:1,cold:1,col:'#9fe8ff',d:'Freezing spray. Chilled: half speed, +25% damage taken'},
+  harpoon:{name:'Harpoon',rate:.5,dmg:3.4,harp:1,spd:760,col:'#d9b48a',d:'Bolt. Drags its target back and pins it for 1s'},
+  drone:{name:'Drone',rate:1.6,dmg:.55,drone:1,spd:640,col:'#7fffd4',d:'Drone. Shoots the nearest zombie in any lane'}
 };
 const WUNLOCK={mortar:'h4',nail:'h6',cryo:'h8',harpoon:'h9',drone:'e3000',rifle:null,minigun:null,shotgun:null,flame:null,saw:'outskirts',rockets:'minefield',tesla:'barricades',laser:'h0',sniper:'h2'};
 // rewards for the first campaign win at each Heat level (Heat 0 = a normal win)
@@ -393,7 +393,7 @@ const TREE={
     {id:'master',n:'Masterwork',ic:'relic',max:1,cost:3,cap:1,d:()=>'Start every run with a random rare relic'},
     {id:'inf_doc',n:'Endless Study',ic:'book',inf:1,d:l=>`Rare and epic relic bonuses +${dimL(l).toFixed(1)}% stronger${l>10?' (past level 10 each level adds less)':''}`}]},
   logistics:{n:'Logistics',col:'#ffc531',nodes:[
-    {id:'wagon',n:'Bigger Wagon',ic:'chest',max:2,cost:2,d:l=>`Gus stocks ${l} more minor relic${l>1?'s':''}`},
+    {id:'wagon',n:'Bigger Wagon',ic:'chest',max:2,cost:2,d:l=>`Merchant stocks ${l} more minor relic${l>1?'s':''}`},
     {id:'rsdeal',n:'Restock Deals',ic:'dice',max:3,d:l=>`Restocks cost ${20*l}% less`},
     {id:'bounty',n:'Bounty Office',ic:'coin',max:3,d:l=>`Bosses pay ${25*l}% more coins`},
     {id:'relichunt',n:'Relic Hunter',ic:'relic',max:1,cost:2,d:()=>'Boss relic screens offer 4 choices'},
@@ -489,7 +489,7 @@ const CMDS={
 // commanders grow with every boss the squad puts down
 const CRANK={
   sarge:{g:'+2% damage and +1 squad limit',f:(m,R)=>{m.dmg*=1.02;R.capBonus+=1}},
-  quarter:{g:'Gus knocks 3% off (up to 30%), and +1 reroll every 2nd boss',f:(m,R,k)=>{if(k%2===0)R.rerolls++}},
+  quarter:{g:'Merchant prices −3% (up to 30%), and +1 reroll every 2nd boss',f:(m,R,k)=>{if(k%2===0)R.rerolls++}},
   medic:{g:'Heals arrive 4% faster',f:m=>{m.medic*=.96}},
   engineer:{g:'Explosions +5% stronger',f:m=>{m.barrel*=1.05}},
   pyro:{g:'Burns +6% hotter',f:m=>{m.burnX*=1.06}},
@@ -604,7 +604,7 @@ const RELICS=[
   {id:'steady',n:'Dug In',ic:'shovel',up:'Hold a lane for 3s: +60% damage until you move',dn:'Every lane switch costs 1 soldier'},
   {id:'hoard',n:'Squirrel Stash',ic:'chest',up:'Crates give 3× XP',dn:'Crates take twice as many shots to open'},
   {id:'berserk',n:'Berserker',ic:'fire',up:'Under 40% squad: 2× fire rate and +50% damage',dn:'Squad limit −25%',f:(m,R)=>{R.capBonus-=Math.floor(capBase()*.25)}},
-  {id:'phoenix',n:'Phoenix Feather',ic:'wing',up:'Once this run, rise from defeat with a full squad',dn:'No recruiting at camp until it burns',f:(m,R)=>{m.phoenix=1;R.noRecruit=1}},
+  {id:'phoenix',n:'Phoenix Feather',ic:'wing',up:'Once this run, rise from defeat with a full squad',dn:'No recruiting until it burns',f:(m,R)=>{m.phoenix=1;R.noRecruit=1}},
   {id:'mirror',n:'Mirror Squad',ic:'eye',up:'A ghost squad across the road adds 50% firepower',dn:'Blue gates give 30% fewer soldiers',f:m=>{m.gateGain*=.7}},
   {id:'ricochet',n:'Rebound Rounds',ic:'dmg',up:'Bullets bounce twice off the road edge',dn:'−20% damage',f:m=>{m.dmg*=.8}},
   {id:'tesla',n:'Tesla Backpack',ic:'rate',up:'Every 3s, lightning jumps from your squad to the 6 nearest zombies',get dn(){return save.skill?'Your skill is disabled':'−15% fire rate'},f:(m,R)=>{if(save.skill)R.noSkill=1;else m.rate*=.85}},
@@ -1098,7 +1098,7 @@ const LOSSN={enemy:'zombies reaching the squad',blast:'explosions',gate:'red gat
 function lossSrc(){const sy=sqY();let nb=null,bd=1e9;for(const o of R.objs){if(o.dead)continue;const d2=(o.x-R.x)**2+(o.y-sy)**2;if(d2<bd){bd=d2;nb=o}}
   if(R.boss&&R.hz.length)return 'hazard';if(bd<75*75&&nb)return nb.k==='enemy'?(nb.zt&&ZT[nb.zt]?'z:'+nb.zt:'enemy'):LOSSN[nb.k]?nb.k:'other';return R.hz.length?'hazard':'other'}
 function lossNote(k,v){(R.lossBy||(R.lossBy={}))[k]=(R.lossBy[k]||0)+v}
-function loss(v,src){if(R.shield>0)return;lossNote(src||lossSrc(),v);R.lossAcc+=v*synLoss()*(ST().assist?.65:1)*R.mods.armor*(R.mods.still&&R.stillT>1?Math.pow(.84,R.mods.still):1)*(R.gear.plates&&R.boss&&!R.boss.dead?.7:1)*(rel('bulwark')?.7:1);const w=Math.floor(R.lossAcc);if(w>0){R.lossAcc-=w;R.n-=w;if(R.n<=0&&R.cl!=null&&R.cl<3&&(save.cruns||0)<3&&!R.rescued){R.rescued=1;R.n=10;R.shield=2;R.pop=.5;toast('Reinforcements! 10 soldiers join (once, while you learn)','#8fd18a');SFX.skill&&SFX.skill()}R.lostStage=(R.lostStage||0)+w;if(R.gear.insure)R.coins+=2*w;R.hurt=.25;shake(Math.min(8,2+w*.4));kick(Math.min(4,1+w*.3));if(R.dir){R.dir.I+=w*6;R.lastHurtT=R.t}SFX.hurt();burst(R.x,sqY(),C.uni,Math.min(w*2,14),140)}}
+function loss(v,src){if(R.shield>0)return;lossNote(src||lossSrc(),v);R.lossAcc+=v*synLoss()*(ST().assist?.65:1)*R.mods.armor*(R.mods.still&&R.stillT>1?Math.pow(.84,R.mods.still):1)*(R.gear.plates&&R.boss&&!R.boss.dead?.7:1)*(rel('bulwark')?.7:1);const w=Math.floor(R.lossAcc);if(w>0){R.lossAcc-=w;R.n-=w;if(R.n<=0&&R.cl!=null&&R.cl<3&&(save.cruns||0)<3&&!R.rescued){R.rescued=1;R.n=10;R.shield=2;R.pop=.5;toast('Reinforcements +10','#8fd18a');SFX.skill&&SFX.skill()}R.lostStage=(R.lostStage||0)+w;if(R.gear.insure)R.coins+=2*w;R.hurt=.25;shake(Math.min(8,2+w*.4));kick(Math.min(4,1+w*.3));if(R.dir){R.dir.I+=w*6;R.lastHurtT=R.t}SFX.hurt();burst(R.x,sqY(),C.uni,Math.min(w*2,14),140)}}
 function toast(txt,c){if(R)R.toasts.push({txt,c:c||'#fff',l:3.2})}
 // just-in-time teaching: shown once per save, skipped for players who already know the game
 function tip(k,txt,c){const T2=save.tips||(save.tips={});if(T2[k])return;T2[k]=1;if((save.cruns||0)>6||(save.best||0)>3000)return;if(R)(R.tipQ||(R.tipQ=[])).push({txt,c:c||'#ffe27a',l:2.6,tip:1})}
@@ -1114,7 +1114,7 @@ const weaponDef=k=>{const e=R&&R.wevo&&R.wevo[k];return e?EVO2[k][e]:TEMP[k]};
 const pname=id=>(PASS.find(p=>p.id===id)||{n:id}).n;
 const passSlots=()=>6+T('pack')+(R&&R.cmd==='scholar'?2:0)+((R&&R.psB)||0), wepSlots=()=>(R&&(R.cmd==='scholar'||R.cmd==='ranger')?1:4)+((R&&R.wsB)||0), evoLv=()=>R&&R.cmd==='ranger'?4:WMAXLV;
 function addWeapon(k){const w=R.weps.find(x=>x.k===k);if(w){if(w.lv<capLv(w))w.lv++}else if(R.weps.length<wepSlots())R.weps.push({k,lv:1,acc:0});else return;
-  const wd=weaponDef(k),cur=R.weps.find(x=>x.k===k);toast(wd.name+' Lv '+cur.lv,wd.col);if(cur.lv===3&&!R.evoHint&&(save.cruns||0)<=4){R.evoHint=1;const pp=PASS.find(x=>x.id===EVOW[k]);if(pp)toast(wd.name+' at Lv '+WMAXLV+' + '+pp.n+' = evolution','#ffe27a')}}
+  const wd=weaponDef(k),cur=R.weps.find(x=>x.k===k);toast(wd.name+' Lv '+cur.lv,wd.col);if(cur.lv===3&&!R.evoHint&&(save.cruns||0)<=4){R.evoHint=1;const pp=PASS.find(x=>x.id===EVOW[k]);if(pp)toast(wd.name+' Lv '+WMAXLV+' + '+pp.n+': evolves','#ffe27a')}}
 function giveTW(k){const c=wepChoices();if(c.length)addWeapon(c.includes(k)?k:pick(c))}
 const wepChoices=()=>[...R.weps.filter(w=>w.lv<capLv(w)).map(w=>w.k),...(R.weps.length<wepSlots()?ownedTW().filter(k=>!R.weps.some(w=>w.k===k)):[])];
 const evoReady=()=>Object.keys(EVOW).filter(k=>!R.wevo[k]&&(R.plv[EVOW[k]]||0)>=1&&(R.weps.find(w=>w.k===k)||{lv:0}).lv>=evoLv());
@@ -1247,7 +1247,7 @@ function bossAttack(o){
 function brkAdd(o,v){if(!o||!o.land||o.stun>0||o.inv>0||o.hp<=0)return;o.brk+=v;o.brkHit=R.t;
   if(o.brk>=1){o.brk=1;o.stun=2;o.brkN++;o.brkF=.4;o.sigWind=null;o.rec=0;if(o.lunge){o.y=o.lunge.y0;o.lunge=null;o.ramN=0}
     sx('brk',{wet:.4});sx('brk2',{at:.05});sx('stagger',{at:.15,wet:.5});stinger([0,4,7],.06,.06);hitstop(.12);shake(9);vib([25,40,25]);
-    R.fx.push({ring:1,x:o.x,y:o.y,r:150,l:.4,c:'#ffd23d'});burst(o.x,o.y,'#ffe58a',16,200);tip('brk','Stunned: fire away','#ffd23d')}}
+    R.fx.push({ring:1,x:o.x,y:o.y,r:150,l:.4,c:'#ffd23d'});burst(o.x,o.y,'#ffe58a',16,200);tip('brk','STUNNED','#ffd23d')}}
 // every boss has one move that is only theirs
 function sigAttack(o,a,dm){const def=o.def,yl=o.y+o.h/2,my=laneOf(R.x),others=[0,1,2].filter(l=>l!==my);o.rec=1.6;const p0=o.phase;if(o.remix)o.phase=Math.min(2,o.phase+1);try{sigBody(o,a,dm,def,yl,my,others)}finally{o.phase=p0}}
 function sigBody(o,a,dm,def,yl,my,others){
@@ -1363,7 +1363,7 @@ function damage(o,dmg,pen,quiet){if(o.k==='enemy'&&o.el!=='rally'&&R.rallies&&R.
   else if(o.k==='wall'){SFX.wall();shake(5);for(let i=-2;i<=2;i++)burst(o.x+i*22,o.y,C.stone,4,130,3.4)}
   else if(o.k==='boss'){
     const c=Math.round(12*bTier()*R.secCoin*(1+.25*T('bounty'))*(o.def.coin||1)*(o.dd?3:1)*(R.contract?3:1));R.contract=0;if(R.gear.drums)R.mods.rate*=1.12;R.coins+=c;float(W/2,o.y,'+'+c+' coins',C.gold);
-    if(R.n<=5)R.flags.odds=1;R.bossKills++;R.rerolls++;if(R.wanted){R.wanted=0;R.coins+=120;R.rerolls++;float(W/2,o.y+56,'Bounty: +120 coins, +1 reroll','#ffd76a')}cmdRankUp();float(W/2,o.y+30,'+1 reroll','#8fd18a');stat('boss');if(R.weps.length)R.flags.swboss=1;if(R.elite)R.flags.elite=1;
+    if(R.n<=5)R.flags.odds=1;R.bossKills++;R.rerolls++;if(R.wanted){R.wanted=0;R.coins+=120;R.rerolls++;float(W/2,o.y+56,'Bounty +120','#ffd76a')}cmdRankUp();float(W/2,o.y+30,'+1 reroll','#8fd18a');stat('boss');if(R.weps.length)R.flags.swboss=1;if(R.elite)R.flags.elite=1;
     const cb=save.codex.b[o.id]||(save.codex.b[o.id]={k:0});cb.k++;if(cb.k===1&&TROPHY[o.id]){const tr=TROPHY[o.id];setTimeout(()=>note('Boss trophy: '+tr[2],'New '+COS[tr[0]].t.toLowerCase()+' in Style',iconImg('crown','#ffd23d'),'#ffd23d'),1600)}if(cb.k===3)save.medals++;if(cb.k===1||cb.k===3)note(cb.k===3?'Boss mastered · +1 medal':'Codex updated',o.def.n,portImg('b'+o.id),'#c9d6c4');
     R.hz=[];R.ice=[0,0,0];
     R.boss=null;R.nextBoss=R.t+50;SFX.bossDie();hitstop(.3);shake(16);R.kslow=1.1;vib([40,60,80]);stinger([0,4,7,12],.11,.07);R.fx.push({x:W/2,y:o.y,r:W,l:.25,flash:1});R.fx.push({ring:1,x:o.x,y:o.y,r:300,l:.7,c:'#ffd23d'});for(let i=0;i<24;i++)R.parts&&R.parts.push({x:o.x+rand(-40,40),y:o.y,vx:rand(-160,160),vy:rand(-320,-120),l:rand(.8,1.3),c:C.gold,s:3.5,g:1});for(let i=-3;i<=3;i++)burst(o.x+i*35,o.y,i%2?C.zskinD:'#5a2b2b',10,220,3.5);
@@ -1428,7 +1428,7 @@ function statsScreen(){
 const muteBtn=()=>`<button class="ghost" data-a="settings">${bi('sound','Settings')}</button>`;
 let SETFROM='menu';
 function settingsScreen(){const S=Object.assign({},ST(),{mute:save.mute?1:0}),seg=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button class="ghost${S[key]==v?' on':''}" data-a="set" data-k="${key}:${v}">${l}</button>`).join('')}</div>`,row=(l,c)=>`<div class="setrow"><span>${l}</span>${c}</div>`;
-  show(`<h2>Settings</h2>${row('Sound',seg('mute',[[0,'On'],[1,'Off']]))}${row('Music',`<input type="range" min="0" max="100" value="${Math.round(S.mus*100)}" data-set="mus">`)}${row('Effects',`<input type="range" min="0" max="100" value="${Math.round(S.sfx*100)}" data-set="sfx">`)}${row('Screen shake',seg('shake',[[1,'Full'],[.5,'Low'],[0,'Off']]))}${row('Flashes',seg('flash',[[1,'Full'],[0,'Reduced']]))}${'vibrate' in navigator?row('Vibration',seg('hap',[[1,'On'],[0,'Off']])):''}<h3>Assist</h3><p class="hint">Make it yours. Nothing is locked or marked down.</p>${row('Tougher squad',seg('assist',[[0,'Off'],[1,'On']]))}${row('Game speed',seg('speed',[[1,'100%'],[.85,'85%'],[.7,'70%']]))}<button class="big" data-a="setback">Back</button>`)}
+  show(`<h2>Settings</h2>${row('Sound',seg('mute',[[0,'On'],[1,'Off']]))}${row('Music',`<input type="range" min="0" max="100" value="${Math.round(S.mus*100)}" data-set="mus">`)}${row('Effects',`<input type="range" min="0" max="100" value="${Math.round(S.sfx*100)}" data-set="sfx">`)}${row('Screen shake',seg('shake',[[1,'Full'],[.5,'Low'],[0,'Off']]))}${row('Flashes',seg('flash',[[1,'Full'],[0,'Reduced']]))}${'vibrate' in navigator?row('Vibration',seg('hap',[[1,'On'],[0,'Off']])):''}<h3>Assist</h3><p class="hint">Cosmetics.</p>${row('Tougher squad',seg('assist',[[0,'Off'],[1,'On']]))}${row('Game speed',seg('speed',[[1,'100%'],[.85,'85%'],[.7,'70%']]))}<button class="big" data-a="setback">Back</button>`)}
 function resume(){state='play';if(R&&AC)musicFor(R.regId);ov.hidden=true;skillBtn.hidden=!save.skill||!!(R&&R.noSkill);pauseBtn.hidden=false}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==='play')pauseRun();else checkpoint();if(AC&&AC.suspend)AC.suspend()}else if(AC&&AC.resume)AC.resume()});
 addEventListener('pagehide',checkpoint);
@@ -1460,7 +1460,7 @@ function update(dt){
   if(keys.ArrowLeft||keys.a)R.tx-=280*dt;if(keys.ArrowRight||keys.d)R.tx+=280*dt;
   const cr=crowdR(R.n);R.tx=clamp(R.tx,cr,W-cr);
   const slide=R.sector.ice||R.ice[laneOf(R.x)]>0;R.x+=(R.tx-R.x)*Math.min(1,dt*(slide?2.6:14)*(R.gear.boots?1.4:1));
-  R.rallies=R.objs.filter(z=>z.el==='rally'&&!z.dead);if(R.rallies.length&&!R.rallyTip){R.rallyTip=1;toast('Rallying zombie: its pack shrugs off hits. Kill it first','#ffd98a')}
+  R.rallies=R.objs.filter(z=>z.el==='rally'&&!z.dead);if(R.rallies.length&&!R.rallyTip){R.rallyTip=1;toast('Rallying: shields its pack','#ffd98a')}
   if((R.cntT=(R.cntT||0)-dt)<=0){R.cntT=.25;let b=0,c=0;for(const z of R.objs)if(z.k==='enemy'&&!z.dead&&z.y>-10){if(z.burn)b++;if(z.chill>0)c++}R.burnN=b;R.chillN=c}
   if(R.sector.flood){R.fl=R.fl||{lane:ri(3),t:9,warn:0};const F=R.fl;F.t-=dt;
     if(F.next==null&&F.t<2.5){F.next=pick([0,1,2].filter(l=>l!==F.lane));if(thr('tide',500))noise(.8,.05,500,{type:'lowpass'})}
@@ -1479,9 +1479,9 @@ function update(dt){
     D.m=D.st==='build'?.95+.3*Math.min(1,D.t/D.dur):D.st==='peak'?1.1:.55}
   // first-time hints: one line, once ever, only for newer players
   if((R.tipT=(R.tipT||0)-dt)<=0){R.tipT=.5;if(R.tipQ&&R.tipQ.length&&!R.toasts.some(t=>t.tip))R.toasts.push(R.tipQ.shift());for(const o of R.objs){if(o.y<30||o.y>Hl*.45)continue;
-    if(o.k==='gate')tip(o.val<0?'gneg':'gpos',o.val<0?'Shoot red gates down, or they take soldiers':o.mult?'Shoot purple gates open to multiply':'Shoot blue gates open for soldiers',o.val<0?'#ffb0b2':'#9cc0ff');
+    if(o.k==='gate')tip(o.val<0?'gneg':'gpos',o.val<0?'Red gate: shoot it down':o.mult?'Purple gate: shoot to multiply':'Blue gate: shoot for soldiers',o.val<0?'#ffb0b2':'#9cc0ff');
     else if(o.k==='crate')tip('crate','Shoot crates for XP',C.mint);else if(o.k==='barrel')tip('barrel','Barrels explode','#ffb020');else if(o.k==='wall')tip('wall','Walls block the lane','#d8d0c0')}
-    if(R.hz.some(h=>h.k==='slam'))tip('slam','Red lane: move!','#ffb0b2');if(R.boss&&R.boss.y>40)tip('wp','Stand under the gold spot: triple damage','#ffd23d')}
+    if(R.hz.some(h=>h.k==='slam'))tip('slam','Red lane: move!','#ffb0b2');if(R.boss&&R.boss.y>40)tip('wp','Gold spot: triple damage','#ffd23d')}
   // things that stay behind for a while: blood, scorch marks, brass
   if(R.decals){for(const q of R.decals){q.y+=R.speed*dt;q.t+=dt}if(R.decals.length&&(R.decals[0].t>9||R.decals.length>70))R.decals=R.decals.filter((q,i)=>q.t<9&&q.y<Hl+30&&i>=R.decals.length-70)}
   if(R.cas){for(const c of R.cas){c.vy+=520*dt;c.x+=c.vx*dt;c.y+=(c.vy+R.speed)*dt;c.l-=dt}if(R.cas.length)R.cas=R.cas.filter(c=>c.l>0)}
@@ -1608,7 +1608,7 @@ function update(dt){
           if(ex*ex+ey*ey<r*r&&!rel('demol')&&!R.mods.safeBoom){const l=Math.round((o.big?8:6)*(1+.1*bTierS())*(1-.08*T('eng')));loss(l,'wall');R.hurt=.3;shake(8)}continue}}}
     if(o.k==='egg'){if((o.hatch-=dt)<=0||o.y>sy-150){o.dead=true;for(let i=0;i<4;i++)spawnZ('swarmer',o.x+rand(-14,14),o.y+rand(-8,8),false);burst(o.x,o.y,'#f0e6c8',10,120)}continue}
     if(o.k==='tag'){if(dx*dx+dy*dy<(cr+6)**2){o.dead=true;save.medals++;persist();note('Rare find: Golden Dog Tag','+1 medal',iconImg('crown','#ffd23d'),'#ffd23d');SFX.crate();hitstop(.08);burst(o.x,o.y,'#ffd23d',24,180)}continue}
-    if(o.k==='chest'||o.k==='cart'){if(state==='play'&&dx*dx+dy*dy<(cr+4)**2){o.dead=true;if(o.k==='chest'){SFX.crate();perkPick('Elite chest')}else if(cheapest()>R.coins+(R.chest||0)){toast(cheapest()>=1e9?'Merchant: sold out':'Merchant: cheapest is ● '+cheapest()+' · keep collecting','#ffd76a')}else shopScreen()}continue}
+    if(o.k==='chest'||o.k==='cart'){if(state==='play'&&dx*dx+dy*dy<(cr+4)**2){o.dead=true;if(o.k==='chest'){SFX.crate();perkPick('Elite chest')}else if(cheapest()>R.coins+(R.chest||0)){toast(cheapest()>=1e9?'Merchant sold out':'Merchant: need ● '+cheapest(),'#ffd76a')}else shopScreen()}continue}
     if(o.k==='wire'||o.k==='toxic'){if(touch){loss((o.k==='wire'?5*R.mods.wire*(1-.08*T('eng')):3.5)*dt,o.k);if(Math.random()<.2)burst(R.x+rand(-cr,cr),sy,o.k==='wire'?'#c9c9c9':'#9fe05a',1,60)}continue}
     if(touch){
       o.dead=true;R.combo=0;R.comboTier=0;
@@ -1635,7 +1635,7 @@ function update(dt){
   if(R.dead){for(const d of R.dead){d.t+=dt;d.y+=R.speed*dt}if(R.dead.length&&R.dead[0].t>2.2)R.dead=R.dead.filter(d=>d.t<2.2)}
   // squads above the limit (from gates) fade back down, faster the further over they are
   if(R.n>overN())R.n=overN();
-  if(R.n>capN()){if(!R.flags.over){R.flags.over=1;toast('Over the limit! Extra soldiers fade back down',C.gold)}R.ovAcc=(R.ovAcc||0)+((R.n-capN())*.13+.6)*dt;while(R.ovAcc>=1&&R.n>capN()){R.n--;R.ovAcc--}}else R.ovAcc=0;
+  if(R.n>capN()){if(!R.flags.over){R.flags.over=1;toast('Over limit',C.gold)}R.ovAcc=(R.ovAcc||0)+((R.n-capN())*.13+.6)*dt;while(R.ovAcc>=1&&R.n>capN()){R.n--;R.ovAcc--}}else R.ovAcc=0;
   if(R.n<=0){if(R.mods.wind){R.mods.wind=0;R.n=15;R.shield=2;toast('Second Wind!',C.gold);SFX.skill();shake(8)}else if(R.mods.phoenix){R.mods.phoenix=0;R.n=capN();R.phoenixUsed=1;R.noRecruit=0;R.shield=2;toast('Phoenix Feather!','#ffb020');SFX.skill();shake(8)}else if(state==='perk'){R.n=0;SFX.over();gameOver()}else if(state==='play'&&!R.dieT){R.n=0;SFX.over();shake(14);R.dieT=1.4;R.hurt=1;float(R.x,sqY()-50,'OVERRUN','#ff5a4a')}}
   if(R.campT>0&&state==='play'&&!R.dieT&&(R.campT-=dt)<=0){R.campT=0;relicScreen();return}
   if(R.winT>0&&state==='play'&&!R.dieT&&(R.winT-=dt)<=0){R.winT=0;stageClear();return}
@@ -2371,7 +2371,7 @@ const FL={
   'h:aust':'Clause 4. Gus is unavailable at this time.','h:norr':'Clause 5. All decisions are final.','h:tyrant':'Clause 6. Bosses get seconds.',
   'h:fragile':'Clause 7. Bring more bandages.','h:black':'Clause 8. Lights out.'
 };
-const fl=k=>FL[k]?`<i class="fl flav">${FL[k]}</i>`:'';
+const fl=k=>'';
 const hl=t=>String(t).replace(/(^|[\s(·])((?:[+−-]|×)?\d+(?:\.\d+)?(?:%|×|s\b)?)/g,'$1<b class="num">$2</b>');
 // ---------- illustrated scenes: drawn once with the game's own renderers, cached as images ----------
 const SCN={};
@@ -2468,7 +2468,7 @@ function menu(){musicFor('menu');
   ${recovered?`<p class="gain">+${recovered} XP recovered from your unfinished run</p>`:''}
   <button class="carrot" data-a="map">${icon('map','#ffc83d')}<span><em class="rar" style="--rc:#ffc83d">Campaign</em><b>${bestStage()>=0?'Furthest: '+REG[CLV[bestStage()].r].n+' '+(CLV[bestStage()].s+1):'The road starts at the Outskirts'}</b><small>${libCount()} / 8 regions liberated · ${save.cwins||0} wins</small><div class="prog"><i style="width:${(bestStage()+1)/CLV.length*100}%"></i></div></span></button>
   <div class="duo"><button class="big gold" data-a="camprun">${bi('play','New run')}</button>${endlessOpen()?`<button class="big" data-a="play">${bi('play',heatVal()?'Heat '+heatVal():'Endless')}</button>`:`<button class="big" disabled title="Liberate 2 regions">${bi('play','Endless')}</button>`}</div>
-  ${endlessOpen()?(()=>{const D=daily(),dr=dailyRec();return `<button class="carrot" data-a="daily">${icon('flag','#7fd6ff')}<span><em class="rar" style="--rc:#7fd6ff">Daily orders</em><b>${D.tw.n}</b><small>${D.tw.d}</small><small>${CMDS[D.c].n} leads</small><small>Today's dangers: ${D.heat.map(x=>x.d.charAt(0).toLowerCase()+x.d.slice(1)).join(', ')}</small><small style="color:#ffd76a">${dr.tries?'Best today: '+dr.best+' m':'First try today pays a medal'}</small></span></button>`})():'<p class="hint">Endless unlocks after you liberate 2 regions.</p>'}
+  ${endlessOpen()?(()=>{const D=daily(),dr=dailyRec();return `<button class="carrot" data-a="daily">${icon('flag','#7fd6ff')}<span><em class="rar" style="--rc:#7fd6ff">Daily orders</em><b>${D.tw.n}</b><small>${D.tw.d}</small><small>${CMDS[D.c].n} leads</small><small>Today's dangers: ${D.heat.map(x=>x.d.charAt(0).toLowerCase()+x.d.slice(1)).join(', ')}</small><small style="color:#ffd76a">${dr.tries?'Best today: '+dr.best+' m':'First try: +1 medal'}</small></span></button>`})():'<p class="hint">Endless unlocks after you liberate 2 regions.</p>'}
   <div class="duo"><button class="${ptsLeft()>0?'':'ghost'}" data-a="store">${bi('perk','Skill Tree')}${ptsLeft()>0?`<span class="badge">${ptsLeft()}</span>`:''}</button><button class="ghost" data-a="cmds">${bi('squad','Commander: '+CMDS[save.cmd].n)}${save.newCmd?'<span class="badge">new</span>':''}</button></div>
   <div class="duo"><button class="ghost" data-a="codex">${bi('book','Codex')}</button><button class="ghost" data-a="style">${bi('shirt','Style')}</button></div>
   <div class="duo">${heatOpen()?`<button class="ghost" data-a="heat">${bi('fire','Heat '+heatVal())}</button>`:''}${muteBtn()}</div>
@@ -2484,7 +2484,7 @@ function mapScreen(){
   const path=CLV.map((l,i)=>{const p=pt(i);return `${i?'L':'M'}${p.x*3.3} ${p.y}`}).join(' ');
   const nodes=CLV.map((l,i)=>{const p=pt(i),st=save.cstars[i]||0,open=i<=bestStage()+1,boss=l.s===2;
     return `<button class="node${boss?' boss':''}${i===cur?' cur':''}${open?'':' lock'}" style="left:${p.x}%;top:${p.y}px" data-a="lvl" data-k="${i}" ${open?'':'disabled'} aria-label="Stage ${i+1}">${boss?(save.codex.b[l.boss]&&PORT['b'+l.boss]?`<img src="${PORT['b'+l.boss]}" alt="">`:'<svg viewBox="0 0 24 24">'+SVG.crown+'</svg>'):l.s+1}</button>`}).join('');
-  show(`<h2>Campaign</h2><p class="sub">One run, 24 stages. Your squad and everything it carries goes from stage to stage. Fall, and you start over from the Outskirts.</p>
+  show(`<h2>Campaign</h2><p class="sub">24 stages in one run. Lose your squad and start over.</p>
   <button class="big" data-a="camprun">${bi('play','Start a run')}</button><p class="hint">Furthest: ${bestStage()>=0?REG[CLV[bestStage()].r].n+' '+(CLV[bestStage()].s+1):'not started'} · Runs ${save.cruns||0} · Wins ${save.cwins||0}${heatOpen()?' · Heat '+heatVal()+' selected · Best win: '+(save.hwin==null?'none':'Heat '+save.hwin):''} · Every first clear gives a skill point</p>
   <div class="cmap" style="height:${H}px;background-image:url(${art})">${bands}${nodes}</div>
   <button class="ghost" data-a="menu">Back</button>`);
@@ -2526,7 +2526,7 @@ function campaignWon(){musicStop();
   save.medals+=T('hpay')*hv;if(hv>prev){for(const t in HEATWIN){if(+t>prev&&+t<=hv){const r=HEATWIN[t];save.medals+=r.m;unl.push('Heat '+t+' reward: +'+r.m+' medals');if(r.w)unl.push('New weapon: '+WNAME[r.w]);if(r.c&&!save.cmds[r.c]){save.cmds[r.c]=1;unl.push('New commander: '+CMDS[r.c].n)}}}save.hwin=hv}
   save.hwinC=save.hwinC||{};save.hwinC[hv]=(save.hwinC[hv]||0)+1;{const hc=save.hwinCmd||(save.hwinCmd={}),pb=hc[R.cmd]==null?-1:hc[R.cmd];for(const t of [4,8,11])if(hv>=t&&pb<t){save.medals+=3;unl.push(CMDS[R.cmd].n+' won at Heat '+t+': +3 medals')}hc[R.cmd]=Math.max(pb,hv)}save.heatBest=Math.max(save.heatBest||0,hv);checkAch();
   const xp=runEarnings()+500;save.xp+=xp;save.pending=null;recovered=0;const rw=rankRewards();persist();SFX.bossDie();
-  setTimeout(()=>show(`<h1>Victory</h1><p class="sub">Every region on the road is free. The squad walked all the way to Frostbite and back.</p>
+  setTimeout(()=>show(`<h1>Victory</h1><p class="sub">All regions liberated.</p>
   <div class="stats"><span>${R.kills} kills</span><span>Level ${R.lvl}</span><span>${R.n} soldiers left</span></div>
   <p class="gain">+${xp} XP · +10 medals${hv?' · Heat '+hv:''}</p>${unl.length?`<p class="sub" style="color:#ffd76a">${unl.join('<br>')}</p>`:''}${rw.length?`<p class="sub">${rw.join('<br>')}</p>`:''}
   <button class="big" data-a="camprun">${bi('play','New run')}</button><button class="ghost" data-a="menu">Menu</button>`),500);
@@ -2534,7 +2534,7 @@ function campaignWon(){musicStop();
 const nextHeatTxt=()=>{const p=save.hwin==null?-1:save.hwin,t=Object.keys(HEATWIN).map(Number).find(x=>x>p);if(t==null)return 'Every Heat reward claimed.';const r=HEATWIN[t];return 'Win at Heat '+t+' for +'+r.m+' medals'+(r.w?', the '+WNAME[r.w]:'')+(r.c?' and the '+CMDS[r.c].n:'')+'.'};
 function heatScreen(){
   state='heat';
-  if(!heatOpen()){show(`<h2>Heat</h2><p class="sub">Liberate 4 regions to unlock Heat.</p><p class="hint">Heat adds optional modifiers that make runs harder and pay more.</p><button class="ghost" data-a="menu">Back</button>`);return}
+  if(!heatOpen()){show(`<h2>Heat</h2><p class="sub">Liberate 4 regions to unlock Heat.</p><p class="hint">Harder runs, bigger rewards.</p><button class="ghost" data-a="menu">Back</button>`);return}
   const v=heatVal();
   show(`<h2>Heat</h2><p class="heatv">${v}</p><p class="sub">+${8*v}% coins · +${15*v}% XP · Best cleared: ${save.heatBest}</p>
   <div class="rows">${HEAT.map(h=>`<div class="row${save.heatSel[h.id]?' on':''}">${icon(HEATIC[h.id],save.heatSel[h.id]?'#ff8a4d':'#6f776d')}<div class="txt"><b>${h.n} · +${h.p}</b><span>${hl(h.d)}</span>${fl('h:'+h.id)}</div><button class="${save.heatSel[h.id]?'':'ghost'}" data-a="htog" data-k="${h.id}">${save.heatSel[h.id]?'On':'Off'}</button></div>`).join('')}</div>
@@ -2546,7 +2546,7 @@ function cmdScreen(){
     const own=save.cmds[k],sel=save.cmd===k,rg=Object.keys(CMD_UNLOCK).find(x=>CMD_UNLOCK[x]===k),ac=ACHV.find(a=>a.id===CMD_ACH[k]);
     const how=rg?'Liberate '+REG[rg].n:CMD_HEAT[k]!=null?unlockTxt('h'+CMD_HEAT[k]):ac?'Achievement: '+ac.n+'. '+ac.d:'';
     const btn=own?(sel?'<button disabled>Leading</button>':`<button class="ghost" data-a="cmdsel" data-k="${k}">Select</button>`):'<span class="st">Locked</span>';
-    return `<div class="row${sel?' on':''}${own?'':' locked'}">${PORT['c'+k]?`<img class="face${own?'':' pt sil'}" src="${PORT['c'+k]}" alt="">`:icon(c.ic,own?c.col:'#6f776d')}<div class="txt"><b>${c.n}</b><span class="stw"><svg viewBox="0 0 24 24">${SVG[c.w==='?'?'dice':c.w]}</svg>Starts with ${c.w==='?'?'a random weapon':WNAME[c.w]}</span><span class="good">▲ ${hl(c.up)}</span><span class="grow">Every boss: ${hl(CRANK[k].g)}</span>${own&&save.hwinCmd&&save.hwinCmd[k]!=null?`<span class="st">Best win: Heat ${save.hwinCmd[k]}${save.hwinCmd[k]<11?' · next medals at Heat '+[4,8,11].find(t=>t>save.hwinCmd[k]):''}</span>`:''}${c.dn?`<span class="bad">▼ ${hl(c.dn)}</span>`:''}<i class="fl">${c.fl}</i>${own?'':`<span class="st">${how}</span>`}</div>${btn}</div>`}).join('')}</div>
+    return `<div class="row${sel?' on':''}${own?'':' locked'}">${PORT['c'+k]?`<img class="face${own?'':' pt sil'}" src="${PORT['c'+k]}" alt="">`:icon(c.ic,own?c.col:'#6f776d')}<div class="txt"><b>${c.n}</b><span class="stw"><svg viewBox="0 0 24 24">${SVG[c.w==='?'?'dice':c.w]}</svg>Starts with ${c.w==='?'?'a random weapon':WNAME[c.w]}</span><span class="good">▲ ${hl(c.up)}</span><span class="grow">Every boss: ${hl(CRANK[k].g)}</span>${own&&save.hwinCmd&&save.hwinCmd[k]!=null?`<span class="st">Best win: Heat ${save.hwinCmd[k]}${save.hwinCmd[k]<11?' · next medals at Heat '+[4,8,11].find(t=>t>save.hwinCmd[k]):''}</span>`:''}${c.dn?`<span class="bad">▼ ${hl(c.dn)}</span>`:''}${own?'':`<span class="st">${how}</span>`}</div>${btn}</div>`}).join('')}</div>
   <button class="ghost" data-a="menu">Back</button>`);
 }
 function styleScreen(){
@@ -2608,7 +2608,7 @@ function codex(){
       return `<div class="row">${pic(PORT['b'+id],false,true)}<div class="txt"><b>${b.n}${c.k>=3?'<span class="tag">Mastered</span>':''}</b><span>${b.d}</span><span class="st">Signature: ${ATK[SIGOF[id]]} · Attacks: ${[...new Set(b.atk)].map(a=>ATK[a]).join(', ')}${b.armor?' · Armored':''}</span><span>Guards ${REG[reg].n} · Defeated ${c.k}×</span>${more}</div><span></span></div>`}).join('');
   }else if(codexTab==='a'){
     count=`${ACHV.filter(a=>save.ach[a.id]).length} / ${ACHV.length} achievements`;
-    rows=ACHV.map(a=>{const ok=save.ach[a.id];return `<div class="row${ok?' on':' locked'}">${icon('crown',ok?'#ffc531':'#6f776d')}<div class="txt"><b>${a.n}</b><span>${hl(a.d)}</span><i class="fl">${a.fl}</i><span class="st">Reward: ${a.cmd?'Commander '+CMDS[a.cmd].n:a.m+' medals'}</span></div><span></span></div>`}).join('');
+    rows=ACHV.map(a=>{const ok=save.ach[a.id];return `<div class="row${ok?' on':' locked'}">${icon('crown',ok?'#ffc531':'#6f776d')}<div class="txt"><b>${a.n}</b><span>${hl(a.d)}</span><span class="st">Reward: ${a.cmd?'Commander '+CMDS[a.cmd].n:a.m+' medals'}</span></div><span></span></div>`}).join('');
   }else{
     const ids=Object.keys(REG),seen=ids.filter(i=>crg[i]).length;count=`${seen} / ${ids.length} discovered`;
     rows=ids.map(id=>{const c=crg[id],r=REG[id];
@@ -2648,7 +2648,7 @@ function rollCards(){
 function perkPick(title){if(R&&R.dieT>0)return;state='perk';SFX.lvl();R.pickN=(R.pickN||0)+1;skillBtn.hidden=pauseBtn.hidden=true;pickCtx={title};cards=rollCards();renderPerks()}
 function cardHTML(c,i){
   const B=(col,ic,tag,name,desc,extra='',f='')=>`<button class="perk" style="--rc:${col}" data-a="perk" data-k="${i}">${icon(ic,col)}<span><em class="rar">${tag}</em>${name}<small>${hl(desc)}</small>${extra}${f}</span></button>`;
-  if(c.evo){const e=EVO2[c.evo].a;return B('#ffb020',c.evo,'★ Evolution',WNAME[c.evo]+' → '+e.name,e.d,'<small class="combo">Then levels on to Lv 10</small>',fl('e:'+c.evo)).replace('class="perk"','class="perk evo"')}
+  if(c.evo){const e=EVO2[c.evo].a;return B('#ffb020',c.evo,'★ Evolution',WNAME[c.evo]+' → '+e.name,e.d,'',fl('e:'+c.evo)).replace('class="perk"','class="perk evo"')}
   if(c.w){const cur=R.weps.find(x=>x.k===c.w),wd=weaponDef(c.w),lv=cur?cur.lv:0,pp=PASS.find(x=>x.id===EVOW[c.w]);
     if(cur&&lv>=WMAXLV)return B('#ffb020',c.w,'Overcharge '+(lv-WMAXLV+1)+'/'+(OVLV-WMAXLV),wd.name,`Damage ×${(1+.2*(lv-1)).toFixed(1)} → ×${(1+.2*lv).toFixed(1)}`,'<small class="combo">Only evolved weapons can overcharge</small>');
     return B(wd.col,c.w,(cur?'Weapon ':'New weapon ')+pips(lv+1),wd.name,cur?`Damage ×${(1+.2*(lv-1)).toFixed(1)} → ×${(1+.2*lv).toFixed(1)}`:wd.d,`<small class="combo">Evolves with ${pp.n}</small>`,cur?'':fl('w:'+c.w))}
@@ -2683,10 +2683,10 @@ function forkScreen(){
   ${R.campGain?`<p class="gain">+${R.campGain} coins from the road</p>`:''}${R.campInt?`<p class="gain">+${R.campInt} coins from interest and investments</p>`:''}
   ${evtHTML()}
   <h3>Intelligence</h3>${R.cl!=null?(CLV[R.cl+1]?`<div class="rows">${intel(CLV[R.cl+1].r,CLV[R.cl+1].boss,false,CLV[R.cl+1].s)}</div>`:''):`<div class="rows">${intel(F.a,REG[F.a].boss,F.elite==='a')}${intel(F.b,REG[F.b].boss,F.elite==='b')}</div>`}
-  <h3>Recruits</h3><div class="row">${icon('squad','#7fb2ff')}<div class="txt"><b>${rn>0?'Recruit '+rn+(rn===1?' soldier':' soldiers'):'Expand the barracks'}</b><span>${R.noRecruit?'The Phoenix Feather forbids it until it burns':rn<=0?'Squad is full: +5 squad limit, filled with fresh recruits':'Price rises with every hire this run'}</span><i class="fl">"Volunteers, mostly. One of 'em's my nephew, so go easy."</i></div><button data-a="recruit" ${R.noRecruit||wallet<rc?'disabled':''}>● ${rc}</button></div>
-  <div class="row">${icon('swords','#ff9a5c')}<div class="txt"><b>Live-fire drill</b><span>${R.drilled?'Done at this camp':`Lose ${drillCost()} soldiers, gain an upgrade pick`}</span><i class="fl">"Real bullets. It's the only way they learn."</i></div><button data-a="drill" ${R.drilled||R.n<=drillCost()+3?'disabled':''}>−${drillCost()}</button></div>
-  ${R.hm.aust?'':`<h3>Gus's wagon</h3><div class="rows">${R.shop.stock.map(shopRow).join('')}</div><button class="ghost" data-a="restock" ${wallet<restockCost()?'disabled':''}>Restock · ● ${restockCost()}</button>`}
-  ${(save.cruns||0)<=2?`<details class="more" ${R.armOpen?'open':''}><summary>Armory: training that lasts this run</summary><div class="rows">${ARMORY.map(armRow).join('')}</div></details>`:`<h3>Armory</h3><div class="rows">${ARMORY.map(armRow).join('')}</div>`}
+  <h3>Recruits</h3><div class="row">${icon('squad','#7fb2ff')}<div class="txt"><b>${rn>0?'Recruit '+rn+(rn===1?' soldier':' soldiers'):'Expand the barracks'}</b><span>${R.noRecruit?'Locked by Phoenix Feather':rn<=0?'Full: +5 squad limit, filled':'Price rises each hire'}</span></div><button data-a="recruit" ${R.noRecruit||wallet<rc?'disabled':''}>● ${rc}</button></div>
+  <div class="row">${icon('swords','#ff9a5c')}<div class="txt"><b>Live-fire drill</b><span>${R.drilled?'Done at this camp':`Lose ${drillCost()} soldiers, gain an upgrade pick`}</span></div><button data-a="drill" ${R.drilled||R.n<=drillCost()+3?'disabled':''}>−${drillCost()}</button></div>
+  ${R.hm.aust?'':`<h3>Merchant</h3><div class="rows">${R.shop.stock.map(shopRow).join('')}</div><button class="ghost" data-a="restock" ${wallet<restockCost()?'disabled':''}>Restock · ● ${restockCost()}</button>`}
+  ${(save.cruns||0)<=2?`<details class="more" ${R.armOpen?'open':''}><summary>Armory</summary><div class="rows">${ARMORY.map(armRow).join('')}</div></details>`:`<h3>Armory</h3><div class="rows">${ARMORY.map(armRow).join('')}</div>`}
   ${R.cl!=null?`<button class="big" data-a="nextstage">${bi('play','March on')}<small class="to">to ${REG[CLV[R.cl+1].r].n}</small></button>`:`<h3>Choose your road</h3><div class="rows">${road('a')}${road('b')}</div>`}`);
 }
 // intelligence: what waits on the next stage or road, shown in camp instead of announced mid-run
@@ -2695,7 +2695,7 @@ function intel(rid,bossId,elite,stg){const g=REG[rid],known=save.codex.r[rid],zt
   const key=zt.find(([z])=>z!=='walker'&&z!=='runner'),kz=key?ZT[key[0]]:null,b=bossId&&BOSS[bossId],bk=!!b;
   if(!PORT.zwalker)makePortraits();const faces=zt.slice(0,5).map(([z])=>PORT['z'+z]?`<img class="zf" src="${PORT['z'+z]}" alt="${ZT[z].n}" title="${ZT[z].n}">`:'').join('');
   const tip=b&&bk&&b.tip&&stg===2?b.tip:kz?kz.n+': '+kz.tip:'';
-  return `<div class="row">${icon('map',known?'#9cc0ff':'#ffd76a')}<div class="txt"><b>${g.n}${stg!=null?' · Stage '+(stg+1):''}${known?'':' · New region'}${elite?' · Elite':''}</b>${faces?`<div class="zfs">${faces}</div>`:`<span>${foes}</span>`}<span>${g.haz==='None'?'No hazard':'Hazard: '+g.haz}${b?' · Boss: '+(bk?b.n+(SIGOF[bossId]?' ('+ATK[SIGOF[bossId]]+(R.hm.extreme&&EXM[bossId]?' + '+ATK[EXM[bossId]]:'')+')':''):'unknown'):''}</span>${tip?`<i class="fl">${tip}</i>`:''}</div></div>`}
+  return `<div class="row">${icon('map',known?'#9cc0ff':'#ffd76a')}<div class="txt"><b>${g.n}${stg!=null?' · Stage '+(stg+1):''}${known?'':' · New region'}${elite?' · Elite':''}</b>${faces?`<div class="zfs">${faces}</div>`:`<span>${foes}</span>`}<span>${g.haz==='None'?'No hazard':'Hazard: '+g.haz}${b?' · Boss: '+(bk?b.n+(SIGOF[bossId]?' ('+ATK[SIGOF[bossId]]+(R.hm.extreme&&EXM[bossId]?' + '+ATK[EXM[bossId]]:'')+')':''):'unknown'):''}</span>${tip?`<span>${tip}</span>`:''}</div></div>`}
 function buffState(){const L=[],s=R.stillT||0;
   if(rel('steady'))L.push({id:'dug',ic:'shield',c:'#ffd23d',p:Math.min(1,s/3),on:s>=3,msg:'Dug in +60% dmg'});
   if(R.weps.some(w=>w.k==='minigun'&&!(R.wevo&&R.wevo.minigun)))L.push({id:'spin',ic:'minigun',c:'#ffd23d',p:Math.min(1,s/2.5),on:s>=2.5,msg:null});
@@ -2788,45 +2788,45 @@ const relRar=x=>x.leg?['Legendary relic','#ff7ad9']:x.syn&&x.syn.includes(' ')?[
 const drillCost=()=>Math.max(5,Math.ceil(capN()*(.22+.08*(R.drillN||0))));
 // roadside encounters at camp: a small risk/reward decision, Slay-the-Spire style. ok() hides a choice you can't take
 const EVENTS=[
- {id:'armory',ic:'chest',n:'Abandoned armory',d:'A gun locker behind a collapsed wall. Prying it open will take a few of your people.',c:[
-   {t:'Pry it open',s:()=>`Lose ${Math.ceil(R.n*.2)} soldiers, +1 level to a random weapon`,ok:()=>R.n>6&&R.weps.some(w=>w.lv<capLv(w)),f:()=>{R.n-=Math.ceil(R.n*.2);const w=pick(R.weps.filter(w=>w.lv<capLv(w)));w.lv++;return weaponDef(w.k).name+' is now level '+w.lv}},
-   {t:'Leave it',s:()=>'Nothing happens',f:()=>'You march past'}]},
- {id:'strag',ic:'squad',n:'Stragglers',d:'Survivors flag you down. They need food more than you need coins.',c:[
-   {t:'Take them in',s:()=>`+${Math.max(8,Math.ceil(R.n*.15))} soldiers, −40 coins`,ok:()=>wallet()>=40,f:()=>{pay(40);const g=Math.max(8,Math.ceil(R.n*.15));R.n+=g;return g+' new soldiers'}},
-   {t:'Share supplies',s:()=>'−25 coins, +1 card reroll',ok:()=>wallet()>=25,f:()=>{pay(25);R.rerolls=(R.rerolls||0)+1;return 'They leave you a lucky charm: +1 reroll'}},
-   {t:'Move on',s:()=>'Nothing happens',f:()=>'You keep walking'}]},
- {id:'dice',ic:'dice',n:'Dice in the ruins',d:'Three soldiers are running a game behind the truck.',c:[
-   {t:'Bet 50 coins',s:()=>'Half the time you win 110',ok:()=>wallet()>=50,f:()=>{pay(50);if(Math.random()<.5){R.coins+=110;return 'Won 110 coins'}return 'Lost the bet'}},
-   {t:'Break it up',s:()=>'Nothing happens',f:()=>'Back to work'}]},
- {id:'curse',ic:'relic',n:'Glowing crate',d:'Something inside hums. The zombies seem drawn to it.',c:[
-   {t:'Open it',s:()=>'A random rare relic, but zombies have 10% more health for the rest of the run',ok:()=>RELICS.some(x=>x.syn&&!x.syn.includes(' ')&&relOpen(x)&&!R.relics.includes(x.id)),f:()=>{const r=pick(RELICS.filter(x=>x.syn&&!x.syn.includes(' ')&&relOpen(x)&&!R.relics.includes(x.id)));R.relics.push(r.id);if(r.f)r.f(R.mods,R);R.mods.zhp*=1.1;return 'Found '+r.n}},
-   {t:'Bury it',s:()=>'Nothing happens',f:()=>'Probably for the best'}]},
- {id:'fuel',ic:'fire',n:'Fuel depot',d:'Full tanks, and the noise of the pumps would carry for miles.',c:[
-   {t:'Fill up',s:()=>'An extra upgrade pick, but zombies move 8% faster for the rest of the run',f:()=>{R.mods.zsp*=1.08;R.evtPick=1;return 'Tanks full'}},
-   {t:'Siphon quietly',s:()=>'+30 coins',f:()=>{R.coins+=30;return '+30 coins'}}]},
- {id:'hosp',ic:'heart',n:'Field hospital',d:'Cots, bandages, and a medic who won\'t stop talking.',c:[
-   {t:'Rest here',s:()=>'Refill the squad to its limit',ok:()=>R.n<capN(),f:()=>{R.n=capN();return 'Squad back to full strength'}},
+ {id:'armory',ic:'chest',n:'Gun locker',d:'Behind a collapsed wall. Prying it open costs soldiers.',c:[
+   {t:'Pry it open',s:()=>`−${Math.ceil(R.n*.2)} soldiers · +1 level to a random weapon`,ok:()=>R.n>6&&R.weps.some(w=>w.lv<capLv(w)),f:()=>{R.n-=Math.ceil(R.n*.2);const w=pick(R.weps.filter(w=>w.lv<capLv(w)));w.lv++;return weaponDef(w.k).name+' Lv '+w.lv}},
+   {t:'Leave it',s:()=>'Nothing',f:()=>'Skipped'}]},
+ {id:'strag',ic:'squad',n:'Stragglers',d:'Survivors on the road. They want food.',c:[
+   {t:'Take them in',s:()=>`+${Math.max(8,Math.ceil(R.n*.15))} soldiers · −40 coins`,ok:()=>wallet()>=40,f:()=>{pay(40);const g=Math.max(8,Math.ceil(R.n*.15));R.n+=g;return '+'+g+' soldiers'}},
+   {t:'Share supplies',s:()=>'−25 coins · +1 reroll',ok:()=>wallet()>=25,f:()=>{pay(25);R.rerolls=(R.rerolls||0)+1;return '+1 reroll'}},
+   {t:'Move on',s:()=>'Nothing',f:()=>'Skipped'}]},
+ {id:'dice',ic:'dice',n:'Dice game',d:'Behind the truck. 50 coins to play.',c:[
+   {t:'Bet 50',s:()=>'50%: win 110',ok:()=>wallet()>=50,f:()=>{pay(50);if(Math.random()<.5){R.coins+=110;return 'Won 110'}return 'Lost'}},
+   {t:'Walk away',s:()=>'Nothing',f:()=>'Skipped'}]},
+ {id:'curse',ic:'relic',n:'Glowing crate',d:'It hums. Zombies like it.',c:[
+   {t:'Open it',s:()=>'Random rare relic · zombies +10% health',ok:()=>RELICS.some(x=>x.syn&&!x.syn.includes(' ')&&relOpen(x)&&!R.relics.includes(x.id)),f:()=>{const r=pick(RELICS.filter(x=>x.syn&&!x.syn.includes(' ')&&relOpen(x)&&!R.relics.includes(x.id)));R.relics.push(r.id);if(r.f)r.f(R.mods,R);R.mods.zhp*=1.1;return r.n}},
+   {t:'Bury it',s:()=>'Nothing',f:()=>'Skipped'}]},
+ {id:'fuel',ic:'fire',n:'Fuel depot',d:'Full tanks. The pumps are loud.',c:[
+   {t:'Fill up',s:()=>'+1 upgrade pick · zombies 8% faster',f:()=>{R.mods.zsp*=1.08;R.evtPick=1;return '+1 pick'}},
+   {t:'Siphon',s:()=>'+30 coins',f:()=>{R.coins+=30;return '+30 coins'}}]},
+ {id:'hosp',ic:'heart',n:'Field hospital',d:'Cots and a medic.',c:[
+   {t:'Rest',s:()=>'Squad refilled',ok:()=>R.n<capN(),f:()=>{R.n=capN();return 'Squad full'}},
    {t:'Train medics',s:()=>'+6 squad limit',f:()=>{R.capBonus+=6;return '+6 squad limit'}}]},
- {id:'shrine',ic:'crown',n:'Roadside shrine',d:'Somebody left offerings. Somebody else left a rifle.',c:[
-   {t:'Make an offering',s:()=>'−60 coins, +12% damage for the rest of the run',ok:()=>wallet()>=60,f:()=>{pay(60);R.mods.dmg*=1.12;return '+12% damage'}},
-   {t:'Take the rifle',s:()=>'+1 level to your Rifle, red gates take 25% more',ok:()=>R.weps.some(w=>w.k==='rifle'&&w.lv<capLv(w)),f:()=>{R.weps.find(w=>w.k==='rifle').lv++;R.redX=(R.redX||1)*1.25;return 'Rifle upgraded'}},
-   {t:'Leave it be',s:()=>'Nothing happens',f:()=>'You salute and move on'}]},
- {id:'gate',ic:'flag',n:'Strange gate',d:'A gate standing alone in a field, flickering between blue and red.',c:[
-   {t:'March through',s:()=>`Half the time +${Math.ceil(R.n*.25)} soldiers, otherwise −${Math.ceil(R.n*.15)}`,ok:()=>R.n>12,f:()=>{if(Math.random()<.5){const g=Math.ceil(R.n*.25);R.n+=g;return '+'+g+' soldiers'}const l=Math.ceil(R.n*.15);R.n-=l;return '−'+l+' soldiers'}},
-   {t:'Go around',s:()=>'Nothing happens',f:()=>'The long way round'}]},
- {id:'cache',ic:'chest',n:'Buried cache',d:'Fresh earth and a painted stake. Someone hid supplies here and never came back.',c:[
-   {t:'Dig it up',s:()=>'Lose 3 soldiers to the work, gain 2 field upgrades now',ok:()=>R.n>8,f:()=>{R.n-=3;const a=gainField(pick(FIELD).id),b=gainField(pick(FIELD).id);return a.n+' and '+b.n}},
-   {t:'Mark the map',s:()=>'Collect 60 coins at the next camp',ok:()=>!R.invest,f:()=>{R.invest=60;return 'Marked. 60 coins wait at the next camp'}},
-   {t:'Leave it',s:()=>'Nothing happens',f:()=>'Someone else\'s luck'}]},
- {id:'kitchen',ic:'heart',n:'Field kitchen',d:'A cook with a working stove and opinions about your rations.',c:[
-   {t:'Feast',s:()=>'Spend 2 rerolls, squad refilled to the limit',ok:()=>(R.rerolls||0)>=2&&R.n<capN(),f:()=>{R.rerolls-=2;const g=capN()-R.n;R.n=capN();return '+'+g+' soldiers back on their feet'}},
-   {t:'Ration it',s:()=>'+4 squad limit for the rest of the run',f:()=>{R.capBonus+=4;return 'Squad limit +4'}}]},
- {id:'wanted',ic:'goal',n:'Wanted poster',d:'A bounty on the next big one, signed by somebody who can still pay.',c:[
-   {t:'Take the job',s:()=>'The next boss has 30% more health. Kill it for +120 coins and +1 reroll',f:()=>{R.wanted=1;return 'Contract signed'}},
-   {t:'Tear it down',s:()=>'Nothing happens',f:()=>'Not your fight'}]},
- {id:'marksman',ic:'sniper',n:'Rooftop marksman',d:'A sniper waves from a water tower. He has a spare rifle and no ammo left.',c:[
-   {t:'Buy his rifle',s:()=>'−50 coins, +1 level to your Hunting Rifle (or gain one)',ok:()=>wallet()>=50&&(R.weps.some(w=>w.k==='sniper'&&w.lv<capLv(w))||(!R.weps.some(w=>w.k==='sniper')&&R.weps.length<wepSlots()&&wUnlocked('sniper'))),f:()=>{pay(50);const w=R.weps.find(w=>w.k==='sniper');if(w){w.lv++;return 'Hunting Rifle is now level '+w.lv}R.weps.push({k:'sniper',lv:1,acc:0});return 'Hunting Rifle joins the squad'}},
-   {t:'Recruit him',s:()=>'+3 soldiers',f:()=>{R.n+=3;return 'One more sharp eye, and two of his friends'}}]}];
+ {id:'shrine',ic:'crown',n:'Roadside shrine',d:'Offerings, and a rifle.',c:[
+   {t:'Offer 60',s:()=>'−60 coins · +12% damage',ok:()=>wallet()>=60,f:()=>{pay(60);R.mods.dmg*=1.12;return '+12% damage'}},
+   {t:'Take the rifle',s:()=>'Rifle +1 level · red gates take 25% more',ok:()=>R.weps.some(w=>w.k==='rifle'&&w.lv<capLv(w)),f:()=>{const w=R.weps.find(w=>w.k==='rifle');w.lv++;R.redX=(R.redX||1)*1.25;return 'Rifle Lv '+w.lv}},
+   {t:'Leave it',s:()=>'Nothing',f:()=>'Skipped'}]},
+ {id:'gate',ic:'flag',n:'Strange gate',d:'Flickers blue, then red.',c:[
+   {t:'March through',s:()=>`50%: +${Math.ceil(R.n*.25)} soldiers, else −${Math.ceil(R.n*.15)}`,ok:()=>R.n>12,f:()=>{if(Math.random()<.5){const g=Math.ceil(R.n*.25);R.n+=g;return '+'+g+' soldiers'}const l=Math.ceil(R.n*.15);R.n-=l;return '−'+l+' soldiers'}},
+   {t:'Go around',s:()=>'Nothing',f:()=>'Skipped'}]},
+ {id:'cache',ic:'chest',n:'Buried cache',d:'Fresh dirt and a marker stake.',c:[
+   {t:'Dig',s:()=>'−3 soldiers · 2 field upgrades',ok:()=>R.n>8,f:()=>{R.n-=3;const a=gainField(pick(FIELD).id),b=gainField(pick(FIELD).id);return a.n+', '+b.n}},
+   {t:'Mark the map',s:()=>'+60 coins next camp',ok:()=>!R.invest,f:()=>{R.invest=60;return '+60 coins next camp'}},
+   {t:'Leave it',s:()=>'Nothing',f:()=>'Skipped'}]},
+ {id:'kitchen',ic:'heart',n:'Field kitchen',d:'Hot food for the squad.',c:[
+   {t:'Feast',s:()=>'−2 rerolls · squad refilled',ok:()=>(R.rerolls||0)>=2&&R.n<capN(),f:()=>{R.rerolls-=2;const g=capN()-R.n;R.n=capN();return '+'+g+' soldiers'}},
+   {t:'Ration',s:()=>'+4 squad limit',f:()=>{R.capBonus+=4;return '+4 squad limit'}}]},
+ {id:'wanted',ic:'goal',n:'Wanted poster',d:'Bounty on the next boss.',c:[
+   {t:'Take the job',s:()=>'Next boss +30% health · kill it: +120 coins, +1 reroll',f:()=>{R.wanted=1;return 'Bounty taken'}},
+   {t:'Ignore',s:()=>'Nothing',f:()=>'Skipped'}]},
+ {id:'marksman',ic:'sniper',n:'Marksman',d:'A sniper on a water tower.',c:[
+   {t:'Buy his rifle',s:()=>'−50 coins · Hunting Rifle +1 level (or join)',ok:()=>wallet()>=50&&(R.weps.some(w=>w.k==='sniper'&&w.lv<capLv(w))||(!R.weps.some(w=>w.k==='sniper')&&R.weps.length<wepSlots()&&wUnlocked('sniper'))),f:()=>{pay(50);const w=R.weps.find(w=>w.k==='sniper');if(w){w.lv++;return 'Hunting Rifle Lv '+w.lv}R.weps.push({k:'sniper',lv:1,acc:0});return 'Hunting Rifle joined'}},
+   {t:'Recruit him',s:()=>'+3 soldiers',f:()=>{R.n+=3;return '+3 soldiers'}}]}];
 function evtHTML(){const E=R.evt&&EVENTS.find(e=>e.id===R.evt);if(!E)return '';
   if(R.evtRes)return `<h3>${E.n}</h3><div class="row">${icon(E.ic||'flag','#ffd76a')}<div class="txt"><b>${R.evtRes}</b></div></div>`;
   return `<h3>${E.n}</h3><p class="sub" style="text-align:left">${E.d}</p><div class="rows">${E.c.map((c,i)=>{const no=c.ok&&!c.ok();return `<div class="row${no?' locked':''}">${icon(E.ic||'flag','#ffd76a')}<div class="txt"><b>${c.t}</b><span>${hl(c.s())}</span></div><button data-a="evt" data-k="${i}" ${no?'disabled':''}>${no?'Not now':'Choose'}</button></div>`}).join('')}</div>`}
@@ -2841,7 +2841,7 @@ function relicScreen(){
   const legOk=R.cl!=null?R.cl>=11:(R.bossIdx||0)>=5,lg=shuffle(LEGEND.filter(x=>!R.relics.includes(x.id)));if(legOk&&lg.length&&Math.random()<.3+.08*(R.heat||0)){relicOpts=relicOpts.slice(0,relicOpts.length-1);relicOpts.push(lg[0])}
   R.lastOffer=relicOpts.map(x=>x.id);save.relRec=[...R.lastOffer,...(save.relRec||[])].slice(0,8);
   if(!relicOpts.length){forkScreen();return}
-  show(`<h2>${R.fwdRelic?'Supply drop':'Boss relic'}</h2><p class="sub">${R.fwdRelic?'Command sent something ahead to the forward base.':'The boss dropped something.'} Every relic has a price, and you keep it for the whole run.</p><div class="rows">${relicOpts.map((x,i)=>`<button class="perk" style="--rc:${relRar(x)[1]}" data-a="relic" data-k="${i}">${icon(x.ic||'relic',relRar(x)[1])}<span><em class="rar">${relRar(x)[0]}${save.relicSeen[x.id]?'':' · New'}</em>${x.n}<small class="good">▲ ${hl(x.up)}</small>${x.dn?`<small class="bad">▼ ${hl(x.dn)}</small>`:''}${fl('r:'+x.id)}</span></button>`).join('')}</div>
+  show(`<h2>${R.fwdRelic?'Supply drop':'Boss relic'}</h2><p class="sub">${R.fwdRelic?'Sent ahead to the forward base.':'Pick one.'}</p><div class="rows">${relicOpts.map((x,i)=>`<button class="perk" style="--rc:${relRar(x)[1]}" data-a="relic" data-k="${i}">${icon(x.ic||'relic',relRar(x)[1])}<span><em class="rar">${relRar(x)[0]}${save.relicSeen[x.id]?'':' · New'}</em>${x.n}<small class="good">▲ ${hl(x.up)}</small>${x.dn?`<small class="bad">▼ ${hl(x.dn)}</small>`:''}${fl('r:'+x.id)}</span></button>`).join('')}</div>
   <button class="ghost" data-a="relroll" ${wallet()<relRollCost()?'disabled':''}>Reroll the offer · ● ${relRollCost()}</button><button class="ghost" data-a="relic" data-k="-1">Take nothing</button>${R.relics.length?`<p class="hint">Carrying: ${R.relics.map(id=>relDef(id).n).join(', ')}</p>`:''}`);
 }
 const GEAR=[
@@ -2896,10 +2896,10 @@ const reShop=()=>state==='fork'?forkScreen():renderShop();
 const cheapest=()=>{ensureShop();const v=R.shop.stock.filter(id=>!R.shop.bought[id]&&!(shopItem(id).ok&&!shopItem(id).ok())).map(id=>price(shopItem(id)));return v.length?Math.min(...v):1e9};
 function shopScreen(){state='shop';skillBtn.hidden=pauseBtn.hidden=true;SFX.coin();ensureShop();renderShop()}
 function shopRow(id){const wallet=R.coins+R.chest,it=shopItem(id),c=price(it),b=R.shop.bought[id],gear=GEAR.includes(it),no=it.ok&&!it.ok();
-    return `<div class="row${no&&!b?' locked':''}">${icon(it.ic,gear?'#ffb020':'#7fb2ff')}<div class="txt"><b>${it.n}${gear?'<span class="tag">Lasts the run</span>':''}</b><span>${no&&!b?it.no:hl(it.d)}</span>${no&&!b?'':fl((gear?'g:':'s:')+id)}</div><button data-a="buy" data-k="${id}" ${b||no||wallet<c?'disabled':''}>${b?'Sold':'● '+c}</button></div>`}
+    return `<div class="row${no&&!b?' locked':''}">${icon(it.ic,gear?'#ffb020':'#7fb2ff')}<div class="txt"><b>${it.n}</b><span>${no&&!b?it.no:hl(it.d)}</span>${no&&!b?'':fl((gear?'g:':'s:')+id)}</div><button data-a="buy" data-k="${id}" ${b||no||wallet<c?'disabled':''}>${b?'Sold':'● '+c}</button></div>`}
 function renderShop(){
   const wallet=R.coins+R.chest,m=shopMul(),row=id=>{const it=shopItem(id),c=price(it),b=R.shop.bought[id],gear=GEAR.includes(it),no=it.ok&&!it.ok();
-    return `<div class="row${no&&!b?' locked':''}">${icon(it.ic,gear?'#ffb020':'#7fb2ff')}<div class="txt"><b>${it.n}${gear?'<span class="tag">Lasts the run</span>':''}</b><span>${no&&!b?it.no:hl(it.d)}</span>${no&&!b?'':fl((gear?'g:':'s:')+id)}</div><button data-a="buy" data-k="${id}" ${b||no||wallet<c?'disabled':''}>${b?'Sold':'● '+c}</button></div>`};
+    return `<div class="row${no&&!b?' locked':''}">${icon(it.ic,gear?'#ffb020':'#7fb2ff')}<div class="txt"><b>${it.n}</b><span>${no&&!b?it.no:hl(it.d)}</span>${no&&!b?'':fl((gear?'g:':'s:')+id)}</div><button data-a="buy" data-k="${id}" ${b||no||wallet<c?'disabled':''}>${b?'Sold':'● '+c}</button></div>`};
   const st=R.shop.stock,rr=restockCost();
   show(`<h2>Merchant</h2><div class="stats"><span class="c">● ${wallet}</span></div>
   <div class="rows">${st.map(row).join('')}</div>
@@ -2932,7 +2932,7 @@ function gameOver(retreat){musicStop();
   checkAch();const xp=earned;save.xp+=xp;const rw=rankRewards();persist();
   const goals=nearGoals();
   // stuck on the same stage a few times? point at Assist once, no judgement
-  let assistTip='';if(R.cl!=null&&!retreat){const fl=save.fails||(save.fails={});fl[R.cl]=(fl[R.cl]||0)+1;const T2=save.tips||(save.tips={});if(fl[R.cl]>=3&&!ST().assist&&!T2.assist){T2.assist=1;assistTip='<p class="hint">Stuck here? Settings has Assist options. Use them freely.</p>'}persist()}
+  let assistTip='';if(R.cl!=null&&!retreat){const fl=save.fails||(save.fails={});fl[R.cl]=(fl[R.cl]||0)+1;const T2=save.tips||(save.tips={});if(fl[R.cl]>=3&&!ST().assist&&!T2.assist){T2.assist=1;assistTip='<p class="hint">Stuck? Try Assist in Settings.</p>'}persist()}
   setTimeout(()=>show(`<h1>${retreat?(R.cl!=null?'Abandoned':'Retreated'):(R.cl!=null?'Run over':'Overrun')}</h1><div class="stats"><span>${Math.floor(R.dist+(R.runDist||0))} m</span><span>${R.cl!=null?'Stage '+(R.cl+1)+' / 24':'Sector '+R.sectorIdx}</span><span>Bosses ${R.bossKills}</span></div>
   <p class="sub">${CMDS[R.cmd].n}${R.heat?' · Heat '+R.heat:''}</p>${hc?`<p class="gain">New Heat record: 5 bosses down at Heat ${R.heat}</p>`:''}
   ${R.cl!=null?`<p class="sub">The run ended in ${REG[R.regId].n}, stage ${CLV[R.cl].s+1}. ${R.boss?R.boss.def.n+' had '+Math.ceil(R.boss.hp/R.boss.max*100)+'% health left.':(CLV[R.cl].len-R.dist>1?Math.ceil(CLV[R.cl].len-R.dist)+' m short of the boss.':R.bossKills&&(R.winT||!R.boss||R.boss.dead)?'Overrun just after the boss fell.':'Overrun as the boss arrived.')}</p><p class="hint">Best clear: ${bestStage()>=0?REG[CLV[bestStage()].r].n+' '+(CLV[bestStage()].s+1):'none yet'}</p>`:''}
@@ -2971,7 +2971,7 @@ panel.addEventListener('click',e=>{
   if(a==='cosbuy'){const [c2,id]=k.split(':'),it=COS[c2].items[id];if(it.m&&save.medals>=it.m&&!save.cosOwn[k]&&(!it.req||it.req())){save.medals-=it.m;save.cosOwn[k]=1;save.cos[c2]=id;applyCos();persist();SFX.good()}styleScreen();return}
   if(a==='cossel'){const [c2,id]=k.split(':');if(cosOpen(c2,id)){save.cos[c2]=id;applyCos();persist()}styleScreen();return}
   if(a==='relic'){if(+k>=0){const x=relicOpts[+k];R.relics.push(x.id);R.relPicked=1;if(x.f)x.f(R.mods,R);save.relicSeen[x.id]=1;toast('Relic: '+x.n,'#ffb020')}if(R.fwdRelic){if(R.fwdRel>0){R.fwdRel--;relicScreen();return}R.fwdRelic=0;R.firstRelic=1;resume();return}if(R.shopRet){R.shopRet=0;shopScreen()}else forkScreen();return}
-  if(a==='saves'){state='saves';persist();const code=btoa(unescape(encodeURIComponent(JSON.stringify(save))));show(`<h2>Transfer save</h2><p class="sub">Copy this code and paste it into Lane Siege on another device or browser. Loading a code replaces the progress here.</p><textarea id="svout" readonly style="width:100%;box-sizing:border-box;height:70px;border-radius:14px;border:2px solid var(--ink2);background:var(--ink);color:var(--text);font:12px monospace;padding:8px;user-select:text;-webkit-user-select:text;touch-action:auto;resize:none">${code}</textarea><button class="big" data-a="svcopy">Copy my code</button><textarea id="svin" placeholder="Paste a save code here" style="width:100%;box-sizing:border-box;height:70px;border-radius:14px;border:2px solid var(--ink2);background:var(--ink);color:var(--text);font:12px monospace;padding:8px;user-select:text;-webkit-user-select:text;touch-action:auto;resize:none"></textarea><p class="sub" id="svmsg"></p><button class="ghost" data-a="svload">Load pasted code</button><button class="ghost" data-a="menu">Back</button>`);return}
+  if(a==='saves'){state='saves';persist();const code=btoa(unescape(encodeURIComponent(JSON.stringify(save))));show(`<h2>Transfer save</h2><p class="sub">Paste this code on another device. Loading a code replaces progress here.</p><textarea id="svout" readonly style="width:100%;box-sizing:border-box;height:70px;border-radius:14px;border:2px solid var(--ink2);background:var(--ink);color:var(--text);font:12px monospace;padding:8px;user-select:text;-webkit-user-select:text;touch-action:auto;resize:none">${code}</textarea><button class="big" data-a="svcopy">Copy my code</button><textarea id="svin" placeholder="Paste a save code here" style="width:100%;box-sizing:border-box;height:70px;border-radius:14px;border:2px solid var(--ink2);background:var(--ink);color:var(--text);font:12px monospace;padding:8px;user-select:text;-webkit-user-select:text;touch-action:auto;resize:none"></textarea><p class="sub" id="svmsg"></p><button class="ghost" data-a="svload">Load pasted code</button><button class="ghost" data-a="menu">Back</button>`);return}
   if(a==='svcopy'){const t=document.getElementById('svout'),m=document.getElementById('svmsg');const ok=()=>{m.textContent='Copied.'};if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(ok,()=>{t.select();document.execCommand('copy');ok()});else{t.select();document.execCommand('copy');ok()}return}
   if(a==='svload'){const m=document.getElementById('svmsg');try{const s=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('svin').value.replace(/\s/g,'')))));if(!s||typeof s!=='object'||s.up===undefined)throw 0;localStorage.setItem('lanesiege',JSON.stringify(s));location.reload()}catch(e){m.textContent='That code is not a valid Lane Siege save.'}return}
   if(a==='reset'){state='reset';show(`<h2>Reset progress?</h2><p class="sub">Erases rank, skill tree, campaign progress, medals, cosmetics and the Codex on this device. This cannot be undone.</p><button class="big" style="background:var(--coral);box-shadow:0 5px 0 #b8323a" data-a="wipe">Erase everything</button><button class="ghost" data-a="menu">Keep my progress</button>`);return}
