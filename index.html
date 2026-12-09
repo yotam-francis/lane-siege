@@ -2968,7 +2968,7 @@ panel.addEventListener('click',e=>{
   else if(a==='ctab'){codexTab=k;codex()}
   else if(a==='menu')menu();
   else if(a==='perk'){if(state!=='perk')return;const c=cards[+k];
-    if(c.evo){R.wevo[c.evo]='a';const e=EVO2[c.evo].a;note('Evolved: '+e.name,e.d,iconImg(c.evo,e.col),'#ffb020');shake(6);SFX.combo()}
+    if(c.evo){R.wevo[c.evo]='a';const e=EVO2[c.evo].a;note('Evolved: '+e.name,e.d,iconImg(c.evo,e.col),'#ffb020');shake(8);SFX.combo();setTimeout(()=>{try{stinger([0,4,7,12,16],.09,.08)}catch(_){}},180);vib([20,60,40]);R.evoFx=1;R.kslow=1.1;const sy0=sqY();for(let i=0;i<4;i++)burst(R.x,sy0,i%2?'#ffd76a':e.col||'#ffb020',14,260,3)}
     else if(c.w)addWeapon(c.w);
     else if(c.p){c.p.f(R.mods,R);R.plv[c.p.id]=(R.plv[c.p.id]||0)+1}
     else if(c.fu)gainField(c.fu.id);
@@ -2998,4 +2998,5 @@ addEventListener('resize',resize);resize();menu();requestAnimationFrame(loop);
 })();
 </script>
 
-<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script></body></html>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script></body></htmlif(R.evoFx>0){R.evoFx=Math.max(0,R.evoFx-1/60*1.2);const q=1-R.evoFx;ctx.globalAlpha=R.evoFx;ctx.strokeStyle='#ffd76a';ctx.lineWidth=6*R.evoFx+1;ctx.beginPath();ctx.arc(R.x,sy,30+q*220,0,7);ctx.stroke();ctx.globalAlpha=R.evoFx*.18;ctx.fillStyle='#fff3c0';ctx.fillRect(0,0,W,Hl);ctx.globalAlpha=1}
+  >
