@@ -345,7 +345,7 @@ const TEMP={
 };
 const WUNLOCK={mortar:'h4',nail:'h6',cryo:'h8',harpoon:'h9',drone:'e3000',rifle:null,minigun:null,shotgun:null,flame:null,saw:'outskirts',rockets:'minefield',tesla:'barricades',laser:'h0',sniper:'h2'};
 // rewards for the first campaign win at each Heat level (Heat 0 = a normal win)
-const HEATWIN={0:{w:'laser',c:'gunner',m:10},2:{w:'sniper',c:'warden',m:12},4:{w:'mortar',m:15},6:{w:'nail',m:18},8:{w:'cryo',m:22},9:{w:'harpoon',m:30},10:{m:35},11:{m:45}};
+const HEATWIN={0:{w:'laser',c:'gunner',m:10},2:{w:'sniper',c:'warden',m:12},4:{w:'mortar',m:15},6:{w:'nail',m:18},8:{w:'cryo',m:22},9:{w:'harpoon',m:30},10:{m:35},11:{m:45},12:{m:55},13:{m:65},14:{m:80}};
 const wUnlocked=k=>{const v=WUNLOCK[k];if(!v)return true;if(v[0]==='h'&&!REG[v])return (save.hwin==null?-1:save.hwin)>=+v.slice(1);if(v[0]==='e'&&!REG[v])return (save.best||0)>=+v.slice(1);return liberated(CORDER.indexOf(v))},unlockTxt=v=>v[0]==='h'&&!REG[v]?(v==='h0'?'Win the campaign':'Win the campaign at Heat '+v.slice(1)):v[0]==='e'&&!REG[v]?'Reach '+v.slice(1)+' m in Endless':'Liberate '+REG[v].n;
 const TREE={
   squad:{n:'Squad',col:'#7fb2ff',nodes:[
@@ -454,7 +454,7 @@ const passOpen=p=>!p.lock||T(p.lock);
 const EVOW={mortar:'spot',nail:'tips',cryo:'snap',harpoon:'game',drone:'watch',rifle:'rate',sniper:'dmg',minigun:'skin',shotgun:'gate',flame:'inc',saw:'pierce',laser:'cd',rockets:'boom',tesla:'chain'};
 const EVOPICK={rifle:'a',minigun:'a',shotgun:'a',laser:'a',rockets:'a'};
 const pips=(l,mx=5)=>'●'.repeat(l)+'○'.repeat(mx-l);
-const HEATIC={swarm:'squad',hard:'shield',haste:'rate',aust:'coin',norr:'dice',tyrant:'crown',fragile:'heart',extreme:'fire',black:'moon'};
+const HEATIC={swarm:'squad',hard:'shield',haste:'rate',aust:'coin',norr:'dice',tyrant:'crown',fragile:'heart',extreme:'fire',black:'moon',ration:'bag',champ:'trophy'};
 const HEAT=[
   {id:'swarm',n:'Swarm',d:'30% more zombies',p:1},
   {id:'hard',n:'Hardened',d:'Zombies have +40% health',p:1},
@@ -463,7 +463,9 @@ const HEAT=[
   {id:'norr',n:'No Second Chances',d:'Start with no rerolls',p:1},
   {id:'tyrant',n:'Tyrants',d:'Bosses have +50% health',p:2},
   {id:'fragile',n:'Fragile',d:'All soldier losses ×1.5',p:2},
-  {id:'extreme',n:'Extreme Measures',d:'Every boss learns a second signature move',p:2}
+  {id:'extreme',n:'Extreme Measures',d:'Every boss learns a second signature move',p:2},
+  {id:'ration',n:'Short Rations',d:'Cleared stages pay no camp coins and recruits cost 50% more',p:1},
+  {id:'champ',n:'Champions',d:'Elites appear 3× as often, and every boss arrives with 2 elite escorts',p:2}
 ];
 const CMDS={
   sarge:{w:'rifle',n:'Sergeant',ic:'squad',col:'#7fb2ff',up:'+3 starting soldiers and +5% damage',fl:'"Keep your head down and your sights up. The rest sorts itself out."'},
@@ -1156,7 +1158,7 @@ function spawnZombies(cx,cnt,yo=0){
   if(d>2.4)zt.jugg=Math.min(14,4+(d-2.4)*5);
   if(R.elite)cnt++;if(R.ease)cnt=Math.max(1,Math.round(cnt*R.ease));
   if(R.hm.swarm)cnt=Math.round(cnt*1.3+Math.random()*.4);
-  const eliteP=(R.sectorIdx>=2||R.t>90)?Math.min(.025,.004+.004*d)+(R.elite?.015:0):0,eliteP2=R.gear.charm?eliteP*2:eliteP;
+  const eliteP=((R.sectorIdx>=2||R.t>90)?Math.min(.025,.004+.004*d)+(R.elite?.015:0):0)*(R.hm.champ?3:1),eliteP2=R.gear.charm?eliteP*2:eliteP;
   for(let j=0;j<cnt;j++){
     const id=wpick(zt),n=id==='swarmer'?3:1;
     for(let k=0;k<n;k++)spawnZ(id,cx+rand(-40,40),-20-rand(0,70)+yo,id!=='brute'&&Math.random()<eliteP2);
@@ -1194,7 +1196,7 @@ const PATTERNS={
 function spawnBoss(){R.bhT=null;R.bdF=R.dist;
   R.bossIdx++;const id=R.cl!=null?CLV[R.cl].boss:(R.bossIdx>3&&MINI[R.regId]&&Math.random()<.5?pick(MINI[R.regId]):R.sector.boss),def=BOSS[id],hp=(R.cl!=null?1100*Math.pow(1.17,R.cl)*Math.pow(1.08,Math.max(0,R.cl-11)):1500*Math.pow(2.1,R.bossIdx-1))*(R.cl!=null&&CLV[R.cl].s===2?1.35:1)*(1+.2*(R.heat||0))*(R.bease||1)*distMul()*def.hp*1.07*R.mods.bossHp*(R.elite?1.25:1)*(R.dd?2:1)*(R.wanted?1.3:1);
   R.boss={k:'boss',id,def,x:W/2,tx:W/2,y:-70,w:200*(def.sc||1),h:80*(def.sc||1),hp,max:hp,phase:0,atkT:2.2,moveT:3,enr:45,wp:{dx:0,t:3},lunge:null,seed:0,atkFlash:0,dd:R.dd,brk:0,brkN:0,stun:0,rec:0,deck:[],last:null,remix:(R.heat||0)>=5};R.dd=0;
-  R.objs.push(R.boss);R.bossT0=R.t;sx('boss',{wet:.5,v:.6});shake(4);
+  R.objs.push(R.boss);R.bossT0=R.t;if(R.hm.champ&&def.sum&&ZT[def.sum])for(let i=0;i<2;i++)spawnZ(def.sum,W/2+(i?60:-60),-40,true);sx('boss',{wet:.5,v:.6});shake(4);
   const c=save.codex.b;if(!c[id]){c[id]={k:0}}
   if(def.tip&&!(c[id].k>=2))note(def.n,def.tip,null,'#ffd98a')
 }
@@ -2507,7 +2509,7 @@ function stageClear(){
   checkAch();persist();SFX.sector();
   R.runDist=(R.runDist||0)+R.dist;
   if(i===CLV.length-1){campaignWon();return}
-  R.campGain=10+5*i;R.coins+=R.campGain;
+  R.campGain=R.hm.ration?0:10+5*i;R.coins+=R.campGain;
   R.stXP=(R.stXP||0)+60+15*i;
   if(L.s===2||!R.firstRelic){R.firstRelic=1;R.campMode=1;relicScreen();return}
   forkScreen();
@@ -2885,7 +2887,7 @@ SUPPLIES=[
 const restockCost=()=>Math.round(30*(R.gear.haggler?.8:1)*shopMul()*(1-.2*T('rsdeal')));
 const shopMul=()=>(R.cl!=null?1+.05*R.cl:1+.2*Math.max(0,R.sectorIdx-1))*(1-.06*T('haggle'))*(R.cmd==='quarter'?1-.03*Math.min(10,R.crank||0):1);
 const shopKey=()=>R.cl!=null?'c'+R.cl+(state==='fork'?'f':'s'):R.sectorIdx+(state==='fork'?'f':'s');
-const recruitN=()=>Math.max(4,Math.round(capN()*.2)), recruitCost=n=>{if(n==null){const r=Math.min(recruitN(),capN()-R.n);n=r>0?r:5}return Math.round(n*3*Math.pow(1.12,R.recruits||0)*shopMul()*(rel('blood')?2:1)*(rel('martyr')?2:1))};
+const recruitN=()=>Math.max(4,Math.round(capN()*.2)), recruitCost=n=>{if(n==null){const r=Math.min(recruitN(),capN()-R.n);n=r>0?r:5}return Math.round((R.hm&&R.hm.ration?1.5:1)*n*3*Math.pow(1.12,R.recruits||0)*shopMul()*(rel('blood')?2:1)*(rel('martyr')?2:1))};
 const price=it=>Math.round((rel('midas')?1.2:1)*.7*(R.gear.haggler?.8:1)*it.c*shopMul()*(1+.2*((R.shop&&R.shop.n)||0))*(R.cmd==='tycoon'?1.5:1));
 const shopItem=id=>SUPPLIES.find(x=>x.id===id)||GEAR.find(x=>x.id===id);
 function rollStock(){const g=shuffle(GEAR.filter(x=>!R.gear[x.id]&&(!x.ok||x.ok()))).slice(0,3+T('wagon')).map(x=>x.id);const sp=shuffle(SUPPLIES.filter(x=>x.id!=='ration'&&(!x.ok||x.ok())).map(x=>x.id)).slice(0,2);return [...(R.campMode?[]:['ration']),...sp,...g]}
