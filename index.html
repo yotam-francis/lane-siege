@@ -2430,7 +2430,7 @@ function heatScreen(){
   state='heat';
   if(!heatOpen()){show(`<h2>Heat</h2><p class="sub">Liberate 4 regions to unlock Heat.</p><p class="hint">Harder runs, bigger rewards.</p><button class="ghost" data-a="menu">Back</button>`);return}
   const v=heatVal();
-  show(`<h2>Heat</h2><p class="heatv">${v}</p><p class="sub">+${8*v}% coins · +${15*v}% XP · Best cleared: ${save.heatBest}</p>
+  show(`<h2>Heat</h2><p class="heatv">${v}</p><p class="sub">Zombies +${30*v}% health, +${6*v}% losses, +${(1.5*v).toFixed(1)}% speed, +${5*v}% more of them</p><p class="sub">+${8*v}% coins · +${15*v}% XP · Best cleared: ${save.heatBest}</p>
   <div class="rows">${HEAT.map(h=>`<div class="row${save.heatSel[h.id]?' on':''}">${icon(HEATIC[h.id],save.heatSel[h.id]?'#ff8a4d':'#6f776d')}<div class="txt"><b>${h.n} · +${h.p}</b><span>${hl(h.d)}</span>${fl('h:'+h.id)}</div><button class="${save.heatSel[h.id]?'':'ghost'}" data-a="htog" data-k="${h.id}">${save.heatSel[h.id]?'On':'Off'}</button></div>`).join('')}</div>
   <div class="duo"><button class="big gold" data-a="camprun">Campaign · Heat ${v}</button><button class="big" data-a="play">Endless · Heat ${v}</button></div><p class="hint">Best campaign win: ${save.hwin==null?'none yet':'Heat '+save.hwin}. ${nextHeatTxt()}</p><button class="ghost" data-a="menu">Back</button>`);
 }
