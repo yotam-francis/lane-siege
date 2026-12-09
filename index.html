@@ -2841,7 +2841,7 @@ function relicScreen(){
   const legOk=R.cl!=null?R.cl>=11:(R.bossIdx||0)>=5,lg=shuffle(LEGEND.filter(x=>!R.relics.includes(x.id)));if(legOk&&lg.length&&Math.random()<.3+.08*(R.heat||0)){relicOpts=relicOpts.slice(0,relicOpts.length-1);relicOpts.push(lg[0])}
   R.lastOffer=relicOpts.map(x=>x.id);save.relRec=[...R.lastOffer,...(save.relRec||[])].slice(0,8);
   if(!relicOpts.length){forkScreen();return}
-  show(`<h2>${R.fwdRelic?'Supply drop':'Boss relic'}</h2><p class="sub">${R.fwdRelic?'Forward base bonus.':'Pick one.'}</p><div class="rows">${relicOpts.map((x,i)=>`<button class="perk" style="--rc:${relRar(x)[1]}" data-a="relic" data-k="${i}">${icon(x.ic||'relic',relRar(x)[1])}<span><em class="rar">${relRar(x)[0]}${save.relicSeen[x.id]?'':' · New'}</em>${x.n}<small class="good">▲ ${hl(x.up)}</small>${x.dn?`<small class="bad">▼ ${hl(x.dn)}</small>`:''}${fl('r:'+x.id)}</span></button>`).join('')}</div>
+  show(`<h2>${R.fwdRelic?'Supply drop':'Boss relic'}</h2>${R.fwdRelic?'<p class="sub">Forward base bonus</p>':''}<div class="rows">${relicOpts.map((x,i)=>`<button class="perk" style="--rc:${relRar(x)[1]}" data-a="relic" data-k="${i}">${icon(x.ic||'relic',relRar(x)[1])}<span><em class="rar">${relRar(x)[0]}${save.relicSeen[x.id]?'':' · New'}</em>${x.n}<small class="good">▲ ${hl(x.up)}</small>${x.dn?`<small class="bad">▼ ${hl(x.dn)}</small>`:''}${fl('r:'+x.id)}</span></button>`).join('')}</div>
   <button class="ghost" data-a="relroll" ${wallet()<relRollCost()?'disabled':''}>Reroll · ● ${relRollCost()}</button><button class="ghost" data-a="relic" data-k="-1">Take nothing</button>${R.relics.length?`<p class="hint">Carrying: ${R.relics.map(id=>relDef(id).n).join(', ')}</p>`:''}`);
 }
 const GEAR=[
