@@ -345,16 +345,16 @@ const TEMP={
 };
 const WUNLOCK={mortar:'h4',nail:'h6',cryo:'h8',harpoon:'h9',drone:'e3000',rifle:null,minigun:null,shotgun:null,flame:null,saw:'outskirts',rockets:'minefield',tesla:'barricades',laser:'h0',sniper:'h2'};
 // rewards for the first campaign win at each Heat level (Heat 0 = a normal win)
-const HEATWIN={0:{w:'laser',c:'gunner',m:10},2:{w:'sniper',c:'warden',m:12},4:{w:'mortar',m:15},6:{w:'nail',m:18},8:{w:'cryo',m:22},9:{w:'harpoon',m:30}};
+const HEATWIN={0:{w:'laser',c:'gunner',m:10},2:{w:'sniper',c:'warden',m:12},4:{w:'mortar',m:15},6:{w:'nail',m:18},8:{w:'cryo',m:22},9:{w:'harpoon',m:30},10:{m:35},11:{m:45}};
 const wUnlocked=k=>{const v=WUNLOCK[k];if(!v)return true;if(v[0]==='h'&&!REG[v])return (save.hwin==null?-1:save.hwin)>=+v.slice(1);if(v[0]==='e'&&!REG[v])return (save.best||0)>=+v.slice(1);return liberated(CORDER.indexOf(v))},unlockTxt=v=>v[0]==='h'&&!REG[v]?(v==='h0'?'Win the campaign':'Win the campaign at Heat '+v.slice(1)):v[0]==='e'&&!REG[v]?'Reach '+v.slice(1)+' m in Endless':'Liberate '+REG[v].n;
 const TREE={
   squad:{n:'Squad',col:'#7fb2ff',nodes:[
     {id:'recr',n:'Recruits',ic:'squad',max:5,d:l=>`+${2*l} starting soldiers`},
-    {id:'barr',n:'Barracks',ic:'cap',max:5,d:l=>`+${6*l} squad limit`},
+    {id:'barr',n:'Barracks',ic:'cap',max:5,d:l=>`+${4*l} squad limit`},
     {id:'hide',n:'Thick Hide',ic:'shield',max:3,d:l=>`Take ${5*l}% fewer losses`},
     {id:'eng',n:'Sandbags',ic:'cap',max:3,d:l=>`Walls, wire and mines cost ${8*l}% fewer soldiers`},
     {id:'s_rally',n:'Rally',ic:'rally',max:1,cost:2,eq:1,d:()=>'Skill: +10 soldiers instantly (30s cooldown)'},
-    {id:'legion',n:'Eternal Legion',ic:'crown',max:1,cost:3,cap:1,d:()=>'+20 squad limit and +6 starting soldiers'},
+    {id:'legion',n:'Eternal Legion',ic:'crown',max:1,cost:3,cap:1,d:()=>'+12 squad limit and +6 starting soldiers'},
     {id:'inf_squad',n:'Endless Ranks',ic:'squad',inf:1,d:l=>`+${Math.floor(dimL(l))} squad limit, +${Math.floor(dimL(l)/3)} starting soldiers${l>10?' (past level 10 each level adds less)':''}`}]},
   fire:{n:'Firepower',col:'#ff8a5c',nodes:[
     {id:'rdmg',n:'Live Fire Drill',ic:'dmg',max:5,d:l=>`All weapons deal +${8*l}% damage`},
@@ -401,8 +401,8 @@ const TREE={
     {id:'kit',n:'Starting Purse',ic:'coin',max:3,d:l=>`Start every run with ${40*l} coins`},
     {id:'supnet',n:'Supply Network',ic:'chest',max:1,cost:3,cap:1,d:()=>'Every liberated region gives a free field upgrade'}]},
   heat:{n:'Heat',col:'#ff6b3d',nodes:[
-    {id:'hdmg',n:'Battle Hardened',ic:'fire',max:3,d:l=>`+${l}% damage for every Heat level you run`},
-    {id:'hskin',n:'Heatproof',ic:'shield',max:2,d:l=>`Lose ${2*l}% fewer soldiers for every Heat level (up to ${20*l}%)`},
+    {id:'hdmg',n:'Battle Hardened',ic:'fire',max:3,d:l=>`+${(l*.5).toFixed(1)}% damage for every Heat level you run`},
+    {id:'hskin',n:'Heatproof',ic:'shield',max:2,d:l=>`Lose ${l}% fewer soldiers for every Heat level (up to ${10*l}%)`},
     {id:'hxp',n:'Danger Bonus',ic:'book',max:3,d:l=>`+${5*l}% rank XP for every Heat level`},
     {id:'hpay',n:'Hazard Pay',ic:'crown',max:2,d:l=>`Campaign wins pay +${l} medal${l>1?'s':''} for every Heat level`},
     {id:'firewalk',n:'Firewalker',ic:'fire',max:1,cost:3,cap:1,d:()=>'At Heat 4 or more: +1 reroll and +1 boss relic choice'}]}
@@ -693,7 +693,7 @@ const persist=()=>{try{localStorage.setItem('lanesiege',JSON.stringify(save))}ca
 let recovered=0;
 if(save.pending){recovered=save.pending.xp||0;save.xp+=recovered;save.best=Math.max(save.best,save.pending.dist);save.pending=null}
 const dimL=l=>l<=10?l:10+20*Math.log(1+(l-10)/20);
-const capBase=()=>30+6*T('barr')+(T('legion')?20:0)+Math.floor(dimL(T('inf_squad')));
+const capBase=()=>30+4*T('barr')+(T('legion')?12:0)+Math.floor(dimL(T('inf_squad')));
 const capN=()=>capBase()+(R&&R.live?R.capBonus:0), overN=()=>Math.floor(capN()*1.5);
 const heatVal=()=>heatOpen()?HEAT.filter(h=>save.heatSel[h.id]).reduce((a,h)=>a+h.p,0):0;
 const ownedTW=()=>Object.keys(TEMP).filter(wUnlocked);
@@ -1051,7 +1051,7 @@ function newRun(cl=null){
   const gainW=(k,lv)=>{const w=R.weps.find(x=>x.k===k);if(w)w.lv=Math.min(capLv(w),w.lv+lv);else if(R.weps.length<wepSlots())R.weps.push({k,lv,acc:0})};
   R.hm={};R.heat=heatVal();if(R.heat)for(const h of HEAT)if(save.heatSel[h.id])R.hm[h.id]=1;
   if(dailyRun&&cl==null){const D=daily();R.daily=D.k;R.hm={};for(const x of D.heat)R.hm[x.id]=1;R.heat=0;R.dTw=D.tw;const dr=dailyRec();dr.tries++;save.daily=dr}
-  const m=R.mods;m.coin*=1+.15*R.heat;if(R.hm.haste)m.zsp*=1.25;if(R.hm.tyrant)m.bossHp*=1.5;if(R.hm.fragile)m.armor*=1.5;if(R.hm.norr)R.rerolls=0;
+  const m=R.mods;m.coin*=1+.08*R.heat;if(R.hm.haste)m.zsp*=1.25;if(R.hm.tyrant)m.bossHp*=1.5;if(R.hm.fragile)m.armor*=1.5;if(R.hm.norr)R.rerolls=0;
   const cm=R.cmd=R.daily?daily().c:(CMDS[save.cmd]?save.cmd:'sarge');
   R.coins+=40*T('kit');if(T('master')){const rr=RELICS.filter(x=>x.syn&&!x.syn.includes(' ')&&relOpen(x));R.relics.push(pick(rr).id)}
   if(cm==='sarge'){R.n+=3;m.dmg*=1.05}
@@ -1073,12 +1073,12 @@ function newRun(cl=null){
   {const sw=CMDS[cm].w==='?'?pick(ownedTW()):CMDS[cm].w;R.startW=sw;gainW(sw,1+T('head')+(cm==='gunner'||cm==='chief'?1:0))}
   save.skill=curSkill();if(R.warden)R.shield=3;
   if(R.dTw)R.dTw.f(m,R);for(let i=0;i<T('promo');i++)cmdRankUp(1);R.n+=2*T('vet');
-  if(R.heat){m.dmg*=(1+.01*T('hdmg')*R.heat);m.armor*=1-Math.min(.2*T('hskin'),.02*T('hskin')*R.heat);if(T('firewalk')&&R.heat>=4)R.rerolls++}
+  if(R.heat){m.dmg*=(1+.005*T('hdmg')*R.heat);m.armor*=1-Math.min(.1*T('hskin'),.01*T('hskin')*R.heat);if(T('firewalk')&&R.heat>=4)R.rerolls++}
   m.dmg*=1+.08*T('rdmg');m.rate*=1+.06*T('rrate');m.armor*=1-.05*T('hide');m.cd*=1-.06*T('cdn');m.wpBonus+=T('aim');m.wind=T('wind');
   if(T('ascend'))m.dmg*=1.1;m.dmg*=1+.015*dimL(T('inf_fire'));R.lastLane=1;R.stillT=0;R.momT=0;
   perkPick('Pick your first upgrade');
 }
-const easeFor=i=>((save.cruns||0)<4?[.5,.65,.8,.82,.88,.94]:[.6,.8,.95,.9,.95,1])[i]||1;
+const easeFor=i=>{const a=[.5,.65,.8,.82,.88,.94][i],b=[.6,.8,.95,.9,.95,1][i];if(a==null)return 1;const k=Math.min(1,(save.cruns||0)/12);return a+(b-a)*k};
 const bDist=()=>R.boss&&R.bdF!=null?R.bdF:R.dist;
 const diff=()=>(bDist()+(R.dOff||0))/(R.cl!=null?520:680);
 // campaign stages grow exponentially; Endless ramps by boss count
@@ -1088,7 +1088,7 @@ const rollAff=()=>{const t=R.cl!=null?R.cl-8:(R.bossIdx||0)-3;if(t<=0)return nul
 const distMul=()=>Math.pow(1.2,(bDist()+(R.dOff||0))/(R.cl!=null?500:800));
 const shake=m=>R.shake=Math.max(R.shake,m), hitstop=s=>R.stop=Math.max(R.stop,s), kick=v=>{R.kickY=Math.max(-6,Math.min(6,(R.kickY||0)+v))};
 const comboMult=()=>1;
-const runEarnings=()=>Math.round((R.ckpt?.7:1)*((R.dist+(R.runDist||0))/10+R.kills*.5+50*R.bossKills+(R.stXP||0))*(1+.15*R.heat)*(1+.1*T('train'))*(1+.05*T('hxp')*(R.heat||0)));
+const runEarnings=()=>Math.round((R.ckpt?.7:1)*((R.dist+(R.runDist||0))/10+R.kills*.5+50*R.bossKills+(R.stXP||0)+.5*((R.coins||0)+(R.chest||0)))*(1+.15*R.heat)*(1+.1*T('train'))*(1+.05*T('hxp')*(R.heat||0)));
 function checkpoint(){if(R&&['play','paused','perk','shop','fork','deal','relic'].includes(state)){save.pending={xp:runEarnings(),dist:R.dist};persist()}}
 function float(x,y,txt,c){R.floats.push({x,y,txt,c,l:1})}
 function burst(x,y,c,n,sp,sz){if(R.parts.length>260)n=Math.ceil(n/3);if(R.parts.length>420)return;for(let i=0;i<n;i++){const a=rand(0,6.28),v=rand(.3,1)*(sp||120);R.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rand(.35,.7),c,s:sz||rand(1.6,3)})}}
@@ -1145,7 +1145,7 @@ const goodVal=()=>Math.round(rand(2,5+diff()*4)), badVal=()=>{const v=Math.round
 function spawnZ(id,x,y,elite){
   const d=diff(),z=ZT[id],em=R.elite?1.4:1,el=elite?pick(Object.keys(ELITE)):null;
   const aff=!el&&id!=='brute'?rollAff():null;
-  const hp=2.85*(1+.7*d+.3*d*d)*distMul()*stageMul()*(1+.13*(R.heat||0))*z.hp*em*(el?14:1)*(aff==='hulk'?2:1)*(R.hm.hard?1.4:1)*R.mods.zhp*(R.ease||1),sz=14*z.s*(el?1.2:aff==='hulk'?1.15:1);
+  const hp=2.85*(1+.7*d+.3*d*d)*distMul()*stageMul()*(1+.2*(R.heat||0))*z.hp*em*(el?14:1)*(aff==='hulk'?2:1)*(R.hm.hard?1.4:1)*R.mods.zhp*(R.ease||1),sz=14*z.s*(el?1.2:aff==='hulk'?1.15:1);
   const o={k:'enemy',zt:id,def:z,x:clamp(x,12,W-12),y,w:sz,h:z.low?sz*.6:sz,hp,max:hp,pow:z.pow+(el?3:aff==='hulk'?1:0),coin:z.coin+(el?10:aff?1:0),
     sp:(el==='fast'?80:z.sp)*(aff==='swift'?1.5:1)*R.mods.zsp*(1+Math.min(.6,d*.06)),el,aff,seed:rand(0,6.28),cloth:z.cloth||pick(CLOTH)};
   R.objs.push(o);seeZ(id);if(el)seeZ('elite');if(aff)save.affSeen=1;return o;
@@ -1192,7 +1192,7 @@ const PATTERNS={
   bait(){const c=ri(3);LANES.forEach((cx,i)=>{if(i===c){spawnGate(cx,goodVal()+4);spawnZombies(cx,5,-40)}else spawnGate(cx,badVal())})}
 };
 function spawnBoss(){R.bhT=null;R.bdF=R.dist;
-  R.bossIdx++;const id=R.cl!=null?CLV[R.cl].boss:R.sector.boss,def=BOSS[id],hp=(R.cl!=null?1100*Math.pow(1.17,R.cl)*Math.pow(1.08,Math.max(0,R.cl-11)):1500*Math.pow(2.1,R.bossIdx-1))*(R.cl!=null&&CLV[R.cl].s===2?1.35:1)*(1+.13*(R.heat||0))*(R.bease||1)*distMul()*def.hp*1.07*R.mods.bossHp*(R.elite?1.25:1)*(R.dd?2:1);
+  R.bossIdx++;const id=R.cl!=null?CLV[R.cl].boss:R.sector.boss,def=BOSS[id],hp=(R.cl!=null?1100*Math.pow(1.17,R.cl)*Math.pow(1.08,Math.max(0,R.cl-11)):1500*Math.pow(2.1,R.bossIdx-1))*(R.cl!=null&&CLV[R.cl].s===2?1.35:1)*(1+.2*(R.heat||0))*(R.bease||1)*distMul()*def.hp*1.07*R.mods.bossHp*(R.elite?1.25:1)*(R.dd?2:1);
   R.boss={k:'boss',id,def,x:W/2,tx:W/2,y:-70,w:200*(def.sc||1),h:80*(def.sc||1),hp,max:hp,phase:0,atkT:2.2,moveT:3,enr:45,wp:{dx:0,t:3},lunge:null,seed:0,atkFlash:0,dd:R.dd,brk:0,brkN:0,stun:0,rec:0,deck:[],last:null,remix:(R.heat||0)>=5};R.dd=0;
   R.objs.push(R.boss);R.bossT0=R.t;sx('boss',{wet:.5,v:.6});shake(4);
   const c=save.codex.b;if(!c[id]){c[id]={k:0}}
@@ -2520,7 +2520,7 @@ function campaignWon(){musicStop();
   save.cwins=(save.cwins||0)+1;save.medals+=10;
   const hv=R.heat||0,prev=save.hwin==null?-1:save.hwin,unl=[];
   save.medals+=T('hpay')*hv;if(hv>prev){for(const t in HEATWIN){if(+t>prev&&+t<=hv){const r=HEATWIN[t];save.medals+=r.m;unl.push('Heat '+t+' reward: +'+r.m+' medals');if(r.w)unl.push('New weapon: '+WNAME[r.w]);if(r.c&&!save.cmds[r.c]){save.cmds[r.c]=1;unl.push('New commander: '+CMDS[r.c].n)}}}save.hwin=hv}
-  save.hwinC=save.hwinC||{};save.hwinC[hv]=(save.hwinC[hv]||0)+1;checkAch();
+  save.hwinC=save.hwinC||{};save.hwinC[hv]=(save.hwinC[hv]||0)+1;{const hc=save.hwinCmd||(save.hwinCmd={}),pb=hc[R.cmd]==null?-1:hc[R.cmd];for(const t of [4,8,11])if(hv>=t&&pb<t){save.medals+=3;unl.push(CMDS[R.cmd].n+' won at Heat '+t+': +3 medals')}hc[R.cmd]=Math.max(pb,hv)}save.heatBest=Math.max(save.heatBest||0,hv);checkAch();
   const xp=runEarnings()+500;save.xp+=xp;save.pending=null;recovered=0;const rw=rankRewards();persist();SFX.bossDie();
   setTimeout(()=>show(`<h1>Victory</h1><p class="sub">Every region on the road is free. The squad walked all the way to Frostbite and back.</p>
   <div class="stats"><span>${R.kills} kills</span><span>Level ${R.lvl}</span><span>${R.n} soldiers left</span></div>
@@ -2542,7 +2542,7 @@ function cmdScreen(){
     const own=save.cmds[k],sel=save.cmd===k,rg=Object.keys(CMD_UNLOCK).find(x=>CMD_UNLOCK[x]===k),ac=ACHV.find(a=>a.id===CMD_ACH[k]);
     const how=rg?'Liberate '+REG[rg].n:CMD_HEAT[k]!=null?unlockTxt('h'+CMD_HEAT[k]):ac?'Achievement: '+ac.n+'. '+ac.d:'';
     const btn=own?(sel?'<button disabled>Leading</button>':`<button class="ghost" data-a="cmdsel" data-k="${k}">Select</button>`):'<span class="st">Locked</span>';
-    return `<div class="row${sel?' on':''}${own?'':' locked'}">${PORT['c'+k]?`<img class="face${own?'':' pt sil'}" src="${PORT['c'+k]}" alt="">`:icon(c.ic,own?c.col:'#6f776d')}<div class="txt"><b>${c.n}</b><span class="stw"><svg viewBox="0 0 24 24">${SVG[c.w==='?'?'dice':c.w]}</svg>Starts with ${c.w==='?'?'a random weapon':WNAME[c.w]}</span><span class="good">▲ ${hl(c.up)}</span><span class="grow">Every boss: ${hl(CRANK[k].g)}</span>${c.dn?`<span class="bad">▼ ${hl(c.dn)}</span>`:''}<i class="fl">${c.fl}</i>${own?'':`<span class="st">${how}</span>`}</div>${btn}</div>`}).join('')}</div>
+    return `<div class="row${sel?' on':''}${own?'':' locked'}">${PORT['c'+k]?`<img class="face${own?'':' pt sil'}" src="${PORT['c'+k]}" alt="">`:icon(c.ic,own?c.col:'#6f776d')}<div class="txt"><b>${c.n}</b><span class="stw"><svg viewBox="0 0 24 24">${SVG[c.w==='?'?'dice':c.w]}</svg>Starts with ${c.w==='?'?'a random weapon':WNAME[c.w]}</span><span class="good">▲ ${hl(c.up)}</span><span class="grow">Every boss: ${hl(CRANK[k].g)}</span>${own&&save.hwinCmd&&save.hwinCmd[k]!=null?`<span class="st">Best win: Heat ${save.hwinCmd[k]}${save.hwinCmd[k]<11?' · next medals at Heat '+[4,8,11].find(t=>t>save.hwinCmd[k]):''}</span>`:''}${c.dn?`<span class="bad">▼ ${hl(c.dn)}</span>`:''}<i class="fl">${c.fl}</i>${own?'':`<span class="st">${how}</span>`}</div>${btn}</div>`}).join('')}</div>
   <button class="ghost" data-a="menu">Back</button>`);
 }
 function styleScreen(){
@@ -2917,7 +2917,7 @@ function gameOver(retreat){musicStop();
   // stuck on the same stage a few times? point at Assist once, no judgement
   let assistTip='';if(R.cl!=null&&!retreat){const fl=save.fails||(save.fails={});fl[R.cl]=(fl[R.cl]||0)+1;const T2=save.tips||(save.tips={});if(fl[R.cl]>=3&&!ST().assist&&!T2.assist){T2.assist=1;assistTip='<p class="hint">Stuck here? Settings has Assist options. Use them freely.</p>'}persist()}
   setTimeout(()=>show(`<h1>${retreat?(R.cl!=null?'Abandoned':'Retreated'):(R.cl!=null?'Run over':'Overrun')}</h1><div class="stats"><span>${Math.floor(R.dist+(R.runDist||0))} m</span><span>${R.cl!=null?'Stage '+(R.cl+1)+' / 24':'Sector '+R.sectorIdx}</span><span>Bosses ${R.bossKills}</span></div>
-  <p class="sub">${CMDS[R.cmd].n}${R.heat?' · Heat '+R.heat:''}</p>${hc?`<p class="gain">Heat ${R.heat} cleared!</p>`:''}
+  <p class="sub">${CMDS[R.cmd].n}${R.heat?' · Heat '+R.heat:''}</p>${hc?`<p class="gain">New Heat record: 5 bosses down at Heat ${R.heat}</p>`:''}
   ${R.cl!=null?`<p class="sub">The run ended in ${REG[R.regId].n}, stage ${CLV[R.cl].s+1}. ${R.boss?R.boss.def.n+' had '+Math.ceil(R.boss.hp/R.boss.max*100)+'% health left.':(CLV[R.cl].len-R.dist>1?Math.ceil(CLV[R.cl].len-R.dist)+' m short of the boss.':'Overrun as the boss arrived.')}</p><p class="hint">Best clear: ${bestStage()>=0?REG[CLV[bestStage()].r].n+' '+(CLV[bestStage()].s+1):'none yet'}</p>`:''}
   ${(()=>{const L=Object.entries(R.lossBy||{}).sort((a,b)=>b[1]-a[1]).slice(0,3).filter(x=>x[1]>=1);if(!L.length)return '';const tot=Object.values(R.lossBy).reduce((a,b)=>a+b,0);
     return `<div class="rows"><div class="row">${icon('heart','#ff8a8a')}<div class="txt"><b>Where your soldiers went</b>${L.map(([k,v])=>`<span>${Math.round(v/tot*100)}% · ${k.startsWith('z:')?ZT[k.slice(2)].n+'s reaching the squad':LOSSN[k]||k}</span>`).join('')}</div></div></div>`})()}
