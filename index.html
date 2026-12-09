@@ -2712,7 +2712,7 @@ const ARMORY=[
   {id:'a_arm',n:'Kevlar Vests',ic:'shield',c:70,d:'Lose 5% fewer soldiers',f:()=>R.mods.armor*=.95},
   {id:'a_coin',n:'Loot Bags',ic:'coin',c:45,d:'+8% coins',f:()=>R.mods.coin*=1.08}];
 const armLv=id=>(R.arm&&R.arm[id])||0, armCost=it=>Math.round((rel('warchest')?1.25:1)*it.c*Math.pow(1.28,armLv(it.id))*(1-.08*T('armc'))*(1-.07*synTier('gold'))*(R.gear.haggler?.8:1)*(R.cl!=null?1+.05*R.cl:1+.15*Math.max(0,R.sectorIdx-1)));
-const armRow=it=>{const c=armCost(it),l=armLv(it.id);return `<div class="row">${icon(it.ic,'#9cd8ff')}<div class="txt"><b>${it.n}${l?' · Lv '+l:''}</b><span>${hl(it.d)} each time${l?` · now ${it.id==='a_cap'?'+'+4*l+' limit':it.id==='a_arm'?'−'+Math.round(100-100*.95**l)+'% losses':'+'+Math.round((Math.pow(it.id==='a_dmg'?1.06:it.id==='a_rate'?1.05:1.08,l)-1)*100)+'%'}`:''}</span></div><button data-a="arm" data-k="${it.id}" ${wallet()<c?'disabled':''}>● ${c}</button></div>`};
+const armRow=it=>{const c=armCost(it),l=armLv(it.id);return `<div class="row">${icon(it.ic,'#9cd8ff')}<div class="txt"><b>${it.n}${l?' · Lv '+l:''}</b><span>${hl(it.d)} per level${l?` · now ${it.id==='a_cap'?'+'+4*l+' limit':it.id==='a_arm'?'−'+Math.round(100-100*.95**l)+'% losses':'+'+Math.round((Math.pow(it.id==='a_dmg'?1.06:it.id==='a_rate'?1.05:1.08,l)-1)*100)+'%'}`:''}</span></div><button data-a="arm" data-k="${it.id}" ${wallet()<c?'disabled':''}>● ${c}</button></div>`};
 const spent=c=>{if(R.gear.payroll){R.spentAcc=(R.spentAcc||0)+c;while(R.spentAcc>=100){R.spentAcc-=100;R.capBonus+=3;R.n+=3}}};
 
 // hidden build families. Everything you carry can count toward one or two; synergy relics and set bonuses scale with the count
