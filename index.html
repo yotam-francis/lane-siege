@@ -260,7 +260,7 @@ const ZT={
   brute:{n:'Brute',hp:8,sp:14,pow:5,coin:4,s:1.8,skin:'#6f9a52',cloth:'#3b3247',d:'Heavy. One hit costs 5 soldiers.',tip:'Kill it far out, or leave its lane.'},
   crawler:{n:'Crawler',hp:.6,sp:38,pow:1,coin:1,s:.85,low:1,d:'Low and hard to hit.',tip:'Spread shots catch them. Single shots skim over.'},
   swarmer:{n:'Swarmer',hp:.35,sp:30,pow:1,coin:.5,s:.7,skin:'#b4c97a',d:'Small. Comes in packs.',tip:'One shotgun blast clears a pack.'},
-  screamer:{n:'Screamer',hp:2.5,sp:14,pow:1,coin:3,s:1.1,skin:'#c9a86a',aura:1,d:'Its scream speeds up nearby zombies by half.',tip:'Kill it first.'},
+  screamer:{n:'Screamer',hp:2.5,sp:14,pow:1,coin:3,s:1.1,skin:'#c9a86a',aura:1,d:'Scream: nearby zombies +50% speed.',tip:'Kill it first.'},
   bloater:{n:'Bloater',hp:3,sp:16,pow:6,coin:2,s:1.4,skin:'#9fb05a',burst:1,d:'Pops when shot or touched. Splash hits everything nearby.',tip:'Pop it early. The blast hurts its pack.'},
   shield:{n:'Shieldbearer',hp:2,sp:16,pow:2,coin:3,s:1.15,armor:.35,d:'Riot shield. Bullets deal a third. Lasers, rockets and blasts ignore it.',tip:'Use lasers, rockets or explosions.'},
   looter:{n:'Looter',hp:1.5,sp:35,pow:1,coin:8,s:1,weave:1,cloth:'#3a3a3a',d:'Zigzags between lanes. Carries coins.',tip:'Chase it. It pays well.'},
@@ -272,7 +272,7 @@ const ZT={
   leaper:{n:'Leaper',hp:1.2,sp:30,pow:2,coin:2,s:.95,skin:'#b4c96a',leap:1,d:'Jumps into your lane up close.',tip:'Kill it early. Dodging only works once.'},
   husk:{n:'Husk',hp:2,sp:16,pow:1,coin:2,s:1.2,skin:'#8a9a8a',cloth:'#2e2a38',splitC:2,d:'Splits into 2 crawlers.',tip:'Spread shots and fire clean up.'},
   giant:{n:'Frost Giant',hp:6,sp:11,pow:4,coin:5,s:1.7,skin:'#a9d4e4',cloth:'#4a6a80',iceDie:1,d:'Huge. Leaves the lane iced when it dies.',tip:'Kill it in a lane you will not use.'},
-  jugg:{n:'Bomb Suit',hp:7,sp:15,pow:4,coin:5,s:1.55,armor:.4,nokb:1,plate:1,skin:'#7f9a62',cloth:'#454b55',d:'Bomb suit. Immune to knockback. Pellets and bullets barely scratch it.',tip:'Use lasers, saws, fire or explosions.'},
+  jugg:{n:'Bomb Suit',hp:7,sp:15,pow:4,coin:5,s:1.55,armor:.4,nokb:1,plate:1,skin:'#7f9a62',cloth:'#454b55',d:'Immune to knockback. Bullets and pellets deal little damage.',tip:'Use lasers, saws, fire or explosions.'},
   frost:{n:'Frostbitten',hp:2.2,sp:12,pow:1,coin:2,s:1.05,skin:'#5f93ab',cloth:'#2f4656',d:'Slow and tough.',tip:'Fire rate beats damage here.'}
 };
 const ELITE={shield:{n:'Shielded',c:'#5fa8ff'},split:{n:'Splitter',c:'#c6f24e'},fast:{n:'Swift',c:'#ff8a2a'},rally:{n:'Rallying',c:'#ffd98a'}};
@@ -334,7 +334,7 @@ const TEMP={
   flame:{name:'Flamethrower',rate:2.52,dmg:0.28,pellets:2,spread:.32,range:135,spd:330,burn:1.1,fl:1,pierce:true,col:'#ff7a2a',d:'Short range, pierces. Burning zombies spread fire when they die'},
   saw:{name:'Saw Blade',rate:0.8,dmg:1.25,saw:1,pierce:true,spd:430,col:'#d9e0e8',d:'Cuts going out and coming back. Reaches bosses'},
   laser:{name:'Laser',rate:0.684,dmg:1.495,pierce:true,col:'#7ff3ff',d:'Beam. Cuts its whole lane'},
-  rockets:{name:'Rockets',rate:0.4,dmg:2.76,aoe:55,col:'#ff6b3d',d:'Slow rockets that splash the whole pack'},
+  rockets:{name:'Rockets',rate:0.4,dmg:2.76,aoe:55,col:'#ff6b3d',d:'Slow rockets. Splash damage'},
   tesla:{name:'Tesla Coil',rate:0.5,dmg:0.62,zap:170,chain:2,col:'#7fd8ff',d:'Zaps the closest zombie. Arcs to 2 more'},
   sniper:{name:'Hunting Rifle',rate:0.16,dmg:9.5,snipe:1,line:.5,col:'#fff1c1',d:'Hits the toughest target on screen. Pierces for half damage'},
   mortar:{name:'Mortar',rate:.38,dmg:.85,lob:1,aoe:45,col:'#c9a06a',d:'Shells the thickest crowd'},
@@ -351,17 +351,17 @@ const TREE={
   squad:{n:'Squad',col:'#7fb2ff',nodes:[
     {id:'recr',n:'Recruits',ic:'squad',max:5,d:l=>`+${2*l} starting soldiers`},
     {id:'barr',n:'Barracks',ic:'cap',max:5,d:l=>`+${4*l} squad limit`},
-    {id:'hide',n:'Thick Hide',ic:'shield',max:3,d:l=>`Take ${5*l}% fewer losses`},
+    {id:'hide',n:'Thick Hide',ic:'shield',max:3,d:l=>`Lose ${5*l}% fewer soldiers`},
     {id:'eng',n:'Sandbags',ic:'cap',max:3,d:l=>`Walls, wire and mines cost ${8*l}% fewer soldiers`},
     {id:'s_rally',n:'Rally',ic:'rally',max:1,cost:2,eq:1,d:()=>'Skill: +10 soldiers instantly (30s cooldown)'},
     {id:'legion',n:'Eternal Legion',ic:'crown',max:1,cost:3,cap:1,d:()=>'+12 squad limit and +6 starting soldiers'},
-    {id:'inf_squad',n:'Endless Ranks',ic:'squad',inf:1,d:l=>`+${Math.floor(dimL(l))} squad limit${Math.floor(dimL(l)/3)?', +'+Math.floor(dimL(l)/3)+' starting soldiers':''}${l>10?' (past level 10 each level adds less)':''}`}]},
+    {id:'inf_squad',n:'Endless Ranks',ic:'squad',inf:1,d:l=>`+${Math.floor(dimL(l))} squad limit${Math.floor(dimL(l)/3)?', +'+Math.floor(dimL(l)/3)+' starting soldiers':''}${l>10?' (reduced past level 10)':''}`}]},
   fire:{n:'Firepower',col:'#ff8a5c',nodes:[
     {id:'rdmg',n:'Live Fire Drill',ic:'dmg',max:5,d:l=>`All weapons deal +${8*l}% damage`},
     {id:'rrate',n:'Trigger Discipline',ic:'rate',max:5,d:l=>`All weapons fire ${6*l}% faster`},
     {id:'aim',n:'Marksman',ic:'goal',max:1,d:()=>'Boss weak points take +1× damage'},
-    {id:'ascend',n:'Ascendant Rounds',ic:'crown',max:1,cost:3,cap:1,d:()=>'+10% damage to everything and the Ascendant uniform'},
-    {id:'inf_fire',n:'Endless Drill',ic:'dmg',inf:1,d:l=>`Damage +${(1.5*dimL(l)).toFixed(1)}%${l>10?' (past level 10 each level adds less)':''}`}]},
+    {id:'ascend',n:'Ascendant Rounds',ic:'crown',max:1,cost:3,cap:1,d:()=>'+10% damage. Unlocks the Ascendant uniform'},
+    {id:'inf_fire',n:'Endless Drill',ic:'dmg',inf:1,d:l=>`Damage +${(1.5*dimL(l)).toFixed(1)}%${l>10?' (reduced past level 10)':''}`}]},
   arsenal:{n:'Arsenal',col:'#ffd23d',nodes:[
     {id:'head',n:'Head Start',ic:'minigun',max:3,d:l=>`Your starting weapon begins at level ${l+1}`},
     {id:'pk_pierce',n:'Piercing Rounds',ic:'pierce',max:1,d:()=>'Piercing Rounds can now appear on level-ups'},
@@ -370,7 +370,7 @@ const TREE={
     {id:'evolab',n:'Evolution Lab',ic:'perk',max:4,d:l=>`Evolved weapons deal +${8*l}% damage`},
     {id:'pack',n:'Bandolier',ic:'chest',max:1,cost:3,cap:1,d:()=>'+1 passive slot (7 instead of 6)'}]},
   tactics:{n:'Tactics',col:'#c9a0ff',nodes:[
-    {id:'s_air',n:'Airstrike',ic:'air',max:1,eq:1,d:()=>'Skill: bomb the whole screen, killing most small zombies (22s cooldown)'},
+    {id:'s_air',n:'Airstrike',ic:'air',max:1,eq:1,d:()=>'Skill: bombs the screen, kills most small zombies (22s cooldown)'},
     {id:'cdn',n:'Quick Recharge',ic:'rate',max:4,d:l=>`Skills recharge ${6*l}% faster`},
     {id:'reroll',n:'Reroll Kit',ic:'dice',max:3,d:l=>`${1+l} level-up rerolls per run`},
     {id:'s_shield',n:'Shield',ic:'shield',max:1,eq:1,d:()=>'Skill: 4s without losing soldiers (28s cooldown)'},
@@ -380,18 +380,18 @@ const TREE={
     {id:'train',n:'Studious',ic:'book',max:3,d:l=>`Rank XP +${10*l}%`},
     {id:'wind',n:'Second Wind',ic:'heart',max:1,cost:3,cap:1,d:()=>'Once per run, revive with 15 soldiers'}]},
   command:{n:'Command',col:'#ff9a5c',nodes:[
-    {id:'promo',n:'Field Promotion',ic:'flag',max:3,d:l=>`Your commander starts every run at rank ${1+l}`},
-    {id:'otrain',n:'Officer Training',ic:'book',max:3,d:l=>`+${(.5*l).toFixed(1)}% damage for every commander rank`},
+    {id:'promo',n:'Field Promotion',ic:'flag',max:3,d:l=>`Commander starts at rank ${1+l}`},
+    {id:'otrain',n:'Officer Training',ic:'book',max:3,d:l=>`+${(.5*l).toFixed(1)}% damage per commander rank`},
     {id:'vet',n:'Veteran Squad',ic:'squad',max:4,d:l=>`+${2*l} starting soldiers`},
-    {id:'second',n:'Second in Command',ic:'crown',max:1,cost:3,cap:1,d:()=>'Every commander rank also gives +2% damage and +1 squad limit'}]},
+    {id:'second',n:'Second in Command',ic:'crown',max:1,cost:3,cap:1,d:()=>'Each commander rank: +2% damage, +1 squad limit'}]},
   doctrine:{n:'Doctrine',col:'#b07aff',nodes:[
     {id:'spec',n:'Relic Polish',ic:'book',max:3,d:l=>`Rare and epic relic bonuses are ${10*l}% stronger`},
-    {id:'discip',n:'Discipline',ic:'shield',max:3,d:l=>`The ongoing downsides of rare and epic relics are ${25*l}% milder`},
+    {id:'discip',n:'Discipline',ic:'shield',max:3,d:l=>`Rare and epic relic downsides ${25*l}% weaker`},
     {id:'rscholar',n:'Relic Scholar',ic:'relic',max:2,cost:2,d:l=>`Boss relic offers are more often rare or epic`},
-    {id:'doctr',n:'First Pick',ic:'flag',max:2,cost:2,d:l=>`Your first boss relic of each run offers ${l} more choice${l>1?'s':''}`},
+    {id:'doctr',n:'First Pick',ic:'flag',max:2,cost:2,d:l=>`First boss relic: +${l} choice${l>1?'s':''}`},
     {id:'collect',n:'Collector',ic:'crown',max:1,cost:2,d:()=>'Epic relics show up more often'},
     {id:'master',n:'Masterwork',ic:'relic',max:1,cost:3,cap:1,d:()=>'Start every run with a random rare relic'},
-    {id:'inf_doc',n:'Endless Study',ic:'book',inf:1,d:l=>`Rare and epic relic bonuses +${dimL(l).toFixed(1)}% stronger${l>10?' (past level 10 each level adds less)':''}`}]},
+    {id:'inf_doc',n:'Endless Study',ic:'book',inf:1,d:l=>`Rare and epic relic bonuses +${dimL(l).toFixed(1)}% stronger${l>10?' (reduced past level 10)':''}`}]},
   logistics:{n:'Logistics',col:'#ffc531',nodes:[
     {id:'wagon',n:'Bigger Wagon',ic:'chest',max:2,cost:2,d:l=>`Merchant stocks ${l} more minor relic${l>1?'s':''}`},
     {id:'rsdeal',n:'Restock Deals',ic:'dice',max:3,d:l=>`Restocks cost ${20*l}% less`},
@@ -399,12 +399,12 @@ const TREE={
     {id:'relichunt',n:'Relic Hunter',ic:'relic',max:1,cost:2,d:()=>'Boss relic screens offer 4 choices'},
     {id:'armc',n:'Armory Contracts',ic:'coin',max:3,d:l=>`Armory upgrades cost ${8*l}% less`},
     {id:'kit',n:'Starting Purse',ic:'coin',max:3,d:l=>`Start every run with ${40*l} coins`},
-    {id:'supnet',n:'Supply Network',ic:'chest',max:1,cost:3,cap:1,d:()=>'Every liberated region gives a free field upgrade'}]},
+    {id:'supnet',n:'Supply Network',ic:'chest',max:1,cost:3,cap:1,d:()=>'Free field upgrade per liberated region'}]},
   heat:{n:'Heat',col:'#ff6b3d',nodes:[
-    {id:'hdmg',n:'Battle Hardened',ic:'fire',max:3,d:l=>`+${(l*.5).toFixed(1)}% damage for every Heat level you run`},
-    {id:'hskin',n:'Heatproof',ic:'shield',max:2,d:l=>`Lose ${l}% fewer soldiers for every Heat level (up to ${10*l}%)`},
-    {id:'hxp',n:'Danger Bonus',ic:'book',max:3,d:l=>`+${5*l}% rank XP for every Heat level`},
-    {id:'hpay',n:'Hazard Pay',ic:'crown',max:2,d:l=>`Campaign wins pay +${l} medal${l>1?'s':''} for every Heat level`},
+    {id:'hdmg',n:'Battle Hardened',ic:'fire',max:3,d:l=>`+${(l*.5).toFixed(1)}% damage per Heat level`},
+    {id:'hskin',n:'Heatproof',ic:'shield',max:2,d:l=>`Lose ${l}% fewer soldiers per Heat level (max ${10*l}%)`},
+    {id:'hxp',n:'Danger Bonus',ic:'book',max:3,d:l=>`+${5*l}% rank XP per Heat level`},
+    {id:'hpay',n:'Hazard Pay',ic:'crown',max:2,d:l=>`Campaign wins: +${l} medal${l>1?'s':''} per Heat level`},
     {id:'firewalk',n:'Firewalker',ic:'fire',max:1,cost:3,cap:1,d:()=>'At Heat 4 or more: +1 reroll and +1 boss relic choice'}]}
 };
 // campaign mode: 8 biomes in a line, 3 stages each; stage 3 is the region boss
@@ -459,52 +459,52 @@ const HEAT=[
   {id:'swarm',n:'Swarm',d:'30% more zombies',p:1},
   {id:'hard',n:'Hardened',d:'Zombies have +40% health',p:1},
   {id:'haste',n:'Haste',d:'Zombies move 25% faster',p:1},
-  {id:'aust',n:'Austerity',d:'No merchants at all',p:1},
+  {id:'aust',n:'Austerity',d:'No merchants',p:1},
   {id:'norr',n:'No Second Chances',d:'Start with no rerolls',p:1},
   {id:'tyrant',n:'Tyrants',d:'Bosses have +50% health',p:2},
   {id:'fragile',n:'Fragile',d:'All soldier losses ×1.5',p:2},
-  {id:'extreme',n:'Extreme Measures',d:'Every boss learns a second signature move',p:2},
-  {id:'ration',n:'Short Rations',d:'Cleared stages pay no camp coins and recruits cost 50% more',p:1},
-  {id:'champ',n:'Champions',d:'Elites appear 3× as often, and every boss arrives with 2 elite escorts',p:2}
+  {id:'extreme',n:'Extreme Measures',d:'Bosses gain a second signature attack',p:2},
+  {id:'ration',n:'Short Rations',d:'No camp coins, recruits cost 50% more',p:1},
+  {id:'champ',n:'Champions',d:'Elites 3× as often, bosses bring 2 elite escorts',p:2}
 ];
 const CMDS={
   sarge:{w:'rifle',n:'Sergeant',ic:'squad',col:'#7fb2ff',up:'+3 starting soldiers and +5% damage',fl:'"Keep your head down and your sights up. The rest sorts itself out."'},
   quarter:{w:'rifle',n:'Quartermaster',ic:'coin',col:'#ffc531',up:'+1 reroll and 40 merchant coins at the start',fl:'"Need a spare? I\'ve got a spare spare."'},
   medic:{w:'tesla',n:'Medic',ic:'heart',col:'#8fd18a',up:'+1 soldier every 8 seconds',fl:'"I\'ve stitched up worse. Not much worse, but worse."'},
-  engineer:{w:'rockets',n:'Sapper',ic:'cap',col:'#b4a0ff',up:'Explosions never hurt your squad and blast 50% harder',fl:'"Sorry, what? I can\'t hear a thing since the bridge."'},
+  engineer:{w:'rockets',n:'Sapper',ic:'cap',col:'#b4a0ff',up:'Explosions never cost soldiers. Explosion damage +50%',fl:'"Sorry, what? I can\'t hear a thing since the bridge."'},
   pyro:{w:'flame',n:'Pyro',ic:'fire',col:'#ff8a4d',up:'Starts with Incendiary 2. Burns deal 2× damage',dn:'Bullets deal 20% less direct damage',fl:'"Smell that? That\'s progress."'},
   gambler:{w:'?',n:'Gambler',ic:'dice',col:'#ffc83d',up:'4 choices on every level-up and +2 rerolls',dn:'Starts with 25% fewer soldiers',fl:'"Everybody\'s got a tell. Even the dead."'},
   gunner:{w:'minigun',n:'Gunner',ic:'minigun',col:'#ffd23d',up:'Your Minigun starts at level 2',dn:'Squad limit −10',fl:'"Betsy doesn\'t like strangers."'},
   warden:{w:'laser',n:'Warden',ic:'shield',col:'#9cc0ff',up:'Skills recharge 40% faster. 3s shield every stage and sector',dn:'Fire rate −15%',fl:'"Nobody dies on my watch. The paperwork is a nightmare."'},
-  ace:{w:'shotgun',n:'Ace',ic:'goal',col:'#ff5a5f',up:'+50% damage',dn:'You lose twice as many soldiers from every hit',fl:'"Getting hit is for people who stand still."'},
-  laststand:{w:'saw',n:'Last Stand',ic:'flag',col:'#c084fc',up:'+2% damage for every empty spot in your squad',dn:'Starts with at most 10 soldiers',fl:'"Ten of us left? Good. Easier to remember the names."'},
-  tycoon:{w:'rifle',n:'Tycoon',ic:'coin',col:'#e0b84a',up:'+1% damage for every 10 coins you hold',dn:'Merchant prices +50%',fl:'"I could spend it. Or I could just hold it for a while."'},
-  ranger:{w:'rockets',n:'Lone Wolf',ic:'rockets',col:'#ff8a5c',up:'Your weapon deals 2× damage and evolves at level 4',dn:'Only 1 weapon slot. You never pick up another',fl:'"Two guns is a crowd."'},
+  ace:{w:'shotgun',n:'Ace',ic:'goal',col:'#ff5a5f',up:'+50% damage',dn:'Soldier losses ×2',fl:'"Getting hit is for people who stand still."'},
+  laststand:{w:'saw',n:'Last Stand',ic:'flag',col:'#c084fc',up:'+2% damage per empty squad slot',dn:'Starts with at most 10 soldiers',fl:'"Ten of us left? Good. Easier to remember the names."'},
+  tycoon:{w:'rifle',n:'Tycoon',ic:'coin',col:'#e0b84a',up:'+1% damage per 10 coins held',dn:'Merchant prices +50%',fl:'"I could spend it. Or I could just hold it for a while."'},
+  ranger:{w:'rockets',n:'Lone Wolf',ic:'rockets',col:'#ff8a5c',up:'Your weapon deals 2× damage and evolves at level 4',dn:'Only 1 weapon slot',fl:'"Two guns is a crowd."'},
   chief:{w:'mortar',n:'Battery Chief',ic:'mortar',col:'#e0b070',up:'Mortar starts at level 2. Explosions are 30% wider and 30% stronger',dn:'Fire rate −10%',fl:'"Danger close? Son, I am the danger. Close."'},
   hunter:{w:'harpoon',n:'Captain Ahn',ic:'harpoon',col:'#d9b48a',up:'+25% damage to big zombies, elites and bosses',dn:'Starts with 3 fewer soldiers',fl:'"The big ones are the only ones worth the bait."'},
   pilot:{w:'drone',n:'Drone Pilot',ic:'drone',col:'#7fffd4',up:'+20% fire rate',dn:'Squad limit −15',fl:'"I prefer my soldiers remote-controlled. They complain less."'},
-  glacia:{w:'cryo',n:'Glacia',ic:'flake',col:'#9fe8ff',up:'Every hit chills zombies for a second',dn:'−10% damage',fl:'"You lot are so warm. It is disgusting."'},
-  scholar:{w:'rifle',n:'Scholar',ic:'book',col:'#7fd8ff',up:'+2 passive slots and +40% damage',dn:'Rifle only. No other weapons',fl:'"I have read four books on this subject. Four."'}
+  glacia:{w:'cryo',n:'Glacia',ic:'flake',col:'#9fe8ff',up:'Every hit chills for 1s',dn:'−10% damage',fl:'"You lot are so warm. It is disgusting."'},
+  scholar:{w:'rifle',n:'Scholar',ic:'book',col:'#7fd8ff',up:'+2 passive slots and +40% damage',dn:'Rifle only',fl:'"I have read four books on this subject. Four."'}
 };
 // commanders grow with every boss the squad puts down
 const CRANK={
   sarge:{g:'+2% damage and +1 squad limit',f:(m,R)=>{m.dmg*=1.02;R.capBonus+=1}},
-  quarter:{g:'Merchant prices −3% (up to 30%), and +1 reroll every 2nd boss',f:(m,R,k)=>{if(k%2===0)R.rerolls++}},
+  quarter:{g:'Merchant prices −3% (max 30%). +1 reroll every 2nd boss',f:(m,R,k)=>{if(k%2===0)R.rerolls++}},
   medic:{g:'Heals arrive 4% faster',f:m=>{m.medic*=.96}},
   engineer:{g:'Explosions +5% stronger',f:m=>{m.barrel*=1.05}},
   pyro:{g:'Burns +6% hotter',f:m=>{m.burnX*=1.06}},
   gambler:{g:'+1 reroll',f:(m,R)=>{R.rerolls++}},
   gunner:{g:'Minigun +6% damage',f:(m,R)=>{R.wB=R.wB||{};R.wB.minigun=(R.wB.minigun||0)+.06}},
-  warden:{g:'Skills recharge 3% faster and the stage shield lasts 0.25s longer',f:(m,R)=>{m.cd*=.97;R.wardS=(R.wardS||3)+.25}},
+  warden:{g:'Skills recharge 3% faster. Stage shield +0.25s',f:(m,R)=>{m.cd*=.97;R.wardS=(R.wardS||3)+.25}},
   ace:{g:'+3% damage',f:m=>{m.dmg*=1.03}},
-  laststand:{g:'Each empty spot gives +0.2% more damage',f:(m,R)=>{R.lsB=(R.lsB||0)+.002}},
-  tycoon:{g:'Each 10 coins held gives +0.1% more damage',f:(m,R)=>{R.tyB=(R.tyB||0)+.001}},
+  laststand:{g:'+0.2% damage per empty squad slot',f:(m,R)=>{R.lsB=(R.lsB||0)+.002}},
+  tycoon:{g:'+0.1% damage per 10 coins held',f:(m,R)=>{R.tyB=(R.tyB||0)+.001}},
   ranger:{g:'Your weapon +6% damage',f:m=>{m.over*=1.06}},
   chief:{g:'Explosions 4% wider',f:m=>{m.aoe=(m.aoe||1)*1.04}},
   hunter:{g:'+3% damage to big zombies and bosses',f:m=>{m.big=(m.big||0)+.03}},
   pilot:{g:'+2% fire rate',f:m=>{m.rate*=1.02}},
   glacia:{g:'Chilled zombies take 2% more damage',f:m=>{m.snap=(m.snap||0)+.02}},
-  scholar:{g:'+3% damage, and +1 passive slot every 6th boss',f:(m,R,k)=>{m.dmg*=1.03;if(k%6===0)R.psB=(R.psB||0)+1}}};
+  scholar:{g:'+3% damage. +1 passive slot every 6th boss',f:(m,R,k)=>{m.dmg*=1.03;if(k%6===0)R.psB=(R.psB||0)+1}}};
 function cmdRankUp(quiet){R.crank=(R.crank||0)+1;const c=CRANK[R.cmd];if(!c)return;c.f(R.mods,R,R.crank);if(T('second'))CRANK.sarge.f(R.mods,R,R.crank);if(!quiet)note(CMDS[R.cmd].n+' · Rank '+(R.crank+1),c.g,PORT['c'+R.cmd]?portImg('c'+R.cmd):iconImg(CMDS[R.cmd].ic,CMDS[R.cmd].col),CMDS[R.cmd].col)}
 const FACE={
   quarter:{skin:'#d9a878',hat:'cap',hc:'#c9a020',x:'glasses'},
@@ -571,20 +571,20 @@ for(const b in TROPHY){const [cat,id,n,c,camo]=TROPHY[b];COS[cat].items[id]=Obje
 let TRAIL='#fff8c8';
 function applyCos(){const u=COS.uni.items[save.cos.uni]||COS.uni.items.blue;C.uni=u.c[0];C.uniD=u.c[1];C.helm=(COS.helm.items[save.cos.helm]||COS.helm.items.green).c[0];TRAIL=(COS.trail.items[save.cos.trail]||COS.trail.items.base).c[0];CAMO=u.camo||null;DECO=COS.deco.items[save.cos.deco]?save.cos.deco:'none'}
 const EVO2={
-  rifle:{a:{name:'Battle Rifle',rate:1.08,dmg:0.68,heavy:3,pellets:2,spread:.035,col:'#fff8c8',d:'Fires two rounds a pull, and every 3rd pull is a pair of heavy slugs'}},
-  minigun:{a:{name:'Vulcan',rate:2.592,dmg:0.8,cap:80,spin:2,col:'#fff06a',d:'Always at full spin, even when you switch lanes'}},
-  shotgun:{a:{name:'Breacher',rate:0.63,dmg:1.05,pellets:7,spread:.2,range:190,kb:17,gx:3,col:'#ffb36b',d:'Bigger knockback, and it tears through gates 3× faster'}},
-  flame:{a:{name:'Inferno',rate:2.5,dmg:0.24,pellets:3,spread:.38,range:185,spd:360,burn:1.2,fl:1,pierce:true,col:'#ff4a1a',d:'Longer reach and twice the burn'}},
-  saw:{a:{name:'Buzzsaw',rate:0.85,dmg:1.35,saw:1,pellets:3,spread:.3,pierce:true,spd:450,col:'#f0f4f8',d:'Throws three blades at once'}},
-  laser:{a:{name:'Prism Beam',rate:0.756,dmg:1.38,pellets:3,spread:.12,pierce:true,col:'#d0a0ff',d:'Splits into three piercing beams'}},
-  rockets:{a:{name:'Cluster Rockets',rate:0.44,dmg:3.9,aoe:85,col:'#ffb020',d:'Fatter rockets with a much bigger blast'}},
+  rifle:{a:{name:'Battle Rifle',rate:1.08,dmg:0.68,heavy:3,pellets:2,spread:.035,col:'#fff8c8',d:'2 rounds per shot. Every 3rd shot: 2 heavy slugs'}},
+  minigun:{a:{name:'Vulcan',rate:2.592,dmg:0.8,cap:80,spin:2,col:'#fff06a',d:'Always at full spin'}},
+  shotgun:{a:{name:'Breacher',rate:0.63,dmg:1.05,pellets:7,spread:.2,range:190,kb:17,gx:3,col:'#ffb36b',d:'More knockback. Breaks gates 3× faster'}},
+  flame:{a:{name:'Inferno',rate:2.5,dmg:0.24,pellets:3,spread:.38,range:185,spd:360,burn:1.2,fl:1,pierce:true,col:'#ff4a1a',d:'Longer range. 2× burn'}},
+  saw:{a:{name:'Buzzsaw',rate:0.85,dmg:1.35,saw:1,pellets:3,spread:.3,pierce:true,spd:450,col:'#f0f4f8',d:'Throws 3 blades'}},
+  laser:{a:{name:'Prism Beam',rate:0.756,dmg:1.38,pellets:3,spread:.12,pierce:true,col:'#d0a0ff',d:'3 piercing beams'}},
+  rockets:{a:{name:'Cluster Rockets',rate:0.44,dmg:3.9,aoe:85,col:'#ffb020',d:'Bigger blast radius'}},
   tesla:{a:{name:'Storm Coil',rate:0.62,dmg:0.65,zap:220,chain:4,col:'#b8f0ff',d:'Every zap arcs to 4 zombies'}},
-  sniper:{a:{name:'Anti-Materiel Rifle',rate:0.19,dmg:12.5,snipe:1,line:1,col:'#ffe9a0',d:'The shot punches through everything between you and the target'}},
-  mortar:{a:{name:'Barrage Battery',rate:.3,dmg:.7,lob:3,aoe:52,col:'#e0b070',d:'Fires three shells at three different crowds'}},
+  sniper:{a:{name:'Anti-Materiel Rifle',rate:0.19,dmg:12.5,snipe:1,line:1,col:'#ffe9a0',d:'Pierces everything in its path'}},
+  mortar:{a:{name:'Barrage Battery',rate:.3,dmg:.7,lob:3,aoe:52,col:'#e0b070',d:'3 shells at 3 different crowds'}},
   nail:{a:{name:'Rail Nailer',rate:2,dmg:.5,nail:5,spd:820,col:'#e6eaf0',d:'Each nail bounces up to 5 times'}},
-  cryo:{a:{name:'Absolute Zero',rate:2.8,dmg:.3,pellets:3,spread:.34,range:190,spd:340,pierce:true,fl:1,cold:2,col:'#d8f6ff',d:'Chilled zombies take 50% more damage, and every third chill freezes them solid'}},
-  harpoon:{a:{name:'Whaler',rate:.6,dmg:4.2,harp:2,ric:2,spd:800,col:'#f0c890',d:'Goes through 3 zombies and drags every one of them back'}},
-  drone:{a:{name:'Drone Wing',rate:.85,dmg:.55,drone:3,spd:680,col:'#b8fff0',d:'Three drones sweep the road at once'}}
+  cryo:{a:{name:'Absolute Zero',rate:2.8,dmg:.3,pellets:3,spread:.34,range:190,spd:340,pierce:true,fl:1,cold:2,col:'#d8f6ff',d:'Chilled: +50% damage taken. Every 3rd chill freezes'}},
+  harpoon:{a:{name:'Whaler',rate:.6,dmg:4.2,harp:2,ric:2,spd:800,col:'#f0c890',d:'Pierces 3 zombies and drags them all back'}},
+  drone:{a:{name:'Drone Wing',rate:.85,dmg:.55,drone:3,spd:680,col:'#b8fff0',d:'3 drones'}}
 };
 const WNAME={mortar:'Mortar',nail:'Nailgun',cryo:'Cryo Sprayer',harpoon:'Harpoon',drone:'Drone',rifle:'Rifle',minigun:'Minigun',shotgun:'Shotgun',flame:'Flamethrower',saw:'Saw Blade',laser:'Laser',rockets:'Rockets',tesla:'Tesla Coil',sniper:'Hunting Rifle'};
 const wLv=k=>0;
@@ -593,49 +593,49 @@ const wdef=k=>R&&R.wevo&&R.wevo[k]?EVO2[k].a:TEMP[k];
 // legendary relics: only from the bosses of the back half (or deep Endless). Big upside, no catch
 const LEGEND=[
   {id:'warcrown',n:'War Crown',ic:'crown',leg:1,up:'+20% damage and +20% fire rate',f:m=>{m.dmg*=1.2;m.rate*=1.2}},
-  {id:'twin',n:'Twin Barrels',ic:'rapid',leg:1,up:'Every single-shot weapon fires two rounds side by side'},
+  {id:'twin',n:'Twin Barrels',ic:'rapid',leg:1,up:'Single-shot weapons fire 2 rounds'},
   {id:'ledger',n:'Quartermaster\'s Ledger',ic:'book',leg:1,up:'+1 weapon slot and +2 passive slots',f:(m,R)=>{R.wsB=(R.wsB||0)+1;R.psB=(R.psB||0)+2}},
-  {id:'bulwark',n:'Bulwark',ic:'shield',leg:1,up:'Lose 30% fewer soldiers from everything'},
-  {id:'reaper',n:'Reaper\'s Tally',ic:'swords',leg:1,up:'Every 20 kills, +2 soldiers, even past your squad limit'}];
+  {id:'bulwark',n:'Bulwark',ic:'shield',leg:1,up:'Lose 30% fewer soldiers'},
+  {id:'reaper',n:'Reaper\'s Tally',ic:'swords',leg:1,up:'Every 20 kills: +2 soldiers, can exceed squad limit'}];
 const RELICS=[
   {id:'golden',n:'Golden Gates',ic:'gate',up:'Blue gates also pay coins and XP',dn:'Red gates take 50% more soldiers'},
-  {id:'demol',n:'Demolisher',ic:'cap',up:'Walls and mines you run into explode instead of hurting you',dn:'Walls have twice the health, so shooting through is slow'},
-  {id:'momentum',n:'Momentum',ic:'rate',up:'Switching lanes gives +70% fire rate for 1.5s',dn:'Stay in one lane over 3s and fire rate drops 30%'},
+  {id:'demol',n:'Demolisher',ic:'cap',up:'Walls and mines you hit explode without costing soldiers',dn:'Walls have 2× health'},
+  {id:'momentum',n:'Momentum',ic:'rate',up:'Switching lanes gives +70% fire rate for 1.5s',dn:'Holding a lane over 3s: −30% fire rate'},
   {id:'steady',n:'Dug In',ic:'shovel',up:'Hold a lane for 3s: +60% damage until you move',dn:'Every lane switch costs 1 soldier'},
   {id:'hoard',n:'Squirrel Stash',ic:'chest',up:'Crates give 3× XP',dn:'Crates take twice as many shots to open'},
   {id:'berserk',n:'Berserker',ic:'fire',up:'Under 40% squad: 2× fire rate and +50% damage',dn:'Squad limit −25%',f:(m,R)=>{R.capBonus-=Math.floor(capBase()*.25)}},
-  {id:'phoenix',n:'Phoenix Feather',ic:'wing',up:'Once this run, rise from defeat with a full squad',dn:'No recruiting until it burns',f:(m,R)=>{m.phoenix=1;R.noRecruit=1}},
-  {id:'mirror',n:'Mirror Squad',ic:'eye',up:'A ghost squad across the road adds 50% firepower',dn:'Blue gates give 30% fewer soldiers',f:m=>{m.gateGain*=.7}},
+  {id:'phoenix',n:'Phoenix Feather',ic:'wing',up:'Revive once with a full squad',dn:'No recruiting until used',f:(m,R)=>{m.phoenix=1;R.noRecruit=1}},
+  {id:'mirror',n:'Mirror Squad',ic:'eye',up:'Ghost squad: +50% firepower',dn:'Blue gates give 30% fewer soldiers',f:m=>{m.gateGain*=.7}},
   {id:'ricochet',n:'Rebound Rounds',ic:'dmg',up:'Bullets bounce twice off the road edge',dn:'−20% damage',f:m=>{m.dmg*=.8}},
-  {id:'tesla',n:'Tesla Backpack',ic:'rate',up:'Every 3s, lightning jumps from your squad to the 6 nearest zombies',get dn(){return save.skill?'Your skill is disabled':'−15% fire rate'},f:(m,R)=>{if(save.skill)R.noSkill=1;else m.rate*=.85}},
-  {id:'warp',n:'Time Warp',ic:'hourglass',up:'Every 15s, the horde slows to a crawl for 5s',dn:'Bosses have 30% more health',f:m=>{m.bossHp*=1.3}},
+  {id:'tesla',n:'Tesla Backpack',ic:'rate',up:'Every 3s: lightning hits the 6 nearest zombies',get dn(){return save.skill?'Your skill is disabled':'−15% fire rate'},f:(m,R)=>{if(save.skill)R.noSkill=1;else m.rate*=.85}},
+  {id:'warp',n:'Time Warp',ic:'hourglass',up:'Every 15s: zombies slowed for 5s',dn:'Bosses have 30% more health',f:m=>{m.bossHp*=1.3}},
   {id:'redgate',n:'Turncoat',ic:'gate',up:'Shoot down a red gate: +3 soldiers',dn:'Blue gates give 30% fewer soldiers',f:m=>{m.gateGain*=.7}},
   {id:'blood',n:'Blood Money',ic:'drop',up:'Every kill drops a coin',dn:'Recruiting costs twice as much'},
   {id:'heavy',n:'Heavy Pack',ic:'pack',up:'+1 weapon slot',dn:'−2 passive slots',f:(m,R)=>{R.wsB=1;R.psB=-2}}
 ,
-  {id:'bastion',n:'Bastion',ic:'shield',syn:'fort',up:'While you hold a lane: +7% damage for every second held (up to 10s)',dn:'Switching lanes: −35% damage for 2s'},
-  {id:'sandbag',n:'Sandbag Line',ic:'bricks',syn:'fort',f:(m,R)=>{R.capBonus-=10;R.n=Math.min(R.n,capN())},up:'While you hold a lane: lose 4% fewer soldiers for every second held (up to 50%)',dn:'−10 squad limit'},
+  {id:'bastion',n:'Bastion',ic:'shield',syn:'fort',up:'Holding a lane: +7% damage per second (max 10s)',dn:'Switching lanes: −35% damage for 2s'},
+  {id:'sandbag',n:'Sandbag Line',ic:'bricks',syn:'fort',f:(m,R)=>{R.capBonus-=10;R.n=Math.min(R.n,capN())},up:'Holding a lane: 4% fewer losses per second (max 50%)',dn:'−10 squad limit'},
   {id:'slip',n:'Slipstream',ic:'air',syn:'blitz',up:'For 2s after a lane switch: +10% damage for every switch in the last 10s',dn:'Holding a lane over 3s: −35% damage'},
-  {id:'afterb',n:'Afterburner',ic:'rockets',syn:'blitz',up:'Each lane switch adds a stack (up to 5): +8% fire rate per stack. Holding a lane for 3s clears them',dn:'−25% damage while holding a lane'},
-  {id:'wildfire',n:'Wildfire',ic:'flame',syn:'fire',f:m=>m.zsp*=1.1,up:'Burns deal +3% damage for every burning zombie on screen',dn:'Zombies move 10% faster'},
-  {id:'cinder',n:'Cinder Heart',ic:'fire',syn:'fire',up:'Burning zombies take +25% damage from everything',dn:'Zombies that are not burning take −15% damage'},
-  {id:'permafrost',n:'Permafrost',ic:'flake',syn:'frost',up:'Chilled zombies take +2% damage for every chilled zombie on screen',dn:'Zombies that are not chilled take −15% damage'},
-  {id:'shatter',n:'Shatter',ic:'shard',syn:'frost',up:'Chilled zombies burst when they die, hitting the zombies around them for 30% of their health',dn:'−12% fire rate'},
-  {id:'chainrx',n:'Daisy Chain',ic:'rockets',syn:'boom',up:'Explosions deal +10% damage for every explosion in the last 3s (up to 10)',dn:'Barrels and mines cost twice as many soldiers'},
-  {id:'payload',n:'Payload',ic:'rockets',syn:'boom',up:'Explosions are 25% wider, and zombies they kill can blow up again',dn:'−15% damage to bosses'},
-  {id:'numbers',n:'Strength in Numbers',ic:'squad',syn:'horde',f:m=>m.gateGain*=.8,up:'+0.5% damage for every soldier in your squad',dn:'Blue gates give 20% fewer soldiers'},
+  {id:'afterb',n:'Afterburner',ic:'rockets',syn:'blitz',up:'Each lane switch: +8% fire rate stack (max 5). Holding a lane 3s clears stacks',dn:'−25% damage while holding a lane'},
+  {id:'wildfire',n:'Wildfire',ic:'flame',syn:'fire',f:m=>m.zsp*=1.1,up:'Burns +3% damage per burning zombie on screen',dn:'Zombies move 10% faster'},
+  {id:'cinder',n:'Cinder Heart',ic:'fire',syn:'fire',up:'Burning zombies take +25% damage from everything',dn:'−15% damage to zombies not burning'},
+  {id:'permafrost',n:'Permafrost',ic:'flake',syn:'frost',up:'Chilled zombies take +2% damage for every chilled zombie on screen',dn:'−15% damage to zombies not chilled'},
+  {id:'shatter',n:'Shatter',ic:'shard',syn:'frost',up:'Chilled zombies explode on death for 30% of their health',dn:'−12% fire rate'},
+  {id:'chainrx',n:'Daisy Chain',ic:'rockets',syn:'boom',up:'Explosions +10% damage per explosion in the last 3s (max 10)',dn:'Barrels and mines cost twice as many soldiers'},
+  {id:'payload',n:'Payload',ic:'rockets',syn:'boom',up:'Explosions 25% wider. Zombies they kill can explode',dn:'−15% damage to bosses'},
+  {id:'numbers',n:'Strength in Numbers',ic:'squad',syn:'horde',f:m=>m.gateGain*=.8,up:'+0.5% damage per soldier',dn:'Blue gates give 20% fewer soldiers'},
   {id:'conscript',n:'Conscription',ic:'flag',syn:'horde',up:'Blue gates give 30% more soldiers',dn:'Red gates take 30% more'},
   {id:'martyr',n:'Martyrdom',ic:'heart',syn:'last',up:'+1.5% damage for every soldier lost this stage',dn:'Recruiting at camp costs twice as much'},
   {id:'secondw',n:'Last Breath',ic:'hourglass',syn:'last',up:'Under 40% squad: lose half as many soldiers',dn:'−15% damage while above 40% squad'},
-  {id:'profiteer',n:'War Profiteer',ic:'book',syn:'gold',f:m=>m.coin*=.8,up:'+2% damage for every Armory upgrade you have bought',dn:'−20% coins'},
-  {id:'midas',n:'Midas Touch',ic:'crown',syn:'gold',up:'+25% coins, and every kill has a 3% chance to drop 5 more',dn:'Merchant prices +20%'},
-  {id:'overcharge',n:'Overcharge',ic:'tesla',syn:'storm',up:'Arcs and bounces deal +50% damage and jump to one more zombie',dn:'−12% damage'},
-  {id:'static',n:'Static Field',ic:'tesla',syn:'storm',up:'Every 2s, a bolt jumps between zombies: 2 jumps, plus 1 for every arc you landed in the last 5s (up to 12)',dn:'−10% fire rate'},
-  {id:'apex',n:'Apex Predator',ic:'goal',syn:'hunt',up:'Big zombies, elites and bosses take +4% damage for every one you have killed this stage (up to 15)',dn:'Small zombies take −15% damage'},
-  {id:'trophy',n:'Trophy Rack',ic:'crown',syn:'hunt',f:m=>m.bossHp*=1.2,up:'+3% damage for every boss you have killed this run',dn:'Bosses have 20% more health'},
-  {id:'thermal',n:'Thermal Shock',ic:'cryo',syn:'fire frost',up:'Zombies that are burning and chilled at once take double damage',dn:'Zombies that are neither burning nor chilled take −20% damage'},
-  {id:'citadel',n:'Mobile Citadel',ic:'castle',syn:'fort blitz',up:'Your hold-a-lane bonuses last 2s after you switch lanes',dn:'−15% fire rate'},
-  {id:'warchest',n:'Strongbox',ic:'bag',syn:'gold horde',up:'Every Armory upgrade also brings 3 fresh soldiers',dn:'Armory prices +25%'}
+  {id:'profiteer',n:'War Profiteer',ic:'book',syn:'gold',f:m=>m.coin*=.8,up:'+2% damage per Armory upgrade bought',dn:'−20% coins'},
+  {id:'midas',n:'Midas Touch',ic:'crown',syn:'gold',up:'+25% coins. Kills: 3% chance to drop 5 coins',dn:'Merchant prices +20%'},
+  {id:'overcharge',n:'Overcharge',ic:'tesla',syn:'storm',up:'Arcs and bounces: +50% damage, +1 jump',dn:'−12% damage'},
+  {id:'static',n:'Static Field',ic:'tesla',syn:'storm',up:'Every 2s: a bolt with 2 jumps, +1 per arc in the last 5s (max 12)',dn:'−10% fire rate'},
+  {id:'apex',n:'Apex Predator',ic:'goal',syn:'hunt',up:'+4% damage to big zombies, elites and bosses per one killed this stage (max 15)',dn:'Small zombies take −15% damage'},
+  {id:'trophy',n:'Trophy Rack',ic:'crown',syn:'hunt',f:m=>m.bossHp*=1.2,up:'+3% damage per boss killed this run',dn:'Bosses have 20% more health'},
+  {id:'thermal',n:'Thermal Shock',ic:'cryo',syn:'fire frost',up:'Burning and chilled zombies take 2× damage',dn:'−20% damage to zombies neither burning nor chilled'},
+  {id:'citadel',n:'Mobile Citadel',ic:'castle',syn:'fort blitz',up:'Hold-a-lane bonuses last 2s after switching',dn:'−15% fire rate'},
+  {id:'warchest',n:'Strongbox',ic:'bag',syn:'gold horde',up:'+3 soldiers per Armory upgrade',dn:'Armory prices +25%'}
 ];
 const rankNeed=l=>100+40*l;
 const CDX={walker:[300,1e9],swarmer:[300,1e9],runner:[200,1e9],crawler:[150,1e9],brute:[40,1e9],jugg:[40,1e9],giant:[40,1e9],elite:[25,1e9]},cdx=id=>CDX[id]||[100,1e9];
@@ -660,7 +660,7 @@ const ACHV=[
   {id:'frosty',n:'Cold Feet',d:'Liberate Frostbite',fl:'Somebody find the guy who said it would warm up.',cmd:'glacia',m:3,t:()=>liberated(7)},
   {id:'heat8',n:'Inferno',d:'Win the campaign at Heat 8',fl:'Half the squad has stopped sweating. That is either good or very bad.',m:8,t:()=>(save.hwin==null?-1:save.hwin)>=8},
   {id:'heat11',n:'Beyond the Pale',d:'Win the campaign at Heat 9',fl:'Heat 10 and 11 exist. Nobody asked them to.',m:12,t:()=>(save.hwin==null?-1:save.hwin)>=9},
-  {id:'trophies',n:'Trophy Hunter',d:'Defeat every boss at least once, the Kraken included',fl:'The trophy room needs a second trophy room.',m:6,t:()=>Object.keys(BOSS).every(b=>save.codex.b[b]&&save.codex.b[b].k>0)},
+  {id:'trophies',n:'Trophy Hunter',d:'Defeat every boss, including the Kraken',fl:'The trophy room needs a second trophy room.',m:6,t:()=>Object.keys(BOSS).every(b=>save.codex.b[b]&&save.codex.b[b].k>0)},
   {id:'fullkit',n:'Fully Loaded',d:'Fill every weapon and passive slot in one run',fl:'There is no more room in the bag. There is no more bag.',m:3,t:()=>R&&R.live&&R.weps.length>=wepSlots()&&Object.keys(R.plv).length>=passSlots()},
   {id:'overch',n:'Overcharged',d:'Overcharge a weapon to level 10',fl:'It hums. It should not hum.',m:4,t:()=>R&&R.weps.some(w=>w.lv>=10)},
   {id:'legend',n:'Legendary',d:'Take a legendary relic',fl:'It was in a shoebox under the boss. Classic.',m:3,t:()=>R&&R.relics.some(id=>LEGEND.find(x=>x.id===id))},
@@ -668,7 +668,7 @@ const ACHV=[
   {id:'swarm',n:'Exterminator',d:'Kill 25,000 zombies in total',fl:'We stopped counting at twenty thousand. The counter did not.',m:5,t:()=>(save.stats.kill||0)>=25000}
 ];
 function checkAch(force){for(const a of ACHV){if(save.ach[a.id])continue;if(!(force===a.id||(a.t&&a.t())))continue;save.ach[a.id]=1;if(a.m)save.medals+=a.m;if(a.cmd)save.cmds[a.cmd]=1;
-  note('Achievement: '+a.n,a.cmd?CMDS[a.cmd].n+' joins your commanders':'+'+a.m+' medals',iconImg('crown','#ffc531'),'#ffc531');persist()}}
+  note('Achievement: '+a.n,a.cmd?'New commander: '+CMDS[a.cmd].n:'+'+a.m+' medals',iconImg('crown','#ffc531'),'#ffc531');persist()}}
 // ---------- save ----------
 let save={coins:0,best:0,up:{dmg:0,rate:0,squad:0,cap:0,coin:0},kit:{squad:0,cap:0,open:0,vet:0,reroll:0,chest:0,head:0},wlOwn:{minigun:1,shotgun:1},perks:{},wl:{minigun:0,shotgun:0,laser:0,rockets:0},sk:{air:0,shield:0,rally:0},skill:null,mute:false,pending:null,stats:{},ach:{},missions:[],mdone:0,codex:{z:{},b:{},r:{},c:{}},bestSec:0,heatSel:{},heatBest:0,cmd:'sarge',cmds:{sarge:1},cos:{uni:'blue',helm:'green',trail:'base'},rank:1,xp:0,drones:{},drone:null,mast:{},evo:{},relicSeen:{},pup:{},god:{},camp:0,wxp:{},tree:{},spBonus:0,medals:0,cosOwn:{},cstars:{}};
 try{const s=JSON.parse(localStorage.getItem('lanesiege'));if(s){
@@ -1031,7 +1031,7 @@ const TWISTS=[
  {n:'Glass cannon',d:'Damage ×1.5, soldier losses ×1.5',f:m=>{m.dmg*=1.5;m.armor*=1.5}},
  {n:'Trigger discipline',d:'Fire rate ×1.3, zombies 15% faster',f:m=>{m.rate*=1.3;m.zsp*=1.15}},
  {n:'Lucky day',d:'+3 rerolls',f:(m,R)=>{R.rerolls+=3}},
- {n:'Trophy season',d:'Bosses +30% health and drop 60% more coins',f:m=>{m.bossHp*=1.3;m.coin*=1.6}},
+ {n:'Trophy season',d:'Coins +60%, bosses +30% health',f:m=>{m.bossHp*=1.3;m.coin*=1.6}},
  {n:'Heavy rounds',d:'Shots pierce one more zombie, fire rate ×0.85',f:m=>{m.pierce+=1;m.rate*=.85}}];
 function daily(){const k=dayKey();let s=0;for(const c of k)s=(s*31+c.charCodeAt(0))>>>0;const r=srng(s%99991+7);r();
   const cm=Object.keys(CMDS),c=cm[Math.floor(r()*cm.length)];
@@ -1094,7 +1094,7 @@ const runEarnings=()=>Math.round((R.ckpt?.7:1)*((R.dist+(R.runDist||0))/10+R.kil
 function checkpoint(){if(R&&['play','paused','perk','shop','fork','deal','relic'].includes(state)){save.pending={xp:runEarnings(),dist:R.dist};persist()}}
 function float(x,y,txt,c){R.floats.push({x,y,txt,c,l:1})}
 function burst(x,y,c,n,sp,sz){if(R.parts.length>260)n=Math.ceil(n/3);if(R.parts.length>420)return;for(let i=0;i<n;i++){const a=rand(0,6.28),v=rand(.3,1)*(sp||120);R.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rand(.35,.7),c,s:sz||rand(1.6,3)})}}
-const LOSSN={enemy:'zombies reaching the squad',blast:'explosions',gate:'red gates',wall:'walls',wire:'barbed wire',toxic:'toxic spills',barrel:'barrels',mine:'mines',hazard:'boss attacks',boss:'the boss up close',other:'other hazards'};
+const LOSSN={enemy:'zombies',blast:'explosions',gate:'red gates',wall:'walls',wire:'barbed wire',toxic:'toxic spills',barrel:'barrels',mine:'mines',hazard:'boss attacks',boss:'boss contact',other:'other hazards'};
 function lossSrc(){const sy=sqY();let nb=null,bd=1e9;for(const o of R.objs){if(o.dead)continue;const d2=(o.x-R.x)**2+(o.y-sy)**2;if(d2<bd){bd=d2;nb=o}}
   if(R.boss&&R.hz.length)return 'hazard';if(bd<75*75&&nb)return nb.k==='enemy'?(nb.zt&&ZT[nb.zt]?'z:'+nb.zt:'enemy'):LOSSN[nb.k]?nb.k:'other';return R.hz.length?'hazard':'other'}
 function lossNote(k,v){(R.lossBy||(R.lossBy={}))[k]=(R.lossBy[k]||0)+v}
@@ -1428,7 +1428,7 @@ function statsScreen(){
 const muteBtn=()=>`<button class="ghost" data-a="settings">${bi('sound','Settings')}</button>`;
 let SETFROM='menu';
 function settingsScreen(){const S=Object.assign({},ST(),{mute:save.mute?1:0}),seg=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button class="ghost${S[key]==v?' on':''}" data-a="set" data-k="${key}:${v}">${l}</button>`).join('')}</div>`,row=(l,c)=>`<div class="setrow"><span>${l}</span>${c}</div>`;
-  show(`<h2>Settings</h2>${row('Sound',seg('mute',[[0,'On'],[1,'Off']]))}${row('Music',`<input type="range" min="0" max="100" value="${Math.round(S.mus*100)}" data-set="mus">`)}${row('Effects',`<input type="range" min="0" max="100" value="${Math.round(S.sfx*100)}" data-set="sfx">`)}${row('Screen shake',seg('shake',[[1,'Full'],[.5,'Low'],[0,'Off']]))}${row('Flashes',seg('flash',[[1,'Full'],[0,'Reduced']]))}${'vibrate' in navigator?row('Vibration',seg('hap',[[1,'On'],[0,'Off']])):''}<h3>Assist</h3><p class="hint">Cosmetics.</p>${row('Tougher squad',seg('assist',[[0,'Off'],[1,'On']]))}${row('Game speed',seg('speed',[[1,'100%'],[.85,'85%'],[.7,'70%']]))}<button class="big" data-a="setback">Back</button>`)}
+  show(`<h2>Settings</h2>${row('Sound',seg('mute',[[0,'On'],[1,'Off']]))}${row('Music',`<input type="range" min="0" max="100" value="${Math.round(S.mus*100)}" data-set="mus">`)}${row('Effects',`<input type="range" min="0" max="100" value="${Math.round(S.sfx*100)}" data-set="sfx">`)}${row('Screen shake',seg('shake',[[1,'Full'],[.5,'Low'],[0,'Off']]))}${row('Flashes',seg('flash',[[1,'Full'],[0,'Reduced']]))}${'vibrate' in navigator?row('Vibration',seg('hap',[[1,'On'],[0,'Off']])):''}<h3>Assist</h3><p class="hint">No reward penalty.</p>${row('Tougher squad',seg('assist',[[0,'Off'],[1,'On']]))}${row('Game speed',seg('speed',[[1,'100%'],[.85,'85%'],[.7,'70%']]))}<button class="big" data-a="setback">Back</button>`)}
 function resume(){state='play';if(R&&AC)musicFor(R.regId);ov.hidden=true;skillBtn.hidden=!save.skill||!!(R&&R.noSkill);pauseBtn.hidden=false}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==='play')pauseRun();else checkpoint();if(AC&&AC.suspend)AC.suspend()}else if(AC&&AC.resume)AC.resume()});
 addEventListener('pagehide',checkpoint);
@@ -2465,10 +2465,10 @@ function menu(){musicFor('menu');
   state='menu';skillBtn.hidden=pauseBtn.hidden=true;const nx=nextStage();
   show(`<h1>Lane<em>Siege</em></h1>
   <div class="stats"><span>Rank ${save.rank}</span><span class="medal">${save.medals} medals</span></div>
-  ${recovered?`<p class="gain">+${recovered} XP recovered from your unfinished run</p>`:''}
-  <button class="carrot" data-a="map">${icon('map','#ffc83d')}<span><em class="rar" style="--rc:#ffc83d">Campaign</em><b>${bestStage()>=0?'Furthest: '+REG[CLV[bestStage()].r].n+' '+(CLV[bestStage()].s+1):'The road starts at the Outskirts'}</b><small>${libCount()} / 8 regions liberated · ${save.cwins||0} wins</small><div class="prog"><i style="width:${(bestStage()+1)/CLV.length*100}%"></i></div></span></button>
+  ${recovered?`<p class="gain">+${recovered} XP recovered from last run</p>`:''}
+  <button class="carrot" data-a="map">${icon('map','#ffc83d')}<span><em class="rar" style="--rc:#ffc83d">Campaign</em><b>${bestStage()>=0?'Furthest: '+REG[CLV[bestStage()].r].n+' '+(CLV[bestStage()].s+1):'Not started'}</b><small>${libCount()} / 8 regions liberated · ${save.cwins||0} wins</small><div class="prog"><i style="width:${(bestStage()+1)/CLV.length*100}%"></i></div></span></button>
   <div class="duo"><button class="big gold" data-a="camprun">${bi('play','New run')}</button>${endlessOpen()?`<button class="big" data-a="play">${bi('play',heatVal()?'Heat '+heatVal():'Endless')}</button>`:`<button class="big" disabled title="Liberate 2 regions">${bi('play','Endless')}</button>`}</div>
-  ${endlessOpen()?(()=>{const D=daily(),dr=dailyRec();return `<button class="carrot" data-a="daily">${icon('flag','#7fd6ff')}<span><em class="rar" style="--rc:#7fd6ff">Daily orders</em><b>${D.tw.n}</b><small>${D.tw.d}</small><small>${CMDS[D.c].n} leads</small><small>Today's dangers: ${D.heat.map(x=>x.d.charAt(0).toLowerCase()+x.d.slice(1)).join(', ')}</small><small style="color:#ffd76a">${dr.tries?'Best today: '+dr.best+' m':'First try: +1 medal'}</small></span></button>`})():'<p class="hint">Endless unlocks after you liberate 2 regions.</p>'}
+  ${endlessOpen()?(()=>{const D=daily(),dr=dailyRec();return `<button class="carrot" data-a="daily">${icon('flag','#7fd6ff')}<span><em class="rar" style="--rc:#7fd6ff">Daily orders</em><b>${D.tw.n}</b><small>${D.tw.d}</small><small>${CMDS[D.c].n} leads</small><small>Today's dangers: ${D.heat.map(x=>x.d.charAt(0).toLowerCase()+x.d.slice(1)).join(', ')}</small><small style="color:#ffd76a">${dr.tries?'Best today: '+dr.best+' m':'First try: +1 medal'}</small></span></button>`})():'<p class="hint">Liberate 2 regions to unlock Endless.</p>'}
   <div class="duo"><button class="${ptsLeft()>0?'':'ghost'}" data-a="store">${bi('perk','Skill Tree')}${ptsLeft()>0?`<span class="badge">${ptsLeft()}</span>`:''}</button><button class="ghost" data-a="cmds">${bi('squad','Commander: '+CMDS[save.cmd].n)}${save.newCmd?'<span class="badge">new</span>':''}</button></div>
   <div class="duo"><button class="ghost" data-a="codex">${bi('book','Codex')}</button><button class="ghost" data-a="style">${bi('shirt','Style')}</button></div>
   <div class="duo">${heatOpen()?`<button class="ghost" data-a="heat">${bi('fire','Heat '+heatVal())}</button>`:''}${muteBtn()}</div>
@@ -2485,7 +2485,7 @@ function mapScreen(){
   const nodes=CLV.map((l,i)=>{const p=pt(i),st=save.cstars[i]||0,open=i<=bestStage()+1,boss=l.s===2;
     return `<button class="node${boss?' boss':''}${i===cur?' cur':''}${open?'':' lock'}" style="left:${p.x}%;top:${p.y}px" data-a="lvl" data-k="${i}" ${open?'':'disabled'} aria-label="Stage ${i+1}">${boss?(save.codex.b[l.boss]&&PORT['b'+l.boss]?`<img src="${PORT['b'+l.boss]}" alt="">`:'<svg viewBox="0 0 24 24">'+SVG.crown+'</svg>'):l.s+1}</button>`}).join('');
   show(`<h2>Campaign</h2><p class="sub">24 stages in one run. Lose your squad and start over.</p>
-  <button class="big" data-a="camprun">${bi('play','Start a run')}</button><p class="hint">Furthest: ${bestStage()>=0?REG[CLV[bestStage()].r].n+' '+(CLV[bestStage()].s+1):'not started'} · Runs ${save.cruns||0} · Wins ${save.cwins||0}${heatOpen()?' · Heat '+heatVal()+' selected · Best win: '+(save.hwin==null?'none':'Heat '+save.hwin):''} · Every first clear gives a skill point</p>
+  <button class="big" data-a="camprun">${bi('play','Start a run')}</button><p class="hint">Furthest: ${bestStage()>=0?REG[CLV[bestStage()].r].n+' '+(CLV[bestStage()].s+1):'not started'} · Runs ${save.cruns||0} · Wins ${save.cwins||0}${heatOpen()?' · Heat '+heatVal()+' selected · Best win: '+(save.hwin==null?'none':'Heat '+save.hwin):''} · First clear: +1 skill point</p>
   <div class="cmap" style="height:${H}px;background-image:url(${art})">${bands}${nodes}</div>
   <button class="ghost" data-a="menu">Back</button>`);
   const cy=pt(cur).y;panel.scrollTop=Math.max(0,cy-panel.clientHeight/2+200);
@@ -2496,8 +2496,8 @@ function lvlCard(i){
   show(`<h2>${Rg.n}</h2><p class="sub">Stage ${L.s+1} of 3${L.s===2?' · Region boss':''} · ${L.len} m</p>
   ${bossKnown&&PORT['b'+L.boss]?`<img class="pt wide" style="margin:0 auto;width:150px;height:auto" src="${PORT['b'+L.boss]}" alt="">`:''}
   <div class="sgrid"><div><b>${Rg.haz}</b><span>Hazard</span></div><div><b>${bossKnown?b.n:'???'}${L.s===2?' +':''}</b><span>${L.s===2?'Region boss':'Stage boss'}</span></div></div>
-  ${st?'<p class="hint">&#10003; Cleared in a past run</p>':''}
-  ${L.s===0&&i>0&&(save.cstars[i-1]||0)>0?`<button class="big" data-a="fwdbase" data-k="${i}">Deploy from here</button><p class="hint">Forward base: start the run in ${Rg.n} with a full squad, ${i} extra upgrade picks, ${i/3} relic choice${i>3?'s':''}, Armory training and ${50*(i/3)} coins. Runs from a forward base earn 30% less XP.</p>`:''}
+  ${st?'<p class="hint">&#10003; Cleared</p>':''}
+  ${L.s===0&&i>0&&(save.cstars[i-1]||0)>0?`<button class="big" data-a="fwdbase" data-k="${i}">Deploy from here</button><p class="hint">Forward base: start in ${Rg.n} with a full squad, ${i} extra upgrade picks, ${i/3} relic choice${i>3?'s':''}, Armory training and ${50*(i/3)} coins. XP −30%.</p>`:''}
   <button class="ghost" data-a="map">Map</button>`);
 }
 function stageClear(){
@@ -2505,7 +2505,7 @@ function stageClear(){
   if(R.n>=capN())checkAch('untouch');
   if(first){const p0=Math.floor(totStars()/3);save.cstars[i]=3;save.medals++;R.gain=(R.gain||[]);R.gain.push('First clear: +1 skill point, +1 medal')}
   let extra='';if(L.s===2&&first){save.medals+=2;const cmd=CMD_UNLOCK[L.r];if(cmd){save.cmds[cmd]=1;save.newCmd=1;(R.unl||(R.unl=[])).push('New commander: '+CMDS[cmd].n)}{const wk2=Object.keys(WUNLOCK).find(k=>WUNLOCK[k]===L.r);if(wk2)(R.unl||(R.unl=[])).push('New weapon: '+WNAME[wk2])}const wk=Object.keys(WUNLOCK).find(k=>WUNLOCK[k]===L.r);
-    extra=REG[L.r].n+' liberated'+(cmd?'. '+CMDS[cmd].n+' joins your commanders':'')+(wk?'. The '+WNAME[wk]+' joins the armory':'')+(libCount()===2?'. Endless unlocked':'')+(libCount()===4?'. Heat unlocked':'');note('Region liberated',extra,iconImg('flag','#ffc531'),'#ffc531')}
+    extra=REG[L.r].n+' liberated'+(cmd?'. New commander: '+CMDS[cmd].n:'')+(wk?'. New weapon: '+WNAME[wk]:'')+(libCount()===2?'. Endless unlocked':'')+(libCount()===4?'. Heat unlocked':'');note('Region liberated',extra,iconImg('flag','#ffc531'),'#ffc531')}
   checkAch();persist();SFX.sector();
   R.runDist=(R.runDist||0)+R.dist;
   if(i===CLV.length-1){campaignWon();return}
@@ -2572,7 +2572,7 @@ function treeScreen(){
     else btn=`<button data-a="tnode" data-k="${treeTab}:${i}" ${pts<c?'disabled':''}>+1 · ${c} pt${c>1?'s':''}</button>`;
     const desc=(nd.inf&&l>0?st2(nd.d(l),nd.d(l+1)):nd.max>1&&l>0&&l<nd.max?st2(nd.d(l),nd.d(l+1)):`<span>${hl(nd.d(Math.max(1,l)))}</span>`)+fl('t:'+nd.id);
     return `<div class="row tnode${l?' on':''}${ns==='lock'||ns==='cap'?' locked':''}" style="--tc:${tc}">${icon(nd.ic,l?tc:'#6f776d')}<div class="txt"><em class="ntype">${NTYPE[ty].n}</em><b>${nd.n}${nd.inf?' · Lv '+l:nd.max>1?' · '+l+'/'+nd.max:''}${nd.inf?'<span class="tag">No cap</span>':''}</b>${desc}${ns==='cap'?`<span class="st">Spend 10 points in ${B.n} first</span>`:''}${ns==='lock'?`<span class="st">Needs ${B.nodes[i-1].n}</span>`:''}</div><div class="btns">${btn}</div></div>`}).join('');
-  const evo=treeTab==='arsenal'?`<h3>Evolutions</h3><p class="hint">Max a weapon (level 5) while you hold its partner passive and it evolves.</p><div class="rows">`+Object.keys(EVOW).map(k=>{const p=PASS.find(x=>x.id===EVOW[k]),e=EVO2[k].a,open=ownedTW().includes(k),lk=WUNLOCK[k];
+  const evo=treeTab==='arsenal'?`<h3>Evolutions</h3><p class="hint">Max a weapon (level 5) with its partner passive to evolve it.</p><div class="rows">`+Object.keys(EVOW).map(k=>{const p=PASS.find(x=>x.id===EVOW[k]),e=EVO2[k].a,open=ownedTW().includes(k),lk=WUNLOCK[k];
     return `<div class="row${open?'':' locked'}">${icon(k,open?e.col:'#6f776d')}<div class="txt"><b>${WNAME[k]} + ${p.n}</b><span>→ ${e.name}: ${e.d}</span>${open?'':`<span class="st">${unlockTxt(lk)} to unlock</span>`}</div><span></span></div>`}).join('')+'</div>':'';
   show(`<h2>Skill Tree</h2><p class="pts"><b>${pts}</b>point${pts===1?'':'s'} to spend</p>
   <div class="rank"><b>Rank ${save.rank}</b><div class="prog"><i style="width:${save.xp/rankNeed(save.rank)*100}%"></i></div><span class="hint">next point</span></div>
@@ -2595,15 +2595,15 @@ function codex(){
       const k=c.k,z=ZT[id],nm=id==='elite'?'Elite zombies':z.n,[c1,c2]=cdx(id);
       if(k<c1)return `<div class="row">${pic(PORT['z'+id],true)}<div class="txt"><b>${nm}</b><span class="st">${k} / ${c1} kills to unlock details</span><div class="prog"><i style="width:${k/c1*100}%"></i></div></div><span></span></div>`;
       let body;
-      if(id==='elite')body=`<span>Rare glowing zombies with 14× health. One in four drops a perk chest.</span><span class="st">Shielded: half damage · Splitter: bursts into 3 · Swift: very fast</span>`;
+      if(id==='elite')body=`<span>Rare. 14× health. 1 in 4 drops a perk chest.</span><span class="st">Shielded: half damage · Splitter: bursts into 3 · Swift: very fast</span>`;
       else body=`<span>${z.d}</span><span class="st">Health ${z.hp}× · ${spd(z.sp)} · Bite −${z.pow} soldier${z.pow>1?'s':''}${z.coin>=3?' · Rich':''}</span><span>Found in: ${nativesOf(id).join(', ')}</span>`;
-      const tip=k>=c1?`<span class="tip">Tip: ${id==='elite'?'Rockets and the Laser ignore normal armor; focus them before they reach you.':z.tip}</span>`:'';
+      const tip=k>=c1?`<span class="tip">Tip: ${id==='elite'?'Rockets and Laser ignore normal armor. Kill them early.':z.tip}</span>`:'';
       return `<div class="row">${pic(PORT['z'+id])}<div class="txt"><b>${nm}${k>=c2?'<span class="tag">Mastered</span>':''}</b>${body}${tip}<span>Kills: ${k}</span></div><span></span></div>`}).join('');
   }else if(codexTab==='b'){
     const ids=Object.keys(BOSS),seen=ids.filter(i=>cb[i]).length;count=`${seen} / ${ids.length} discovered`;
     rows=ids.map(id=>{const c=cb[id],b=BOSS[id],reg=b.reg||Object.keys(REG).find(r=>REG[r].boss===id);
       if(!c)return `<div class="row locked"><div class="unk">?</div><div class="txt"><b>???</b><span>Guards ${crg[reg]?REG[reg].n:'an unknown region'}</span></div><span></span></div>`;
-      if(c.k<1)return `<div class="row">${pic(PORT['b'+id],true,true)}<div class="txt"><b>${b.n}</b><span>Guards ${REG[reg].n}</span><span class="st">Defeat it to learn more</span></div><span></span></div>`;
+      if(c.k<1)return `<div class="row">${pic(PORT['b'+id],true,true)}<div class="txt"><b>${b.n}</b><span>Guards ${REG[reg].n}</span><span class="st">Defeat to unlock details</span></div><span></span></div>`;
       const more=c.k>=3?`<span class="tip">Tip: ${b.tip}</span><span>Phases at 66% and 33% health: attacks speed up, slams double, more summons. Enrages and advances after 45s.</span>`:`<span class="st">${c.k} / 3 defeats for a tip</span>`;
       return `<div class="row">${pic(PORT['b'+id],false,true)}<div class="txt"><b>${b.n}${c.k>=3?'<span class="tag">Mastered</span>':''}</b><span>${b.d}</span><span class="st">Signature: ${ATK[SIGOF[id]]} · Attacks: ${[...new Set(b.atk)].map(a=>ATK[a]).join(', ')}${b.armor?' · Armored':''}</span><span>Guards ${REG[reg].n} · Defeated ${c.k}×</span>${more}</div><span></span></div>`}).join('');
   }else if(codexTab==='a'){
@@ -2628,7 +2628,7 @@ const FIELD=[
   {id:'oil',n:'Oiled Bolts',ic:'rapid',col:'#ffe27a',d:'+5% fire rate',f:m=>m.rate*=1.05},
   {id:'giant',n:'Giant Killer',ic:'crown',col:'#ff5a5f',d:'+10% damage to bosses',f:m=>m.bossDmg+=.1},
   {id:'vest',n:'Flak Vests',ic:'shield',col:'#9cc0ff',d:'Lose 5% fewer soldiers',f:m=>m.armor*=.95},
-  {id:'eye',n:'Deadeye',ic:'goal',col:'#fff3a0',d:'+2% chance for any hit to crit for 3×',f:m=>m.head+=.02},
+  {id:'eye',n:'Deadeye',ic:'goal',col:'#fff3a0',d:'+2% crit chance (3× damage)',f:m=>m.head+=.02},
   {id:'bunks',n:'Extra Bunks',ic:'squad',col:'#7fb2ff',d:'+4 squad limit',f:(m,R)=>{R.capBonus+=4}},
   {id:'radio',n:'Field Radio',ic:'hourglass',col:'#c9a0ff',d:'Your skill recharges 6% faster',f:m=>m.cd*=.94}];
 const gainField=id=>{const u=FIELD.find(x=>x.id===id);u.f(R.mods,R);R.fu=R.fu||{};R.fu[id]=(R.fu[id]||0)+1;return u};
@@ -2653,7 +2653,7 @@ function cardHTML(c,i){
     if(cur&&lv>=WMAXLV)return B('#ffb020',c.w,'Overcharge '+(lv-WMAXLV+1)+'/'+(OVLV-WMAXLV),wd.name,`Damage ×${(1+.2*(lv-1)).toFixed(1)} → ×${(1+.2*lv).toFixed(1)}`,'<small class="combo">Only evolved weapons can overcharge</small>');
     return B(wd.col,c.w,(cur?'Weapon ':'New weapon ')+pips(lv+1),wd.name,cur?`Damage ×${(1+.2*(lv-1)).toFixed(1)} → ×${(1+.2*lv).toFixed(1)}`:wd.d,`<small class="combo">Evolves with ${pp.n}</small>`,cur?'':fl('w:'+c.w))}
   if(c.p){const lv=R.plv[c.p.id]||0,ev=c.p.evo;return B(c.p.col,c.p.ic,(lv?'Passive ':'New passive ')+pips(lv+1),c.p.n,lv?(()=>{const A=c.p.v(lv+1),B=c.p.v(lv).match(/\d+(\.\d+)?/g)||[];let j=0,done=0;return A.replace(/\d+(\.\d+)?/g,s=>{const b=B[j++];if(!done&&b!=null&&b!==s){done=1;return s+'\u0001'+b}return s}).replace(/\u0001([\d.]+)(%?)/,(m,b,u)=>u+' (was '+b+u+')')})():c.p.v(1),ev&&wUnlocked(ev)?`<small class="combo">Evolves the ${WNAME[ev]}</small>`:'',lv?'':fl('p:'+c.p.id))}
-  if(c.fu){const k=(R.fu&&R.fu[c.fu.id])||0;return B(c.fu.col,c.fu.ic,'Field upgrade'+(k?' · owned ×'+k:''),c.fu.n,c.fu.d+'. Stacks with no limit','')}
+  if(c.fu){const k=(R.fu&&R.fu[c.fu.id])||0;return B(c.fu.col,c.fu.ic,'Field upgrade'+(k?' · owned ×'+k:''),c.fu.n,c.fu.d+'. No stack limit','')}
   return '';
 }
 function slotBar(){
@@ -2684,7 +2684,7 @@ function forkScreen(){
   ${evtHTML()}
   <h3>Intelligence</h3>${R.cl!=null?(CLV[R.cl+1]?`<div class="rows">${intel(CLV[R.cl+1].r,CLV[R.cl+1].boss,false,CLV[R.cl+1].s)}</div>`:''):`<div class="rows">${intel(F.a,REG[F.a].boss,F.elite==='a')}${intel(F.b,REG[F.b].boss,F.elite==='b')}</div>`}
   <h3>Recruits</h3><div class="row">${icon('squad','#7fb2ff')}<div class="txt"><b>${rn>0?'Recruit '+rn+(rn===1?' soldier':' soldiers'):'Expand the barracks'}</b><span>${R.noRecruit?'Locked by Phoenix Feather':rn<=0?'Full: +5 squad limit, filled':'Price rises each hire'}</span></div><button data-a="recruit" ${R.noRecruit||wallet<rc?'disabled':''}>● ${rc}</button></div>
-  <div class="row">${icon('swords','#ff9a5c')}<div class="txt"><b>Live-fire drill</b><span>${R.drilled?'Done at this camp':`Lose ${drillCost()} soldiers, gain an upgrade pick`}</span></div><button data-a="drill" ${R.drilled||R.n<=drillCost()+3?'disabled':''}>−${drillCost()}</button></div>
+  <div class="row">${icon('swords','#ff9a5c')}<div class="txt"><b>Live-fire drill</b><span>${R.drilled?'Done at this camp':`−${drillCost()} soldiers, +1 upgrade pick`}</span></div><button data-a="drill" ${R.drilled||R.n<=drillCost()+3?'disabled':''}>−${drillCost()}</button></div>
   ${R.hm.aust?'':`<h3>Merchant</h3><div class="rows">${R.shop.stock.map(shopRow).join('')}</div><button class="ghost" data-a="restock" ${wallet<restockCost()?'disabled':''}>Restock · ● ${restockCost()}</button>`}
   ${(save.cruns||0)<=2?`<details class="more" ${R.armOpen?'open':''}><summary>Armory</summary><div class="rows">${ARMORY.map(armRow).join('')}</div></details>`:`<h3>Armory</h3><div class="rows">${ARMORY.map(armRow).join('')}</div>`}
   ${R.cl!=null?`<button class="big" data-a="nextstage">${bi('play','March on')}<small class="to">to ${REG[CLV[R.cl+1].r].n}</small></button>`:`<h3>Choose your road</h3><div class="rows">${road('a')}${road('b')}</div>`}`);
@@ -2788,33 +2788,33 @@ const relRar=x=>x.leg?['Legendary relic','#ff7ad9']:x.syn&&x.syn.includes(' ')?[
 const drillCost=()=>Math.max(5,Math.ceil(capN()*(.22+.08*(R.drillN||0))));
 // roadside encounters at camp: a small risk/reward decision, Slay-the-Spire style. ok() hides a choice you can't take
 const EVENTS=[
- {id:'armory',ic:'chest',n:'Gun locker',d:'Behind a collapsed wall. Prying it open costs soldiers.',c:[
+ {id:'armory',ic:'chest',n:'Gun locker',d:'Behind a collapsed wall.',c:[
    {t:'Pry it open',s:()=>`−${Math.ceil(R.n*.2)} soldiers · +1 level to a random weapon`,ok:()=>R.n>6&&R.weps.some(w=>w.lv<capLv(w)),f:()=>{R.n-=Math.ceil(R.n*.2);const w=pick(R.weps.filter(w=>w.lv<capLv(w)));w.lv++;return weaponDef(w.k).name+' Lv '+w.lv}},
    {t:'Leave it',s:()=>'Nothing',f:()=>'Skipped'}]},
- {id:'strag',ic:'squad',n:'Stragglers',d:'Survivors on the road. They want food.',c:[
+ {id:'strag',ic:'squad',n:'Stragglers',d:'Survivors on the road.',c:[
    {t:'Take them in',s:()=>`+${Math.max(8,Math.ceil(R.n*.15))} soldiers · −40 coins`,ok:()=>wallet()>=40,f:()=>{pay(40);const g=Math.max(8,Math.ceil(R.n*.15));R.n+=g;return '+'+g+' soldiers'}},
    {t:'Share supplies',s:()=>'−25 coins · +1 reroll',ok:()=>wallet()>=25,f:()=>{pay(25);R.rerolls=(R.rerolls||0)+1;return '+1 reroll'}},
    {t:'Move on',s:()=>'Nothing',f:()=>'Skipped'}]},
- {id:'dice',ic:'dice',n:'Dice game',d:'Behind the truck. 50 coins to play.',c:[
+ {id:'dice',ic:'dice',n:'Dice game',d:'50 coins to play.',c:[
    {t:'Bet 50',s:()=>'50%: win 110',ok:()=>wallet()>=50,f:()=>{pay(50);if(Math.random()<.5){R.coins+=110;return 'Won 110'}return 'Lost'}},
    {t:'Walk away',s:()=>'Nothing',f:()=>'Skipped'}]},
- {id:'curse',ic:'relic',n:'Glowing crate',d:'It hums. Zombies like it.',c:[
+ {id:'curse',ic:'relic',n:'Glowing crate',d:'Holds a rare relic.',c:[
    {t:'Open it',s:()=>'Random rare relic · zombies +10% health',ok:()=>RELICS.some(x=>x.syn&&!x.syn.includes(' ')&&relOpen(x)&&!R.relics.includes(x.id)),f:()=>{const r=pick(RELICS.filter(x=>x.syn&&!x.syn.includes(' ')&&relOpen(x)&&!R.relics.includes(x.id)));R.relics.push(r.id);if(r.f)r.f(R.mods,R);R.mods.zhp*=1.1;return r.n}},
    {t:'Bury it',s:()=>'Nothing',f:()=>'Skipped'}]},
- {id:'fuel',ic:'fire',n:'Fuel depot',d:'Full tanks. The pumps are loud.',c:[
+ {id:'fuel',ic:'fire',n:'Fuel depot',d:'Full tanks.',c:[
    {t:'Fill up',s:()=>'+1 upgrade pick · zombies 8% faster',f:()=>{R.mods.zsp*=1.08;R.evtPick=1;return '+1 pick'}},
    {t:'Siphon',s:()=>'+30 coins',f:()=>{R.coins+=30;return '+30 coins'}}]},
  {id:'hosp',ic:'heart',n:'Field hospital',d:'Cots and a medic.',c:[
    {t:'Rest',s:()=>'Squad refilled',ok:()=>R.n<capN(),f:()=>{R.n=capN();return 'Squad full'}},
    {t:'Train medics',s:()=>'+6 squad limit',f:()=>{R.capBonus+=6;return '+6 squad limit'}}]},
- {id:'shrine',ic:'crown',n:'Roadside shrine',d:'Offerings, and a rifle.',c:[
+ {id:'shrine',ic:'crown',n:'Roadside shrine',d:'An altar with a rifle.',c:[
    {t:'Offer 60',s:()=>'−60 coins · +12% damage',ok:()=>wallet()>=60,f:()=>{pay(60);R.mods.dmg*=1.12;return '+12% damage'}},
    {t:'Take the rifle',s:()=>'Rifle +1 level · red gates take 25% more',ok:()=>R.weps.some(w=>w.k==='rifle'&&w.lv<capLv(w)),f:()=>{const w=R.weps.find(w=>w.k==='rifle');w.lv++;R.redX=(R.redX||1)*1.25;return 'Rifle Lv '+w.lv}},
    {t:'Leave it',s:()=>'Nothing',f:()=>'Skipped'}]},
- {id:'gate',ic:'flag',n:'Strange gate',d:'Flickers blue, then red.',c:[
+ {id:'gate',ic:'flag',n:'Strange gate',d:'Blue or red. 50/50.',c:[
    {t:'March through',s:()=>`50%: +${Math.ceil(R.n*.25)} soldiers, else −${Math.ceil(R.n*.15)}`,ok:()=>R.n>12,f:()=>{if(Math.random()<.5){const g=Math.ceil(R.n*.25);R.n+=g;return '+'+g+' soldiers'}const l=Math.ceil(R.n*.15);R.n-=l;return '−'+l+' soldiers'}},
    {t:'Go around',s:()=>'Nothing',f:()=>'Skipped'}]},
- {id:'cache',ic:'chest',n:'Buried cache',d:'Fresh dirt and a marker stake.',c:[
+ {id:'cache',ic:'chest',n:'Buried cache',d:'Something is buried here.',c:[
    {t:'Dig',s:()=>'−3 soldiers · 2 field upgrades',ok:()=>R.n>8,f:()=>{R.n-=3;const a=gainField(pick(FIELD).id),b=gainField(pick(FIELD).id);return a.n+', '+b.n}},
    {t:'Mark the map',s:()=>'+60 coins next camp',ok:()=>!R.invest,f:()=>{R.invest=60;return '+60 coins next camp'}},
    {t:'Leave it',s:()=>'Nothing',f:()=>'Skipped'}]},
@@ -2841,19 +2841,19 @@ function relicScreen(){
   const legOk=R.cl!=null?R.cl>=11:(R.bossIdx||0)>=5,lg=shuffle(LEGEND.filter(x=>!R.relics.includes(x.id)));if(legOk&&lg.length&&Math.random()<.3+.08*(R.heat||0)){relicOpts=relicOpts.slice(0,relicOpts.length-1);relicOpts.push(lg[0])}
   R.lastOffer=relicOpts.map(x=>x.id);save.relRec=[...R.lastOffer,...(save.relRec||[])].slice(0,8);
   if(!relicOpts.length){forkScreen();return}
-  show(`<h2>${R.fwdRelic?'Supply drop':'Boss relic'}</h2><p class="sub">${R.fwdRelic?'Sent ahead to the forward base.':'Pick one.'}</p><div class="rows">${relicOpts.map((x,i)=>`<button class="perk" style="--rc:${relRar(x)[1]}" data-a="relic" data-k="${i}">${icon(x.ic||'relic',relRar(x)[1])}<span><em class="rar">${relRar(x)[0]}${save.relicSeen[x.id]?'':' · New'}</em>${x.n}<small class="good">▲ ${hl(x.up)}</small>${x.dn?`<small class="bad">▼ ${hl(x.dn)}</small>`:''}${fl('r:'+x.id)}</span></button>`).join('')}</div>
-  <button class="ghost" data-a="relroll" ${wallet()<relRollCost()?'disabled':''}>Reroll the offer · ● ${relRollCost()}</button><button class="ghost" data-a="relic" data-k="-1">Take nothing</button>${R.relics.length?`<p class="hint">Carrying: ${R.relics.map(id=>relDef(id).n).join(', ')}</p>`:''}`);
+  show(`<h2>${R.fwdRelic?'Supply drop':'Boss relic'}</h2><p class="sub">${R.fwdRelic?'Forward base bonus.':'Pick one.'}</p><div class="rows">${relicOpts.map((x,i)=>`<button class="perk" style="--rc:${relRar(x)[1]}" data-a="relic" data-k="${i}">${icon(x.ic||'relic',relRar(x)[1])}<span><em class="rar">${relRar(x)[0]}${save.relicSeen[x.id]?'':' · New'}</em>${x.n}<small class="good">▲ ${hl(x.up)}</small>${x.dn?`<small class="bad">▼ ${hl(x.dn)}</small>`:''}${fl('r:'+x.id)}</span></button>`).join('')}</div>
+  <button class="ghost" data-a="relroll" ${wallet()<relRollCost()?'disabled':''}>Reroll · ● ${relRollCost()}</button><button class="ghost" data-a="relic" data-k="-1">Take nothing</button>${R.relics.length?`<p class="hint">Carrying: ${R.relics.map(id=>relDef(id).n).join(', ')}</p>`:''}`);
 }
 const GEAR=[
   {id:'riot',n:'Riot Shields',d:'Blocks the first bite every 5s',ic:'shield',c:260},
-  {id:'bayonet',n:'Bayonets',d:'35% of small zombie bites are stopped cold',ic:'swords',c:240},
-  {id:'smoke',n:'Smoke Grenades',d:'Every 15s, smoke slows the zombies ahead for 3s',ic:'moon',c:190},
+  {id:'bayonet',n:'Bayonets',d:'Blocks 35% of small zombie bites',ic:'swords',c:240},
+  {id:'smoke',n:'Smoke Grenades',d:'Every 15s: slows zombies ahead for 3s',ic:'moon',c:190},
   {id:'medkit',n:'Medkit',d:'Under 25% squad: +12 soldiers (once per stage or sector)',ic:'heart',c:190},
   {id:'drums',n:'War Drums',d:'+12% fire rate for every boss you kill',ic:'rally',c:260},
   {id:'breach',n:'Breaching Charges',d:'Gates break twice as fast',ic:'cap',c:170,f:()=>R.mods.gate*=2},
-  {id:'flash',n:'Flashlight Batteries',d:'In the dark, your lane is lit all the way up the road',ic:'eye',c:140,ok:()=>R.regId==='nightfall'},
-  {id:'charm',n:'Lucky Charm',d:'Elite zombies (and their chests) appear 2× as often',ic:'dice',c:200},
-  {id:'magnet',n:'Coin Magnet',d:'+30% coins for the rest of the run',ic:'magnet',c:170,f:()=>R.mods.coin*=1.3},
+  {id:'flash',n:'Flashlight Batteries',d:'Lights your whole lane in the dark',ic:'eye',c:140,ok:()=>R.regId==='nightfall'},
+  {id:'charm',n:'Lucky Charm',d:'Elites and their chests 2× as often',ic:'dice',c:200},
+  {id:'magnet',n:'Coin Magnet',d:'+30% coins',ic:'magnet',c:170,f:()=>R.mods.coin*=1.3},
   {id:'ammo',n:'Ammo Belts',d:'+10% fire rate',ic:'rapid',c:220,f:()=>R.mods.rate*=1.1},
   {id:'banner',n:'Regimental Banner',d:'+10 squad limit',ic:'flag',c:200,f:()=>{R.capBonus+=10}},
   {id:'flask',n:'Field Surgeon',d:'Under half squad: +1 soldier every 3s',ic:'heart',c:210},
@@ -2862,26 +2862,26 @@ const GEAR=[
   {id:'scope',n:'Long Scopes',d:'Zombies in the far half of the road take +20% damage',ic:'goal',c:230},
   {id:'tracer',n:'Tracer Rounds',d:'+15% damage to bosses',ic:'goal',c:190,f:()=>R.mods.bossDmg*=1.15},
   {id:'boots',n:'Combat Boots',d:'Switch lanes 40% faster',ic:'rate',c:150},
-  {id:'sling',n:'Grenade Sling',d:'Every 7s, a grenade lands on the thickest crowd',ic:'rockets',c:230},
+  {id:'sling',n:'Grenade Sling',d:'Every 7s: grenade on the thickest crowd',ic:'rockets',c:230},
   {id:'napalm',n:'Napalm Canisters',d:'Burns last 2s longer',ic:'fire',c:170},
   {id:'coolant',n:'Coolant Lines',d:'+10% of hits chill',ic:'moon',c:170,f:()=>R.mods.chillP=(R.mods.chillP||0)+.1},
-  {id:'bond',n:'Savings Bond',d:'At every camp, earn 10% interest on the coins you hold (up to 50)',ic:'receipt',c:150},
-  {id:'gilded',n:'Gilded Rounds',d:'+1% damage for every 15 coins you hold (up to +40%)',ic:'coins',c:200},
+  {id:'bond',n:'Savings Bond',d:'Each camp: 10% interest on coins held (max 50)',ic:'receipt',c:150},
+  {id:'gilded',n:'Gilded Rounds',d:'+1% damage per 15 coins held (max +40%)',ic:'coins',c:200},
   {id:'payroll',n:'Payroll',d:'Every 100 coins you spend: +3 squad limit, filled',ic:'bag',c:180},
   {id:'bounty',n:'Bounty Board',d:'Brutes, giants, bomb suits and elites pay +4 coins',ic:'trophy',c:150},
-  {id:'insure',n:'Insurance Policy',d:'Every soldier you lose refunds 2 coins',ic:'umbrella',c:140},
+  {id:'insure',n:'Insurance Policy',d:'+2 coins per soldier lost',ic:'umbrella',c:140},
   {id:'haggler',n:'Coupon Book',d:'Merchant and restock prices −20%',ic:'scale',c:160}
 ];
 const wallet=()=>R.coins+R.chest;
 SUPPLIES=[
-  {id:'ration',n:'Field Rations',d:'+4 soldiers right now',ic:'heart',c:40,ok:()=>R.n<capN(),no:'Squad is full',f:()=>{R.n=Math.min(capN(),R.n+4);R.pop=.3}},
+  {id:'ration',n:'Field Rations',d:'+4 soldiers',ic:'heart',c:40,ok:()=>R.n<capN(),no:'Squad is full',f:()=>{R.n=Math.min(capN(),R.n+4);R.pop=.3}},
   {id:'rr',n:'Reroll Token',d:'+1 reroll for level-up picks',ic:'dice',c:45,f:()=>{R.rerolls++;note('Reroll Token','Rerolls: '+R.rerolls,iconImg('dice','#8fd18a'),'#8fd18a')}},
-  {id:'contract',n:'Bounty Contract',d:'The next boss pays 3× coins',ic:'swords',c:70,ok:()=>!R.contract,no:'Contract already active',f:()=>{R.contract=1;note('Bounty Contract','Next boss pays 3×',iconImg('swords','#ffc531'),'#ffc531')}},
-  {id:'drill',n:'Weapon Drills',d:'+1 level to a random weapon that can still level',ic:'minigun',c:110,ok:()=>R.weps.some(w=>w.lv<capLv(w)),no:'Every weapon is maxed',f:()=>{const w=pick(R.weps.filter(w=>w.lv<capLv(w)));w.lv++;note('Weapon Drills',weaponDef(w.k).name+' level '+w.lv,iconImg(w.k,'#ffb020'),'#ffb020')}},
+  {id:'contract',n:'Bounty Contract',d:'Next boss pays 3× coins',ic:'swords',c:70,ok:()=>!R.contract,no:'Contract already active',f:()=>{R.contract=1;note('Bounty Contract','Next boss pays 3×',iconImg('swords','#ffc531'),'#ffc531')}},
+  {id:'drill',n:'Weapon Drills',d:'+1 level to a random weapon',ic:'minigun',c:110,ok:()=>R.weps.some(w=>w.lv<capLv(w)),no:'Every weapon is maxed',f:()=>{const w=pick(R.weps.filter(w=>w.lv<capLv(w)));w.lv++;note('Weapon Drills',weaponDef(w.k).name+' level '+w.lv,iconImg(w.k,'#ffb020'),'#ffb020')}},
   {id:'manual',n:'Field Manual',d:'+1 level to a random passive under level 5',ic:'book',c:120,ok:()=>Object.values(R.plv).some(l=>l<WMAXLV),no:'Every passive is maxed',f:()=>{const id=pick(Object.keys(R.plv).filter(k=>R.plv[k]<WMAXLV)),q=PASS.find(x=>x.id===id);q.f(R.mods,R);R.plv[id]++;note('Field Manual',q.n+' level '+R.plv[id],iconImg(q.ic,q.col),q.col)}},
   {id:'crate2',n:'Supply Crate',d:'A random field upgrade',ic:'chest',c:130,f:()=>{const u=gainField(pick(FIELD).id);note('Field upgrade',u.n+' · '+u.d,iconImg(u.ic,u.col),u.col)}},
-  {id:'tent',n:'Barracks Tent',d:'+6 squad limit, and the new bunks come filled',ic:'squad',c:90,f:()=>{R.capBonus+=6;R.n+=6}},
-  {id:'invest',n:'Investment',d:'Collect double what you pay at the next camp',ic:'hourglass',c:60,ok:()=>!R.invest,no:'Already invested',f:()=>{R.invest=2*(R.lastPaid||60);note('Investment','Collect '+R.invest+' at the next camp',iconImg('coin','#ffc531'),'#ffc531')}},
+  {id:'tent',n:'Barracks Tent',d:'+6 squad limit, filled',ic:'squad',c:90,f:()=>{R.capBonus+=6;R.n+=6}},
+  {id:'invest',n:'Investment',d:'Get 2× the price back at the next camp',ic:'hourglass',c:60,ok:()=>!R.invest,no:'Already invested',f:()=>{R.invest=2*(R.lastPaid||60);note('Investment','Collect '+R.invest+' at the next camp',iconImg('coin','#ffc531'),'#ffc531')}},
   {id:'relic',n:'Relic Cache',d:'Choose a boss relic',ic:'relic',c:170,ok:()=>RELICS.some(x=>!R.relics.includes(x.id)),no:'No relics left',f:()=>{R.shopRet=1;relicScreen();return 1}}
 ];
 const restockCost=()=>Math.round(30*(R.gear.haggler?.8:1)*shopMul()*(1-.2*T('rsdeal')));
@@ -2935,14 +2935,14 @@ function gameOver(retreat){musicStop();
   let assistTip='';if(R.cl!=null&&!retreat){const fl=save.fails||(save.fails={});fl[R.cl]=(fl[R.cl]||0)+1;const T2=save.tips||(save.tips={});if(fl[R.cl]>=3&&!ST().assist&&!T2.assist){T2.assist=1;assistTip='<p class="hint">Stuck? Try Assist in Settings.</p>'}persist()}
   setTimeout(()=>show(`<h1>${retreat?(R.cl!=null?'Abandoned':'Retreated'):(R.cl!=null?'Run over':'Overrun')}</h1><div class="stats"><span>${Math.floor(R.dist+(R.runDist||0))} m</span><span>${R.cl!=null?'Stage '+(R.cl+1)+' / 24':'Sector '+R.sectorIdx}</span><span>Bosses ${R.bossKills}</span></div>
   <p class="sub">${CMDS[R.cmd].n}${R.heat?' · Heat '+R.heat:''}</p>${hc?`<p class="gain">New Heat record: 5 bosses down at Heat ${R.heat}</p>`:''}
-  ${R.cl!=null?`<p class="sub">The run ended in ${REG[R.regId].n}, stage ${CLV[R.cl].s+1}. ${R.boss?R.boss.def.n+' had '+Math.ceil(R.boss.hp/R.boss.max*100)+'% health left.':(CLV[R.cl].len-R.dist>1?Math.ceil(CLV[R.cl].len-R.dist)+' m short of the boss.':R.bossKills&&(R.winT||!R.boss||R.boss.dead)?'Overrun just after the boss fell.':'Overrun as the boss arrived.')}</p><p class="hint">Best clear: ${bestStage()>=0?REG[CLV[bestStage()].r].n+' '+(CLV[bestStage()].s+1):'none yet'}</p>`:''}
+  ${R.cl!=null?`<p class="sub">Fell in ${REG[R.regId].n}, stage ${CLV[R.cl].s+1}. ${R.boss?R.boss.def.n+' had '+Math.ceil(R.boss.hp/R.boss.max*100)+'% health left.':(CLV[R.cl].len-R.dist>1?Math.ceil(CLV[R.cl].len-R.dist)+' m short of the boss.':R.bossKills&&(R.winT||!R.boss||R.boss.dead)?'Overrun just after the boss fell.':'Overrun as the boss arrived.')}</p><p class="hint">Best clear: ${bestStage()>=0?REG[CLV[bestStage()].r].n+' '+(CLV[bestStage()].s+1):'none yet'}</p>`:''}
   ${(()=>{const L=Object.entries(R.lossBy||{}).sort((a,b)=>b[1]-a[1]).slice(0,3).filter(x=>x[1]>=1);if(!L.length)return '';const tot=Object.values(R.lossBy).reduce((a,b)=>a+b,0);
-    return `<div class="rows"><div class="row">${icon('heart','#ff8a8a')}<div class="txt"><b>Where your soldiers went</b>${L.map(([k,v])=>`<span>${Math.round(v/tot*100)}% · ${k.startsWith('z:')?ZT[k.slice(2)].n+'s reaching the squad':LOSSN[k]||k}</span>`).join('')}</div></div></div>`})()}
+    return `<div class="rows"><div class="row">${icon('heart','#ff8a8a')}<div class="txt"><b>Losses</b>${L.map(([k,v])=>`<span>${Math.round(v/tot*100)}% · ${k.startsWith('z:')?ZT[k.slice(2)].n+'s':LOSSN[k]||k}</span>`).join('')}</div></div></div>`})()}
   ${dl}${nb?'<p class="sub">New best distance</p>':''}<p class="gain">+${xp} XP</p>${assistTip}${rw.length?`<p class="gain" style="font-size:16px">${rw.join('<br>')}</p>`:''}${ptsLeft()>0?`<button class="carrot" data-a="store">${icon('perk','#ffc83d')}<span><b>${ptsLeft()} skill point${ptsLeft()>1?'s':''} to spend</b><small>Open the Skill Tree</small></span></button>`:''}
   ${R.cl!=null?`<button class="big" data-a="camprun">New run</button><button class="ghost" data-a="map">Map</button>`:R.daily?'<button class="big" data-a="daily">Try today\'s orders again</button><button class="ghost" data-a="menu">Menu</button>':'<button class="big" data-a="play">Run again</button>'}
   <div class="rank"><b>Rank ${save.rank}</b><div class="prog"><i style="width:${save.xp/rankNeed(save.rank)*100}%"></i></div><span class="hint">${save.xp}/${rankNeed(save.rank)}</span></div>${(()=>{const nx=Object.entries(RELRANK).filter(([k,r])=>r>save.rank).sort((a,b)=>a[1]-b[1]);if(!nx.length)return '';const r=nx[0][1],ids=nx.filter(x=>x[1]===r).map(x=>relDef(x[0])).filter(Boolean);return ids.length?`<p class="hint">Rank ${r} adds new relics: ${ids.map(x=>x.n).join(', ')}</p>`:''})()}
 
-  ${goals.length?`<h3>So close</h3><div class="rows">${goals.map(g=>`<div class="row">${icon('goal','#ffc83d')}<div class="txt"><b>${g.t}</b><span class="st">${g.r}</span><div class="prog"><i style="width:${g.p*100}%"></i></div></div><span></span></div>`).join('')}</div>`:''}
+  ${goals.length?`<h3>Next goals</h3><div class="rows">${goals.map(g=>`<div class="row">${icon('goal','#ffc83d')}<div class="txt"><b>${g.t}</b><span class="st">${g.r}</span><div class="prog"><i style="width:${g.p*100}%"></i></div></div><span></span></div>`).join('')}</div>`:''}
   <div class="duo"><button class="ghost" data-a="store">Skill Tree</button><button class="ghost" data-a="codex">Codex</button></div><button class="ghost" data-a="menu">Menu</button>`),400);
 }
 function slotInfo(t){const k=t.dataset.k,el=panel.querySelector('.slotinfo');if(!el)return;panel.querySelectorAll('.slot.sel').forEach(x=>x.classList.remove('sel'));t.classList.add('sel');const [ty,id]=k.split(':');
