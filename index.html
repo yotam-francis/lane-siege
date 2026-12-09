@@ -2,6 +2,7 @@
 #panel{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 .zfs{display:flex;gap:4px;margin:3px 0}.zf{width:30px;height:30px;border-radius:8px;object-fit:cover;object-position:50% 25%;background:#00000030;border:2px solid var(--ink2)}
 .perk.evo{background:linear-gradient(135deg,#5a3a10,#2a1838 60%);box-shadow:0 0 0 3px #ffb020,0 0 22px #ffb02088;animation:evog 1.2s ease-in-out infinite alternate}@keyframes evog{to{box-shadow:0 0 0 3px #ffe27a,0 0 34px #ffd76acc}}
+@media (max-height:880px){#ov .perk .flav{display:none}}
 </style></head><body>
 <title>Lane Siege</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1090,7 +1091,7 @@ const comboMult=()=>1;
 const runEarnings=()=>Math.round((R.ckpt?.7:1)*((R.dist+(R.runDist||0))/10+R.kills*.5+50*R.bossKills+(R.stXP||0))*(1+.15*R.heat)*(1+.1*T('train'))*(1+.05*T('hxp')*(R.heat||0)));
 function checkpoint(){if(R&&['play','paused','perk','shop','fork','deal','relic'].includes(state)){save.pending={xp:runEarnings(),dist:R.dist};persist()}}
 function float(x,y,txt,c){R.floats.push({x,y,txt,c,l:1})}
-function burst(x,y,c,n,sp,sz){for(let i=0;i<n;i++){const a=rand(0,6.28),v=rand(.3,1)*(sp||120);R.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rand(.35,.7),c,s:sz||rand(1.6,3)})}}
+function burst(x,y,c,n,sp,sz){if(R.parts.length>260)n=Math.ceil(n/3);if(R.parts.length>420)return;for(let i=0;i<n;i++){const a=rand(0,6.28),v=rand(.3,1)*(sp||120);R.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rand(.35,.7),c,s:sz||rand(1.6,3)})}}
 const LOSSN={enemy:'zombies reaching the squad',blast:'explosions',gate:'red gates',wall:'walls',wire:'barbed wire',toxic:'toxic spills',barrel:'barrels',mine:'mines',hazard:'boss attacks',boss:'the boss up close',other:'other hazards'};
 function lossSrc(){const sy=sqY();let nb=null,bd=1e9;for(const o of R.objs){if(o.dead)continue;const d2=(o.x-R.x)**2+(o.y-sy)**2;if(d2<bd){bd=d2;nb=o}}
   if(R.boss&&R.hz.length)return 'hazard';if(bd<75*75&&nb)return nb.k==='enemy'?(nb.zt&&ZT[nb.zt]?'z:'+nb.zt:'enemy'):LOSSN[nb.k]?nb.k:'other';return R.hz.length?'hazard':'other'}
@@ -1111,7 +1112,7 @@ const weaponDef=k=>{const e=R&&R.wevo&&R.wevo[k];return e?EVO2[k][e]:TEMP[k]};
 const pname=id=>(PASS.find(p=>p.id===id)||{n:id}).n;
 const passSlots=()=>6+T('pack')+(R&&R.cmd==='scholar'?2:0)+((R&&R.psB)||0), wepSlots=()=>(R&&(R.cmd==='scholar'||R.cmd==='ranger')?1:4)+((R&&R.wsB)||0), evoLv=()=>R&&R.cmd==='ranger'?4:WMAXLV;
 function addWeapon(k){const w=R.weps.find(x=>x.k===k);if(w){if(w.lv<capLv(w))w.lv++}else if(R.weps.length<wepSlots())R.weps.push({k,lv:1,acc:0});else return;
-  const wd=weaponDef(k),cur=R.weps.find(x=>x.k===k);float(W/2,Hl*.45,wd.name.toUpperCase()+' LV'+cur.lv,wd.col);if(cur.lv===3&&!R.evoHint&&(save.cruns||0)<=4){R.evoHint=1;const pp=PASS.find(x=>x.id===EVOW[k]);if(pp)toast(wd.name+' at Lv '+WMAXLV+' + '+pp.n+' = evolution','#ffe27a')}}
+  const wd=weaponDef(k),cur=R.weps.find(x=>x.k===k);toast(wd.name+' Lv '+cur.lv,wd.col);if(cur.lv===3&&!R.evoHint&&(save.cruns||0)<=4){R.evoHint=1;const pp=PASS.find(x=>x.id===EVOW[k]);if(pp)toast(wd.name+' at Lv '+WMAXLV+' + '+pp.n+' = evolution','#ffe27a')}}
 function giveTW(k){const c=wepChoices();if(c.length)addWeapon(c.includes(k)?k:pick(c))}
 const wepChoices=()=>[...R.weps.filter(w=>w.lv<capLv(w)).map(w=>w.k),...(R.weps.length<wepSlots()?ownedTW().filter(k=>!R.weps.some(w=>w.k===k)):[])];
 const evoReady=()=>Object.keys(EVOW).filter(k=>!R.wevo[k]&&(R.plv[EVOW[k]]||0)>=1&&(R.weps.find(w=>w.k===k)||{lv:0}).lv>=evoLv());
@@ -1395,8 +1396,8 @@ addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;keys[e.ke
 addEventListener('keyup',e=>keys[e.key]=0);
 skillBtn.onclick=useSkill;pauseBtn.onclick=()=>pauseRun();
 function pauseRun(){if(state!=='play')return;state='paused';skillBtn.hidden=pauseBtn.hidden=true;checkpoint();showPause()}
-function showPause(){show(`<h2>Paused</h2><div class="stats"><span>${Math.floor(R.dist)} m</span><span class="c">● ${R.coins}</span></div>
-  <p class="sub">Sector ${R.sectorIdx} · ${R.sector.n}</p>
+function showPause(){show(`<h2>Paused</h2><div class="stats"><span>${Math.floor(R.dist)} m</span><span class="c">● ${R.coins+(R.chest||0)}</span></div>
+  <p class="sub">${R.cl!=null?R.sector.n+' · Stage '+(CLV[R.cl].s+1):'Sector '+R.sectorIdx+' · '+R.sector.n}</p>
   <button class="big" data-a="resume">Resume</button><button class="ghost" data-a="rstats">${bi('book','Run stats')}</button><button class="ghost" data-a="retreat">${R.cl!=null?'Abandon run':'Retreat'}</button>${muteBtn()}`)}
 function statsScreen(){
   const m=R.mods,pc=v=>(v>=0?'+':'')+Math.round(v*100)+'%',x=v=>'×'+v.toFixed(2);
@@ -1603,7 +1604,7 @@ function update(dt){
           if(ex*ex+ey*ey<r*r&&!rel('demol')&&!R.mods.safeBoom){const l=Math.round((o.big?8:6)*(1+.1*bTierS())*(1-.08*T('eng')));loss(l,'wall');R.hurt=.3;shake(8)}continue}}}
     if(o.k==='egg'){if((o.hatch-=dt)<=0||o.y>sy-150){o.dead=true;for(let i=0;i<4;i++)spawnZ('swarmer',o.x+rand(-14,14),o.y+rand(-8,8),false);burst(o.x,o.y,'#f0e6c8',10,120)}continue}
     if(o.k==='tag'){if(dx*dx+dy*dy<(cr+6)**2){o.dead=true;save.medals++;persist();note('Rare find: Golden Dog Tag','+1 medal',iconImg('crown','#ffd23d'),'#ffd23d');SFX.crate();hitstop(.08);burst(o.x,o.y,'#ffd23d',24,180)}continue}
-    if(o.k==='chest'||o.k==='cart'){if(state==='play'&&dx*dx+dy*dy<(cr+4)**2){o.dead=true;if(o.k==='chest'){SFX.crate();perkPick('Elite chest')}else shopScreen()}continue}
+    if(o.k==='chest'||o.k==='cart'){if(state==='play'&&dx*dx+dy*dy<(cr+4)**2){o.dead=true;if(o.k==='chest'){SFX.crate();perkPick('Elite chest')}else if(cheapest()>R.coins+(R.chest||0)){toast(cheapest()>=1e9?'Merchant: sold out':'Merchant: cheapest is ● '+cheapest()+' · keep collecting','#ffd76a')}else shopScreen()}continue}
     if(o.k==='wire'||o.k==='toxic'){if(touch){loss((o.k==='wire'?5*R.mods.wire*(1-.08*T('eng')):3.5)*dt,o.k);if(Math.random()<.2)burst(R.x+rand(-cr,cr),sy,o.k==='wire'?'#c9c9c9':'#9fe05a',1,60)}continue}
     if(touch){
       o.dead=true;R.combo=0;R.comboTier=0;
@@ -1964,12 +1965,12 @@ function bossArt(o,t,still){const n='b_'+o.id;if(!AIDX[n]||!ATLOK)return false;c
 let GRD=null;
 const GSTY={
   outskirts:{base:'#c2a48e',tones:['#bb9d88','#c7ab95','#cdb29b','#b7987f'],rut:['#b3947f','#d2b8a1','#ad8e7a'],peb:['#8f7468','#e0cbb4'],crack:'#957a6c',lane:'#dccab3',dec:['rock','cardb','rock','cardb'],verge:['#7fa380','#759c86','#719687'],edge:'#4f6a5a',hi:'#a0bd95'},
-  horde:{base:'#ae907c',tones:['#a68874','#b49882','#ba9e88','#a0826e'],rut:['#9a7c68','#c4a892','#907260'],peb:['#6e5446','#ccb4a0'],crack:'#866654',dec:['tires_d','debris','trunk','cardb'],verge:['#5a7a5a','#4e6e52','#46644a'],edge:'#2c3a30',hi:'#7a9a6a',prints:1},
-  minefield:{base:'#c69a74',tones:['#bf916c','#cca37e','#d4ad88','#b8896a'],rut:['#ad7f62','#dab494','#a07458'],peb:['#7a5a48','#e8c8a8'],crack:'#8a6450',dec:['crater','crater','rock','crater','crater'],verge:['#b8a060','#a89050','#c8b070'],edge:'#6a5a30',hi:'#e0d090',scorch:1},
+  horde:{base:'#7f6a58',tones:['#786250','#86705e','#8c7664','#715c4a'],rut:['#66523f','#98826c','#5c4836'],peb:['#4a3a2e','#a89280'],crack:'#56432f',dec:['tires_d','debris','trunk','cardb'],verge:['#5a7a5a','#4e6e52','#46644a'],edge:'#2c3a30',hi:'#7a9a6a',prints:1},
+  minefield:{base:'#a39a8e',tones:['#9c9286','#aaa094','#b0a69a','#948a7e'],rut:['#8a8074','#bcb2a4','#7e7468'],peb:['#5e564e','#cac0b2'],crack:'#6e655b',dec:['crater','crater','rock','crater','crater'],verge:['#b8a060','#a89050','#c8b070'],edge:'#6a5a30',hi:'#e0d090',scorch:1},
   barricades:{base:'#c2b49a',tones:['#bcae93','#c8baa0','#cdc0a6','#b5a78d'],peb:['#8f8270','#ddd2bc'],crack:'#8c7f6c',lane:'#f4ecd8',dec:['manhole','debris','plates','manhole'],verge:['#a8a4ac','#9c98a0','#b0acb4'],edge:'#5a5668',hi:'#c8c4cc',curb:1},
   docks:{base:'#9c8f7c',tones:['#968a76','#a29682','#a89c88','#8e826e'],peb:['#6e6454','#c4b8a2'],crack:'#7e7262',lane:'#d8d0bc',solid:1,dec:['plates','manhole','debris','cardb'],verge:['#3f7f99','#46899f','#3a7690'],edge:'#20384a',hi:'#7fc0d8'},
   depot:{base:'#aaa69e',tones:['#a4a098','#b0aca4','#b6b2aa','#9e9a92'],peb:['#7a766e','#c8c4bc'],crack:'#8a867e',lane:'#e0b830',solid:1,dec:['plates','cardb','manhole','debris'],verge:['#e0b830','#e0b830','#e0b830'],edge:'#2c1d35',hi:'#f0d060',grid:1,oil:1,stripes:1},
-  stampede:{base:'#d8b47a',tones:['#d2ac72','#dcba82','#e2c28c','#cca46a'],rut:['#c09a62','#e8ca94','#b8925a'],peb:['#9a7a4a','#f0d8a8'],crack:'#a8844e',dec:['rock','tire','rock','rock'],verge:['#c8a848','#b89838','#d8b858'],edge:'#7a6020',hi:'#e8d078',hoof:1},
+  stampede:{base:'#c9bd6a',tones:['#c2b662','#d0c472','#d6ca7c','#bab05c'],rut:['#a89a4e','#ddd28a','#9c8e44'],peb:['#7a6e34','#e8de9c'],crack:'#8e8240',dec:['rock','tire','rock','rock'],verge:['#c8a848','#b89838','#d8b858'],edge:'#7a6020',hi:'#e8d078',hoof:1},
   nightfall:{base:'#4e4860',tones:['#4a445c','#544e66','#58526a','#464058'],peb:['#3a3448','#6a6480'],crack:'#38324a',lane:'#7a7490',dec:['manhole','tbag','debris','manhole'],verge:['#34524a','#2e4a42','#3a5850'],edge:'#1e2a28',hi:'#4a6a5e'},
   frost:{base:'#e4eef4',tones:['#dce8f0','#eaf2f8','#f2f8fc','#d4e2ec'],rut:['#c4d6e2','#ffffff','#b8ccda'],peb:['#a8bccc','#ffffff'],crack:'#c0d2de',dec:['rock','rock','tire','rock'],verge:['#f8fcff','#eef6fa','#e2eef6'],edge:'#9ab8c8',hi:'#ffffff',snow:1}};
 const GRDS={};
@@ -2097,7 +2098,7 @@ function draw(){
       ctx.strokeStyle='#ffffff22';ctx.lineWidth=2.6;ctx.stroke();if(b.p>0){ctx.strokeStyle=b.c;ctx.beginPath();ctx.arc(x,y,11.5,-Math.PI/2,-Math.PI/2+6.283*Math.min(1,b.p));ctx.stroke()}
       ctx.globalAlpha=b.on?1:.4;const im=iconImg(b.ic,b.c);if(im.complete)ctx.drawImage(im,x-7,y-7,14,14);ctx.globalAlpha=1;
       if(b.on&&b.msg&&!(R.bfOn||(R.bfOn={}))[b.id])float(R.x,sy-56,b.msg,b.c);if(!R.bfOn)R.bfOn={};R.bfOn[b.id]=b.on})}}
-  for(const p of R.parts){ctx.globalAlpha=Math.min(1,p.l*2);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.s*.6,0,7);ctx.fill()}ctx.globalAlpha=1;
+  for(const p of R.parts){ctx.globalAlpha=Math.min(1,p.l*2);ctx.fillStyle=p.c;const s=Math.max(1,p.s*1.1);ctx.fillRect(Math.round(p.x-s/2),Math.round(p.y-s/2),s,s)}ctx.globalAlpha=1;
   if(R.slow>0){ctx.fillStyle='#7fd8ff22';ctx.fillRect(-20,-20,W+40,Hl+40)}
   if(R.smoke>0){ctx.fillStyle='#c9c9c933';ctx.fillRect(-20,-20,W+40,sy-120)}
   if(R.vort){const V=R.vort;for(let i=0;i<3;i++){ctx.strokeStyle='#8a4fd0';ctx.globalAlpha=.5;ctx.lineWidth=3;ctx.beginPath();ctx.arc(V.x,V.y,30+i*25+Math.sin(R.t*8+i)*6,R.t*4+i,R.t*4+i+4);ctx.stroke()}ctx.fillStyle='#120d18';ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(V.x,V.y,16,0,7);ctx.fill();ctx.globalAlpha=1}
@@ -2366,7 +2367,7 @@ const FL={
   'h:aust':'Clause 4. Gus is unavailable at this time.','h:norr':'Clause 5. All decisions are final.','h:tyrant':'Clause 6. Bosses get seconds.',
   'h:fragile':'Clause 7. Bring more bandages.','h:black':'Clause 8. Lights out.'
 };
-const fl=k=>FL[k]?`<i class="fl">${FL[k]}</i>`:'';
+const fl=k=>FL[k]?`<i class="fl flav">${FL[k]}</i>`:'';
 const hl=t=>String(t).replace(/(^|[\s(·])((?:[+−-]|×)?\d+(?:\.\d+)?(?:%|×|s\b)?)/g,'$1<b class="num">$2</b>');
 // ---------- illustrated scenes: drawn once with the game's own renderers, cached as images ----------
 const SCN={};
@@ -2464,7 +2465,7 @@ function menu(){musicFor('menu');
   <button class="carrot" data-a="map">${icon('map','#ffc83d')}<span><em class="rar" style="--rc:#ffc83d">Campaign</em><b>${bestStage()>=0?'Furthest: '+REG[CLV[bestStage()].r].n+' '+(CLV[bestStage()].s+1):'The road starts at the Outskirts'}</b><small>${libCount()} / 8 regions liberated · ${save.cwins||0} wins</small><div class="prog"><i style="width:${(bestStage()+1)/CLV.length*100}%"></i></div></span></button>
   <div class="duo"><button class="big gold" data-a="camprun">${bi('play','New run')}</button>${endlessOpen()?`<button class="big" data-a="play">${bi('play',heatVal()?'Heat '+heatVal():'Endless')}</button>`:`<button class="big" disabled title="Liberate 2 regions">${bi('play','Endless')}</button>`}</div>
   ${endlessOpen()?(()=>{const D=daily(),dr=dailyRec();return `<button class="carrot" data-a="daily">${icon('flag','#7fd6ff')}<span><em class="rar" style="--rc:#7fd6ff">Daily orders</em><b>${D.tw.n}</b><small>${D.tw.d}</small><small>${CMDS[D.c].n} leads</small><small>Today's dangers: ${D.heat.map(x=>x.d.charAt(0).toLowerCase()+x.d.slice(1)).join(', ')}</small><small style="color:#ffd76a">${dr.tries?'Best today: '+dr.best+' m':'First try today pays a medal'}</small></span></button>`})():'<p class="hint">Endless unlocks after you liberate 2 regions.</p>'}
-  <div class="duo"><button class="${ptsLeft()>0?'':'ghost'}" data-a="store">${bi('perk','Skill Tree')}${ptsLeft()>0?`<span class="badge">${ptsLeft()}</span>`:''}</button><button class="ghost" data-a="cmds">${bi('squad',CMDS[save.cmd].n)}${save.newCmd?'<span class="badge">new</span>':''}</button></div>
+  <div class="duo"><button class="${ptsLeft()>0?'':'ghost'}" data-a="store">${bi('perk','Skill Tree')}${ptsLeft()>0?`<span class="badge">${ptsLeft()}</span>`:''}</button><button class="ghost" data-a="cmds">${bi('squad','Commander: '+CMDS[save.cmd].n)}${save.newCmd?'<span class="badge">new</span>':''}</button></div>
   <div class="duo"><button class="ghost" data-a="codex">${bi('book','Codex')}</button><button class="ghost" data-a="style">${bi('shirt','Style')}</button></div>
   <div class="duo">${heatOpen()?`<button class="ghost" data-a="heat">${bi('fire','Heat '+heatVal())}</button>`:''}${muteBtn()}</div>
   <p class="hint">${matchMedia('(pointer:coarse)').matches?'Drag to move · tap the skill button':'Drag or ← → to move · Space for skill · P to pause'}</p>${(save.cruns||0)>=3?'<button class="ghost" data-a="saves" style="opacity:.7">Transfer save</button><button class="ghost" data-a="reset" style="opacity:.5">Reset progress</button>':''}`);
@@ -2562,11 +2563,11 @@ function treeScreen(){
   const rows=B.nodes.map((nd,i)=>{const l=T(nd.id),ns=nodeState(treeTab,i),c=ncost(nd),ty=nodeType(nd),tc=NTYPE[ty].c;let btn;
     if(nd.eq&&l){const key=nd.id.slice(2),on=save.skill===key;btn=on?'<button disabled>Equipped</button>':`<button class="ghost" data-a="teq" data-k="${nd.id}">Equip</button>`}
     else if(ns==='max')btn='<span class="st">Max</span>';
-    else if(ns==='lock')btn=`<button disabled>Needs ${B.nodes[i-1].n}</button>`;
+    else if(ns==='lock')btn='<button disabled>Locked</button>';
     else if(ns==='cap')btn=`<button disabled>${branchSpent(treeTab)}/10</button>`;
     else btn=`<button data-a="tnode" data-k="${treeTab}:${i}" ${pts<c?'disabled':''}>+1 · ${c} pt${c>1?'s':''}</button>`;
     const desc=(nd.inf&&l>0?st2(nd.d(l),nd.d(l+1)):nd.max>1&&l>0&&l<nd.max?st2(nd.d(l),nd.d(l+1)):`<span>${hl(nd.d(Math.max(1,l)))}</span>`)+fl('t:'+nd.id);
-    return `<div class="row tnode${l?' on':''}${ns==='lock'||ns==='cap'?' locked':''}" style="--tc:${tc}">${icon(nd.ic,l?tc:'#6f776d')}<div class="txt"><em class="ntype">${NTYPE[ty].n}</em><b>${nd.n}${nd.inf?' · Lv '+l:nd.max>1?' · '+l+'/'+nd.max:''}${nd.inf?'<span class="tag">No cap</span>':''}${nd.cap?'<span class="tag">Capstone</span>':''}</b>${desc}${ns==='cap'?`<span class="st">Spend 10 points in ${B.n} first</span>`:''}</div><div class="btns">${btn}</div></div>`}).join('');
+    return `<div class="row tnode${l?' on':''}${ns==='lock'||ns==='cap'?' locked':''}" style="--tc:${tc}">${icon(nd.ic,l?tc:'#6f776d')}<div class="txt"><em class="ntype">${NTYPE[ty].n}</em><b>${nd.n}${nd.inf?' · Lv '+l:nd.max>1?' · '+l+'/'+nd.max:''}${nd.inf?'<span class="tag">No cap</span>':''}</b>${desc}${ns==='cap'?`<span class="st">Spend 10 points in ${B.n} first</span>`:''}${ns==='lock'?`<span class="st">Needs ${B.nodes[i-1].n}</span>`:''}</div><div class="btns">${btn}</div></div>`}).join('');
   const evo=treeTab==='arsenal'?`<h3>Evolutions</h3><p class="hint">Max a weapon (level 5) while you hold its partner passive and it evolves.</p><div class="rows">`+Object.keys(EVOW).map(k=>{const p=PASS.find(x=>x.id===EVOW[k]),e=EVO2[k].a,open=ownedTW().includes(k),lk=WUNLOCK[k];
     return `<div class="row${open?'':' locked'}">${icon(k,open?e.col:'#6f776d')}<div class="txt"><b>${WNAME[k]} + ${p.n}</b><span>→ ${e.name}: ${e.d}</span>${open?'':`<span class="st">${unlockTxt(lk)} to unlock</span>`}</div><span></span></div>`}).join('')+'</div>':'';
   show(`<h2>Skill Tree</h2><p class="pts"><b>${pts}</b>point${pts===1?'':'s'} to spend</p>
@@ -2780,7 +2781,7 @@ const relNeeds={wildfire:()=>hasW('flame')||hasP('inc')||R.cmd==='pyro',cinder:(
   payload:()=>hasW('rockets')||hasW('mortar')||hasP('boom')||!!R.gear.sling,chainrx:()=>hasW('rockets')||hasW('mortar')||hasP('boom')||!!R.gear.sling,
   profiteer:()=>!R.fwdRelic,trophy:()=>!R.fwdRelic,martyr:()=>!R.fwdRelic};
 const relRar=x=>x.leg?['Legendary relic','#ff7ad9']:x.syn&&x.syn.includes(' ')?['Epic relic','#b07aff']:x.syn?['Rare relic','#4aa8ff']:['Relic','#ffb020'];
-const drillCost=()=>Math.max(4,Math.ceil(R.n*.2));
+const drillCost=()=>Math.max(5,Math.ceil(capN()*(.22+.08*(R.drillN||0))));
 // roadside encounters at camp: a small risk/reward decision, Slay-the-Spire style. ok() hides a choice you can't take
 const EVENTS=[
  {id:'armory',ic:'chest',n:'Abandoned armory',d:'A gun locker behind a collapsed wall. Prying it open will take a few of your people.',c:[
@@ -2872,15 +2873,16 @@ const shopKey=()=>R.cl!=null?'c'+R.cl+(state==='fork'?'f':'s'):R.sectorIdx+(stat
 const recruitN=()=>Math.max(4,Math.round(capN()*.2)), recruitCost=n=>{if(n==null){const r=Math.min(recruitN(),capN()-R.n);n=r>0?r:5}return Math.round(n*3*Math.pow(1.12,R.recruits||0)*shopMul()*(rel('blood')?2:1)*(rel('martyr')?2:1))};
 const price=it=>Math.round((rel('midas')?1.2:1)*.7*(R.gear.haggler?.8:1)*it.c*shopMul()*(1+.2*((R.shop&&R.shop.n)||0))*(R.cmd==='tycoon'?1.5:1));
 const shopItem=id=>SUPPLIES.find(x=>x.id===id)||GEAR.find(x=>x.id===id);
-function rollStock(){const g=shuffle(GEAR.filter(x=>!R.gear[x.id]&&(!x.ok||x.ok()))).slice(0,3+T('wagon')).map(x=>x.id);const sp=shuffle(SUPPLIES.filter(x=>x.id!=='ration'&&(!x.ok||x.ok())).map(x=>x.id)).slice(0,2);return ['ration',...sp,...g]}
+function rollStock(){const g=shuffle(GEAR.filter(x=>!R.gear[x.id]&&(!x.ok||x.ok()))).slice(0,3+T('wagon')).map(x=>x.id);const sp=shuffle(SUPPLIES.filter(x=>x.id!=='ration'&&(!x.ok||x.ok())).map(x=>x.id)).slice(0,2);return [...(R.campMode?[]:['ration']),...sp,...g]}
 function ensureShop(){const k=shopKey();if(!R.shop||R.shop.sec!==k)R.shop={sec:k,stock:rollStock(),bought:{}}}
 const reShop=()=>state==='fork'?forkScreen():renderShop();
+const cheapest=()=>{ensureShop();const v=R.shop.stock.filter(id=>!R.shop.bought[id]&&!(shopItem(id).ok&&!shopItem(id).ok())).map(id=>price(shopItem(id)));return v.length?Math.min(...v):1e9};
 function shopScreen(){state='shop';skillBtn.hidden=pauseBtn.hidden=true;SFX.coin();ensureShop();renderShop()}
 function shopRow(id){const wallet=R.coins+R.chest,it=shopItem(id),c=price(it),b=R.shop.bought[id],gear=GEAR.includes(it),no=it.ok&&!it.ok();
-    return `<div class="row${no&&!b?' locked':''}">${icon(it.ic,gear?'#ffb020':'#7fb2ff')}<div class="txt"><b>${it.n}${gear?'<span class="tag">Gear</span>':''}</b><span>${no&&!b?it.no:hl(it.d)}</span>${no&&!b?'':fl((gear?'g:':'s:')+id)}</div><button data-a="buy" data-k="${id}" ${b||no||wallet<c?'disabled':''}>${b?'Sold':'● '+c}</button></div>`}
+    return `<div class="row${no&&!b?' locked':''}">${icon(it.ic,gear?'#ffb020':'#7fb2ff')}<div class="txt"><b>${it.n}${gear?'<span class="tag">Lasts the run</span>':''}</b><span>${no&&!b?it.no:hl(it.d)}</span>${no&&!b?'':fl((gear?'g:':'s:')+id)}</div><button data-a="buy" data-k="${id}" ${b||no||wallet<c?'disabled':''}>${b?'Sold':'● '+c}</button></div>`}
 function renderShop(){
   const wallet=R.coins+R.chest,m=shopMul(),row=id=>{const it=shopItem(id),c=price(it),b=R.shop.bought[id],gear=GEAR.includes(it),no=it.ok&&!it.ok();
-    return `<div class="row${no&&!b?' locked':''}">${icon(it.ic,gear?'#ffb020':'#7fb2ff')}<div class="txt"><b>${it.n}${gear?'<span class="tag">Gear</span>':''}</b><span>${no&&!b?it.no:hl(it.d)}</span>${no&&!b?'':fl((gear?'g:':'s:')+id)}</div><button data-a="buy" data-k="${id}" ${b||no||wallet<c?'disabled':''}>${b?'Sold':'● '+c}</button></div>`};
+    return `<div class="row${no&&!b?' locked':''}">${icon(it.ic,gear?'#ffb020':'#7fb2ff')}<div class="txt"><b>${it.n}${gear?'<span class="tag">Lasts the run</span>':''}</b><span>${no&&!b?it.no:hl(it.d)}</span>${no&&!b?'':fl((gear?'g:':'s:')+id)}</div><button data-a="buy" data-k="${id}" ${b||no||wallet<c?'disabled':''}>${b?'Sold':'● '+c}</button></div>`};
   const st=R.shop.stock,rr=restockCost();
   show(`<h2>Merchant</h2><div class="stats"><span class="c">● ${wallet}</span></div>
   <div class="rows">${st.map(row).join('')}</div>
@@ -2948,7 +2950,7 @@ panel.addEventListener('click',e=>{
     if(nd.id.startsWith('s_')&&!curSkill())save.skill=nd.id.slice(2);if(nd.id.startsWith('s_')&&!T('s_'+save.skill))save.skill=nd.id.slice(2);
     if(nd.id==='ascend'){save.cos.uni='ascend';applyCos()}persist()}treeScreen();return}
   if(a==='teq'){save.skill=k.slice(2);persist();treeScreen();return}
-  if(a==='treset'){save.tree={};save.skill=null;persist();treeScreen();return}
+  if(a==='treset'){if(!window.__rsT||Date.now()-window.__rsT>3000){window.__rsT=Date.now();const b=panel.querySelector('[data-a=treset]');if(b){b.textContent='Tap again to reset';b.classList.add('warn')}return}window.__rsT=0;save.tree={};save.skill=null;persist();treeScreen();return}
   if(a==='cosbuy'){const [c2,id]=k.split(':'),it=COS[c2].items[id];if(it.m&&save.medals>=it.m&&!save.cosOwn[k]&&(!it.req||it.req())){save.medals-=it.m;save.cosOwn[k]=1;save.cos[c2]=id;applyCos();persist();SFX.good()}styleScreen();return}
   if(a==='cossel'){const [c2,id]=k.split(':');if(cosOpen(c2,id)){save.cos[c2]=id;applyCos();persist()}styleScreen();return}
   if(a==='relic'){if(+k>=0){const x=relicOpts[+k];R.relics.push(x.id);R.relPicked=1;if(x.f)x.f(R.mods,R);save.relicSeen[x.id]=1;toast('Relic: '+x.n,'#ffb020')}if(R.fwdRelic){if(R.fwdRel>0){R.fwdRel--;relicScreen();return}R.fwdRelic=0;R.firstRelic=1;resume();return}if(R.shopRet){R.shopRet=0;shopScreen()}else forkScreen();return}
@@ -2962,7 +2964,7 @@ panel.addEventListener('click',e=>{
   if(a==='lvlplay'||a==='camprun'){recovered=0;newRun(0);return}
   if(a==='relroll'){const c=relRollCost();if(wallet()>=c){pay(c);R.relRolls=(R.relRolls||0)+1;SFX.coin();relicScreen()}return}
   if(a==='evt'){const E=EVENTS.find(e=>e.id===R.evt),c=E&&E.c[+k];if(c&&!R.evtRes&&(!c.ok||c.ok())){R.evtRes=c.f();SFX.coin();if(R.evtPick){R.evtPick=0;perkPick('Pick an upgrade');return}forkScreen()}return}
-  if(a==='drill'){if(R&&!R.drilled&&R.n>drillCost()+3){R.n-=drillCost();R.drilled=1;sx('thump',{v:.7});perkPick('Drill: pick an upgrade')}return}
+  if(a==='drill'){if(R&&!R.drilled&&R.n>drillCost()+3){R.n-=drillCost();R.drilled=1;R.drillN=(R.drillN||0)+1;sx('thump',{v:.7});perkPick('Drill: pick an upgrade')}return}
   if(a==='fwdbase'){recovered=0;const i=+k,rg=i/3;newRun(i);R.ckpt=1;R.capBonus+=4*i;R.n=capN();R.arm={a_dmg:Math.floor(i/3),a_rate:Math.floor(i/4),a_cap:Math.floor(i/5)};R.mods.dmg*=Math.pow(1.06,R.arm.a_dmg);R.mods.rate*=Math.pow(1.05,R.arm.a_rate);R.capBonus+=4*R.arm.a_cap;R.n=capN();R.openLeft+=i;R.coins+=50*rg;R.fwdRel=rg;return}
   if(a==='nextstage'){if(R&&R.cl!=null&&R.cl<CLV.length-1){R.campGain=0;advanceStage()}return}
   if(a==='recruit'){const c=recruitCost(),n=Math.min(recruitN(),capN()-R.n);if(R&&!R.noRecruit&&R.coins+R.chest>=c){if(n>0)R.n+=n;else{R.capBonus+=5;R.n=Math.max(R.n,capN())}pay(c);R.recruits=(R.recruits||0)+1;SFX.good();forkScreen()}return}
