@@ -4,6 +4,8 @@
 .perk.evo{background:linear-gradient(135deg,#5a3a10,#2a1838 60%);box-shadow:0 0 0 3px #ffb020,0 0 22px #ffb02088;animation:evog 1.2s ease-in-out infinite alternate}@keyframes evog{to{box-shadow:0 0 0 3px #ffe27a,0 0 34px #ffd76acc}}
 @media (max-height:880px){#ov .perk .flav{display:none}}
 #ov button[data-a=restock],#ov button[data-a=cmds]{white-space:nowrap}
+.ptabs{display:flex;gap:8px;margin:8px 0}.ptabs button{flex:1;display:flex;align-items:center;gap:8px;justify-content:center;background:#ffffff10;border:2px solid #ffffff18;border-radius:12px;padding:6px;color:#d8c8f0;font-weight:800}.ptabs button.on{background:#ffc83d22;border-color:#ffc83d;color:#fff}.ptabs .ic{width:28px;height:28px;border-radius:9px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pgrid.one{grid-template-columns:1fr}.pst{display:flex;align-items:center;gap:8px;background:#ffffff0d;border-radius:10px;padding:6px 8px;text-align:left;min-width:0}.pst .ic{width:30px;height:30px;border-radius:9px;flex-shrink:0}.pst .ic svg{width:18px;height:18px}.pst b{display:block;font-size:14px;line-height:1.15}.pst small{display:block;font-size:11px;color:#bfb2d6;line-height:1.2;overflow-wrap:anywhere}
 </style></head><body>
 <title>Lane Siege</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -403,7 +405,7 @@ const TREE={
     {id:'supnet',n:'Supply Network',ic:'chest',max:1,cost:3,cap:1,d:()=>'Free field upgrade per liberated region'}]},
   heat:{n:'Heat',col:'#ff6b3d',nodes:[
     {id:'hdmg',n:'Battle Hardened',ic:'fire',max:3,d:l=>`+${(l*.5).toFixed(1)}% damage per Heat level`},
-    {id:'hskin',n:'Heatproof',ic:'shield',max:2,d:l=>`Lose ${l}% fewer soldiers per Heat level (max ${10*l}%)`},
+    {id:'hskin',n:'Heatproof',ic:'shield',max:2,d:l=>`Lose ${l}% fewer soldiers per Heat level`},
     {id:'hxp',n:'Danger Bonus',ic:'book',max:3,d:l=>`+${5*l}% rank XP per Heat level`},
     {id:'hpay',n:'Hazard Pay',ic:'crown',max:2,d:l=>`Campaign wins: +${l} medal${l>1?'s':''} per Heat level`},
     {id:'firewalk',n:'Firewalker',ic:'fire',max:1,cost:3,cap:1,d:()=>'At Heat 4 or more: +1 reroll and +1 boss relic choice'}]}
@@ -431,8 +433,8 @@ function nodeState(b,i){const nds=TREE[b].nodes,nd=nds[i];if(!nd.inf&&T(nd.id)>=
 const curSkill=()=>{const own=Object.keys(SKILLS).filter(k=>T('s_'+k));return own.includes(save.skill)?save.skill:own[0]||null};
 const SKILLS={
   air:{name:'Airstrike',ic:'air',col:'#ff6b3d',cost:200,cd:()=>22},
-  shield:{name:'Shield',ic:'shield',col:'#9cc0ff',cost:350,v:l=>`${3+l}s immune · 28s cd`,cd:()=>28},
-  rally:{name:'Rally',ic:'rally',col:'#8fd18a',cost:350,v:l=>`+${6+4*l} soldiers · 30s cd`,cd:()=>30}
+  shield:{name:'Shield',ic:'shield',col:'#9cc0ff',cost:350,v:l=>`${3+l}s immune, +25% damage while up · 28s cd · grows with level`,cd:()=>28},
+  rally:{name:'Rally',ic:'rally',col:'#8fd18a',cost:350,v:l=>`+${6+4*l} soldiers, can pass the limit · 30s cd · grows with level`,cd:()=>30}
 };
 // level-up pool: weapons (start + 2) and passives (max 4), 5 levels each; a weapon at 5 + its partner passive evolves
 const PASS=[
@@ -444,7 +446,7 @@ const PASS=[
   {id:'boom',n:'Demolition',ic:'bomb',col:'#ffb020',v:l=>`Barrels, mines and rockets: +${25*l}% blast, +${12*l}% radius`,f:m=>{m.barrel*=1.25;m.aoe=(m.aoe||1)*1.12},lock:'pk_boom',evo:'rockets'},
   {id:'skin',n:'Thick Skin',ic:'shield',col:'#9cc0ff',v:l=>`Hold a lane for 1s: lose ${100-Math.round(100*.84**l)}% fewer soldiers`,f:m=>m.still=(m.still||0)+1,evo:'minigun'},
   {id:'gate',n:'Gate Breaker',ic:'bricks',col:'#7fb2ff',v:l=>`Gates break ${25*l}% faster. Blue gates give +${15*l}%`,f:m=>{m.gate+=.25;m.gateGain+=.15},evo:'shotgun'},
-  {id:'cd',n:'Overclock',ic:'hourglass',col:'#c9a0ff',v:l=>`Skill recharges ${100-Math.round(100*.88**l)}% faster`,f:m=>m.cd*=.88,evo:'laser'},
+  {id:'cd',n:'Overclock',ic:'hourglass',col:'#c9a0ff',v:l=>`Skill recharges ${100-Math.round(100*.88**l)}% faster, +${15*l}% skill power`,f:m=>{m.cd*=.88;m.sp+=.15},evo:'laser'},
   {id:'spot',n:'Spotter',ic:'binoc',col:'#e0b070',v:l=>`+${10*l}% damage to zombies in the far half of the road`,f:m=>m.far=(m.far||0)+.1,evo:'mortar'},
   {id:'tips',n:'Hardened Tips',ic:'tips',col:'#c8ccd2',v:l=>`${8*l}% of hits bounce on to another zombie`,f:m=>m.tips=(m.tips||0)+.08,evo:'nail'},
   {id:'snap',n:'Cold Snap',ic:'flake',col:'#9fe8ff',v:l=>`${8*l}% of hits chill (half speed). Chilled zombies take +${10*l}% damage`,f:m=>{m.snap=(m.snap||0)+.1;m.chillP=(m.chillP||0)+.08},evo:'cryo'},
@@ -454,7 +456,7 @@ const PASS=[
 const passOpen=p=>!p.lock||T(p.lock);
 const EVOW={mortar:'spot',nail:'tips',cryo:'snap',harpoon:'game',drone:'watch',rifle:'rate',sniper:'dmg',minigun:'skin',shotgun:'gate',flame:'inc',saw:'pierce',laser:'cd',rockets:'boom',tesla:'chain'};
 const EVOPICK={rifle:'a',minigun:'a',shotgun:'a',laser:'a',rockets:'a'};
-const pips=(l,mx=5)=>'●'.repeat(l)+'○'.repeat(mx-l);
+const pips=(l,mx=5)=>l>mx?'Lv '+l:'●'.repeat(l)+'○'.repeat(mx-l);
 const HEATIC={swarm:'squad',hard:'shield',haste:'rate',aust:'coin',norr:'dice',tyrant:'crown',fragile:'heart',extreme:'fire',black:'moon',ration:'bag',champ:'trophy'};
 const HEAT=[
   {id:'swarm',n:'Swarm',d:'30% more zombies',p:1},
@@ -490,7 +492,7 @@ const CMDS={
 // commanders grow with every boss the squad puts down
 const CRANK={
   sarge:{g:'+2% damage and +1 squad limit',f:(m,R)=>{m.dmg*=1.02;R.capBonus+=1}},
-  quarter:{g:'Merchant prices −3% (max 30%). +1 reroll every 2nd boss',f:(m,R,k)=>{if(k%2===0)R.rerolls++}},
+  quarter:{g:'Merchant prices −3%. +1 reroll every 2nd boss',f:(m,R,k)=>{if(k%2===0)R.rerolls++}},
   medic:{g:'Heals arrive 4% faster',f:m=>{m.medic*=.96}},
   engineer:{g:'Explosions +5% stronger',f:m=>{m.barrel*=1.05}},
   pyro:{g:'Burns +6% hotter',f:m=>{m.burnX*=1.06}},
@@ -614,15 +616,15 @@ const RELICS=[
   {id:'blood',n:'Blood Money',ic:'drop',up:'Every kill drops a coin',dn:'Recruiting costs twice as much'},
   {id:'heavy',n:'Heavy Pack',ic:'pack',up:'+1 weapon slot',dn:'−2 passive slots',f:(m,R)=>{R.wsB=1;R.psB=-2}}
 ,
-  {id:'bastion',n:'Bastion',ic:'shield',syn:'fort',up:'Holding a lane: +7% damage per second (max 10s)',dn:'Switching lanes: −35% damage for 2s'},
-  {id:'sandbag',n:'Sandbag Line',ic:'bricks',syn:'fort',f:(m,R)=>{R.capBonus-=10;R.n=Math.min(R.n,capN())},up:'Holding a lane: 4% fewer losses per second (max 50%)',dn:'−10 squad limit'},
+  {id:'bastion',n:'Bastion',ic:'shield',syn:'fort',up:'Holding a lane: +7% damage per second held',dn:'Switching lanes: −35% damage for 2s'},
+  {id:'sandbag',n:'Sandbag Line',ic:'bricks',syn:'fort',f:(m,R)=>{R.capBonus-=10;R.n=Math.min(R.n,capN())},up:'Holding a lane: 4% fewer losses per second held',dn:'−10 squad limit'},
   {id:'slip',n:'Slipstream',ic:'air',syn:'blitz',up:'For 2s after a lane switch: +10% damage for every switch in the last 10s',dn:'Holding a lane over 3s: −35% damage'},
-  {id:'afterb',n:'Afterburner',ic:'rockets',syn:'blitz',up:'Each lane switch: +8% fire rate stack (max 5). Holding a lane 3s clears stacks',dn:'−25% damage while holding a lane'},
+  {id:'afterb',n:'Afterburner',ic:'rockets',syn:'blitz',up:'Each lane switch: +8% fire rate stack. Holding a lane 3s clears stacks',dn:'−25% damage while holding a lane'},
   {id:'wildfire',n:'Wildfire',ic:'flame',syn:'fire',f:m=>m.zsp*=1.1,up:'Burns +3% damage per burning zombie on screen',dn:'Zombies move 10% faster'},
   {id:'cinder',n:'Cinder Heart',ic:'fire',syn:'fire',up:'Burning zombies take +25% damage from everything',dn:'−15% damage to zombies not burning'},
   {id:'permafrost',n:'Permafrost',ic:'flake',syn:'frost',up:'Chilled zombies take +2% damage for every chilled zombie on screen',dn:'−15% damage to zombies not chilled'},
   {id:'shatter',n:'Shatter',ic:'shard',syn:'frost',up:'Chilled zombies explode on death for 30% of their health',dn:'−12% fire rate'},
-  {id:'chainrx',n:'Daisy Chain',ic:'rockets',syn:'boom',up:'Explosions +10% damage per explosion in the last 3s (max 10)',dn:'Barrels and mines cost twice as many soldiers'},
+  {id:'chainrx',n:'Daisy Chain',ic:'rockets',syn:'boom',up:'Explosions +10% damage per explosion in the last 3s',dn:'Barrels and mines cost twice as many soldiers'},
   {id:'payload',n:'Payload',ic:'rockets',syn:'boom',up:'Explosions 25% wider. Zombies they kill can explode',dn:'−15% damage to bosses'},
   {id:'numbers',n:'Strength in Numbers',ic:'squad',syn:'horde',f:m=>m.gateGain*=.8,up:'+0.5% damage per soldier',dn:'Blue gates give 20% fewer soldiers'},
   {id:'conscript',n:'Conscription',ic:'flag',syn:'horde',up:'Blue gates give 30% more soldiers',dn:'Red gates take 30% more soldiers'},
@@ -631,8 +633,8 @@ const RELICS=[
   {id:'profiteer',n:'War Profiteer',ic:'book',syn:'gold',f:m=>m.coin*=.8,up:'+2% damage per Armory upgrade bought',dn:'−20% coins'},
   {id:'midas',n:'Midas Touch',ic:'crown',syn:'gold',up:'+25% coins. Kills: 3% chance to drop 5 coins',dn:'Merchant prices +20%'},
   {id:'overcharge',n:'Overcharge',ic:'tesla',syn:'storm',up:'Arcs and bounces: +50% damage, +1 jump',dn:'−12% damage'},
-  {id:'static',n:'Static Field',ic:'tesla',syn:'storm',up:'Every 2s: a bolt with 2 jumps, +1 per arc in the last 5s (max 12)',dn:'−10% fire rate'},
-  {id:'apex',n:'Apex Predator',ic:'goal',syn:'hunt',up:'+4% damage to big zombies, elites and bosses per one killed this stage (max 15)',dn:'Small zombies take 15% less damage'},
+  {id:'static',n:'Static Field',ic:'tesla',syn:'storm',up:'Every 2s: a bolt with 2 jumps, +1 per arc in the last 5s',dn:'−10% fire rate'},
+  {id:'apex',n:'Apex Predator',ic:'goal',syn:'hunt',up:'+4% damage to big zombies, elites and bosses per one killed this stage',dn:'Small zombies take 15% less damage'},
   {id:'trophy',n:'Trophy Rack',ic:'crown',syn:'hunt',f:m=>m.bossHp*=1.2,up:'+3% damage per boss killed this run',dn:'Bosses have 20% more health'},
   {id:'thermal',n:'Thermal Shock',ic:'cryo',syn:'fire frost',up:'Burning and chilled zombies take 2× damage',dn:'−20% damage to zombies neither burning nor chilled'},
   {id:'citadel',n:'Mobile Citadel',ic:'castle',syn:'fort blitz',up:'Hold-a-lane bonuses last 2s after switching',dn:'−15% fire rate'},
@@ -1043,7 +1045,7 @@ let dailyRun=0;
 function newRun(cl=null){
   R=null;R={live:1,capBonus:0,chest:25*T('chest'),openLeft:T('open'),combos:{},staticT:0,medicT:0,t:0,dist:0,n:Math.min(capBase(),12+2*T('recr')+(T('legion')?6:0)+Math.floor(dimL(T('inf_squad'))/3)),x:W/2,tx:W/2,coins:0,tw:null,objs:[],bul:[],parts:[],floats:[],fx:[],hz:[],ice:[0,0,0],
     laneT:[1.2,.6,1.6],patT:7,rushT:6,nextBoss:55,warn:0,boss:null,bossIdx:0,speed:85,fireAcc:0,lossAcc:0,shield:0,cd:0,scroll:0,
-    mods:{dmg:1,rate:1,gate:1,barrel:1,coin:1,crate:1,tw:0,armor:1,cd:1,wallMul:1,gateGain:1,zsp:1,dark:0,bossHp:1,over:1,bossDmg:1,pierce:0,head:0,burn:0,pyre:0,chain:0,static:0,medic:0,zhp:1,twMul:1,pd:0,pr:0,pg:0,wpBonus:0,bossBody:1,wire:1},relics:[],secKills:0,
+    mods:{sp:1,dmg:1,rate:1,gate:1,barrel:1,coin:1,crate:1,tw:0,armor:1,cd:1,wallMul:1,gateGain:1,zsp:1,dark:0,bossHp:1,over:1,bossDmg:1,pierce:0,head:0,burn:0,pyre:0,chain:0,static:0,medic:0,zhp:1,twMul:1,pd:0,pr:0,pg:0,wpBonus:0,bossBody:1,wire:1},relics:[],secKills:0,
     gear:{},weps:[],wevo:{},lvl:1,xp:0,lvlPend:0,plv:{},legs:[],curses:[],rerolls:1+T('reroll'),elite:false,secCoin:1,toasts:[],bossKills:0,kills:0,newUnl:[],shopSeen:0,flags:{},shop:null,
     shake:0,stop:0,hurt:0,pop:0,muzzle:0,combo:0,comboT:0,comboTier:0,coinFrac:0,flies:[],nums:[],ck:1,coinPulse:0,
     notes:[],regId:'outskirts',sector:REG.outskirts,sectorIdx:1,banner:null};
@@ -1054,7 +1056,7 @@ function newRun(cl=null){
   const gainW=(k,lv)=>{const w=R.weps.find(x=>x.k===k);if(w)w.lv=Math.min(capLv(w),w.lv+lv);else if(R.weps.length<wepSlots())R.weps.push({k,lv,acc:0})};
   R.hm={};R.heat=heatVal();if(R.heat)for(const h of HEAT)if(save.heatSel[h.id])R.hm[h.id]=1;
   if(dailyRun&&cl==null){const D=daily();R.daily=D.k;R.hm={};for(const x of D.heat)R.hm[x.id]=1;R.heat=0;R.dTw=D.tw;const dr=dailyRec();dr.tries++;save.daily=dr}
-  const m=R.mods;m.coin*=1+.08*R.heat;if(R.hm.haste)m.zsp*=1.25;if(R.hm.tyrant)m.bossHp*=1.5;if(R.hm.fragile)m.armor*=1.5;if(R.hm.norr)R.rerolls=0;
+  const m=R.mods;m.coin*=1+.08*R.heat;m.armor*=1+.06*R.heat;m.zsp*=1+.015*R.heat;if(R.hm.haste)m.zsp*=1.25;if(R.hm.tyrant)m.bossHp*=1.5;if(R.hm.fragile)m.armor*=1.5;if(R.hm.norr)R.rerolls=0;
   const cm=R.cmd=R.daily?daily().c:(CMDS[save.cmd]?save.cmd:'sarge');
   R.coins+=40*T('kit');if(T('master')){const rr=RELICS.filter(x=>x.syn&&!x.syn.includes(' ')&&relOpen(x));R.relics.push(pick(rr).id)}
   if(cm==='sarge'){R.n+=3;m.dmg*=1.05}
@@ -1076,7 +1078,7 @@ function newRun(cl=null){
   {const sw=CMDS[cm].w==='?'?pick(ownedTW()):CMDS[cm].w;R.startW=sw;gainW(sw,1+T('head')+(cm==='gunner'||cm==='chief'?1:0))}
   save.skill=curSkill();if(R.warden)R.shield=3;
   if(R.dTw)R.dTw.f(m,R);for(let i=0;i<T('promo');i++)cmdRankUp(1);R.n+=2*T('vet');
-  if(R.heat){m.dmg*=(1+.005*T('hdmg')*R.heat);m.armor*=1-Math.min(.1*T('hskin'),.01*T('hskin')*R.heat);if(T('firewalk')&&R.heat>=4)R.rerolls++}
+  if(R.heat){m.dmg*=(1+.005*T('hdmg')*R.heat);m.armor/=1+.01*T('hskin')*R.heat;if(T('firewalk')&&R.heat>=4)R.rerolls++}
   m.dmg*=1+.08*T('rdmg');m.rate*=1+.06*T('rrate');m.armor*=1-.05*T('hide');m.cd*=1-.06*T('cdn');m.wpBonus+=T('aim');m.wind=T('wind');
   if(T('ascend'))m.dmg*=1.1;m.dmg*=1+.015*dimL(T('inf_fire'));R.lastLane=1;R.stillT=0;R.momT=0;
   perkPick('Pick your first upgrade');
@@ -1085,7 +1087,8 @@ const easeFor=i=>{const a=[.5,.65,.8,.82,.88,.94][i],b=[.6,.8,.95,.9,.95,1][i];i
 const bDist=()=>R.boss&&R.bdF!=null?R.bdF:R.dist;
 const diff=()=>(bDist()+(R.dOff||0))/(R.cl!=null?520:680);
 // campaign stages grow exponentially; Endless ramps by boss count
-const stageMul=()=>R.cl!=null?Math.pow(1.075,R.cl)*Math.pow(1.04,Math.min(12,Math.max(0,R.cl-5)))*Math.pow(1.08,Math.max(0,R.cl-17)):Math.pow(1.12,Math.max(0,(R.bossIdx||0)-1));
+const crowdF=()=>(R.cl!=null?1+.1*R.cl+.006*R.cl*R.cl:1+.3*Math.max(0,(R.bossIdx||1)-1))*(1+.05*(R.heat||0));
+const stageMul=()=>R.cl!=null?Math.pow(1.075,R.cl)*Math.pow(1.04,Math.max(0,R.cl-5))*Math.pow(1.06,Math.max(0,R.cl-15)):Math.pow(1.12,Math.max(0,(R.bossIdx||0)-1));
 const AFF={hulk:{n:'Hulking',c:'#ff5a5f'},swift:{n:'Swift',c:'#ffb020'},plated:{n:'Plated',c:'#9cc0ff'}};
 const rollAff=()=>{const t=R.cl!=null?R.cl-8:(R.bossIdx||0)-3;if(t<=0)return null;return Math.random()<Math.min(.35,.04*t)?pick(Object.keys(AFF)):null};
 const distMul=()=>Math.pow(1.2,(bDist()+(R.dOff||0))/(R.cl!=null?500:800));
@@ -1110,7 +1113,11 @@ function note(title,sub,img,c){if(!R)return;(R.noteQ||(R.noteQ=[])).push({title,
 function stat(k,v=1){
   save.stats[k]=(save.stats[k]||0)+v;
 }
-const WMAXLV=5,OVLV=10,capLv=w=>R&&R.wevo&&R.wevo[w.k]?OVLV:WMAXLV;
+const WMAXLV=5,OVLV=10,capLv=w=>1e9;
+const soft=(v,k)=>v<=k?v:k*(1+Math.log(v/k));
+// weapon power per level: +15% up to Lv 10, +7% after; unevolved weapons past Lv 5 gain +6%
+const wPowL=(l,ev)=>ev?1+.15*Math.min(l-1,9)+.07*Math.max(0,l-10):1+.15*Math.min(l-1,4)+.06*Math.max(0,l-5);
+const wPow=w=>wPowL(w.lv,R.wevo&&R.wevo[w.k]);
 const weaponDef=k=>{const e=R&&R.wevo&&R.wevo[k];return e?EVO2[k][e]:TEMP[k]};
 const pname=id=>(PASS.find(p=>p.id===id)||{n:id}).n;
 const passSlots=()=>6+T('pack')+(R&&R.cmd==='scholar'?2:0)+((R&&R.psB)||0), wepSlots=()=>(R&&(R.cmd==='scholar'||R.cmd==='ranger')?1:4)+((R&&R.wsB)||0), evoLv=()=>R&&R.cmd==='ranger'?4:WMAXLV;
@@ -1148,7 +1155,7 @@ const goodVal=()=>Math.round(rand(2,5+diff()*4)), badVal=()=>{const v=Math.round
 function spawnZ(id,x,y,elite){
   const d=diff(),z=ZT[id],em=R.elite?1.4:1,el=elite?pick(Object.keys(ELITE)):null;
   const aff=!el&&id!=='brute'?rollAff():null;
-  const hp=2.85*(1+.7*d+.3*d*d)*distMul()*stageMul()*(1+.2*(R.heat||0))*z.hp*em*(el?14:1)*(aff==='hulk'?2:1)*(R.hm.hard?1.4:1)*R.mods.zhp*(R.ease||1),sz=14*z.s*(el?1.2:aff==='hulk'?1.15:1);
+  const hp=2.85*(1+.7*d+.3*d*d)*distMul()*stageMul()*(1+.3*(R.heat||0))*z.hp*em*(el?14:1)*(aff==='hulk'?2:1)*(R.hm.hard?1.4:1)*R.mods.zhp*(R.ease||1)*(R._hb||1),sz=14*z.s*(el?1.2:aff==='hulk'?1.15:1);
   const o={k:'enemy',zt:id,def:z,x:clamp(x,12,W-12),y,w:sz,h:z.low?sz*.6:sz,hp,max:hp,pow:z.pow+(el?3:aff==='hulk'?1:0),coin:z.coin+(el?10:aff?1:0),
     sp:(el==='fast'?80:z.sp)*(aff==='swift'?1.5:1)*R.mods.zsp*(1+Math.min(.6,d*.06)),el,aff,seed:rand(0,6.28),cloth:z.cloth||pick(CLOTH)};
   R.objs.push(o);seeZ(id);if(el)seeZ('elite');if(aff)save.affSeen=1;return o;
@@ -1157,7 +1164,7 @@ function spawnZombies(cx,cnt,yo=0){
   const d=diff(),zt=Object.assign({},R.sector.zt);
   if(R.t<20)delete zt.brute;else zt.brute*=Math.min(3,1+d*.6);
   if(d>2.4)zt.jugg=Math.min(14,4+(d-2.4)*5);
-  if(R.elite)cnt++;if(R.ease)cnt=Math.max(1,Math.round(cnt*R.ease));
+  if(R.elite)cnt++;cnt=cnt*crowdF();{const L=R.zLive||0;R._hb=1;if(L>140){const k2=Math.max(1,cnt*140/L);R._hb=cnt/k2;cnt=k2}}cnt=Math.floor(cnt)+(Math.random()<cnt%1?1:0);if(R.ease)cnt=Math.max(1,Math.round(cnt*R.ease));
   if(R.hm.swarm)cnt=Math.round(cnt*1.3+Math.random()*.4);
   const eliteP=((R.sectorIdx>=2||R.t>90)?Math.min(.025,.004+.004*d)+(R.elite?.015:0):0)*(R.hm.champ?3:1),eliteP2=R.gear.charm?eliteP*2:eliteP;
   for(let j=0;j<cnt;j++){
@@ -1195,7 +1202,7 @@ const PATTERNS={
   bait(){const c=ri(3);LANES.forEach((cx,i)=>{if(i===c){spawnGate(cx,goodVal()+4);spawnZombies(cx,5,-40)}else spawnGate(cx,badVal())})}
 };
 function spawnBoss(){R.bhT=null;R.bdF=R.dist;
-  R.bossIdx++;const id=R.cl!=null?CLV[R.cl].boss:(R.bossIdx>3&&MINI[R.regId]&&Math.random()<.5?pick(MINI[R.regId]):R.sector.boss),def=BOSS[id],hp=(R.cl!=null?1100*Math.pow(1.17,R.cl)*Math.pow(1.08,Math.max(0,R.cl-11)):1500*Math.pow(2.1,R.bossIdx-1))*(R.cl!=null&&CLV[R.cl].s===2?1.35:1)*(1+.2*(R.heat||0))*(R.bease||1)*distMul()*def.hp*1.07*R.mods.bossHp*(R.elite?1.25:1)*(R.dd?2:1)*(R.wanted?1.3:1);
+  R.bossIdx++;const id=R.cl!=null?CLV[R.cl].boss:(R.bossIdx>3&&MINI[R.regId]&&Math.random()<.5?pick(MINI[R.regId]):R.sector.boss),def=BOSS[id],hp=(R.cl!=null?1100*Math.pow(1.18,R.cl)*Math.pow(1.1,Math.max(0,R.cl-9)):1500*Math.pow(2.1,R.bossIdx-1))*(R.cl!=null&&CLV[R.cl].s===2?1.35:1)*(1+.3*(R.heat||0))*(R.bease||1)*distMul()*def.hp*1.07*R.mods.bossHp*(R.elite?1.25:1)*(R.dd?2:1)*(R.wanted?1.3:1);
   R.boss={k:'boss',id,def,x:W/2,tx:W/2,y:-70,w:200*(def.sc||1),h:80*(def.sc||1),hp,max:hp,phase:0,atkT:2.2,moveT:3,enr:45,wp:{dx:0,t:3},lunge:null,seed:0,atkFlash:0,dd:R.dd,brk:0,brkN:0,stun:0,rec:0,deck:[],last:null,remix:(R.heat||0)>=5};R.dd=0;
   R.objs.push(R.boss);R.bossT0=R.t;if(R.hm.champ&&def.sum&&ZT[def.sum])for(let i=0;i<2;i++)spawnZ(def.sum,W/2+(i?60:-60),-40,true);sx('boss',{wet:.5,v:.6});shake(4);
   const c=save.codex.b;if(!c[id]){c[id]={k:0}}
@@ -1384,9 +1391,9 @@ function explode(x,y,r,dmg,hurt,small){
 function useSkill(){
   if(!save.skill||R.noSkill||R.cd>0||state!=='play')return;
   const k=save.skill,l=1+T('sup');SFX.skill();
-  if(k==='air'){R.air={t:0,dm:7*hsc(),bombs:[]};sx('jet',{wet:.4});shake(3)}
-  else if(k==='shield'){R.shield=3+l;sx('shieldup',{wet:.4});R.fx.push({ring:1,x:R.x,y:sqY(),r:crowdR(R.n)+40,l:.4,c:'#cfe4ff'})}
-  else{const a=6+4*l;R.n=Math.min(capN(),R.n+a);R.pop=.4;float(R.x,sqY()-40,'+'+a,C.blue);R.rally={t:0,n:Math.min(8,a),x:R.x+(R.x<W/2?58:-58)};sx('horn');sx('horn',{at:.22})}
+  const sp=skillPow();if(k==='air'){R.air={t:0,dm:7*hsc()*sp,rows:5+Math.floor(2*(sp-1)),bombs:[]};sx('jet',{wet:.4});shake(3)}
+  else if(k==='shield'){R.shield=(3+l)*(1+.5*(sp-1));R.shDmg=.25*sp;sx('shieldup',{wet:.4});R.fx.push({ring:1,x:R.x,y:sqY(),r:crowdR(R.n)+40,l:.4,c:'#cfe4ff'})}
+  else{const a=Math.round((6+4*l)*sp+.08*capN()*(sp-1));R.n+=a;R.pop=.4;float(R.x,sqY()-40,'+'+a,C.blue);R.rally={t:0,n:Math.min(8,a),x:R.x+(R.x<W/2?58:-58)};sx('horn');sx('horn',{at:.22})}
   R.cd=SKILLS[k].cd(l)*R.mods.cd;R.cdMax=R.cd;
 }
 
@@ -1400,9 +1407,38 @@ addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;keys[e.ke
 addEventListener('keyup',e=>keys[e.key]=0);
 skillBtn.onclick=useSkill;pauseBtn.onclick=()=>pauseRun();
 function pauseRun(){if(state!=='play')return;state='paused';skillBtn.hidden=pauseBtn.hidden=true;checkpoint();showPause()}
-function showPause(){show(`<h2>Paused</h2><div class="stats"><span>${Math.floor(R.dist)} m</span><span class="c">● ${R.coins+(R.chest||0)}</span></div>
+function showPause(){const tab=R.pTab||'stats';
+  show(`<h2>Paused</h2><div class="stats"><span>${Math.floor(R.dist)} m</span><span class="c">● ${R.coins+(R.chest||0)}</span><span>${R.kills} kills</span></div>
   <p class="sub">${R.cl!=null?R.sector.n+' · Stage '+(CLV[R.cl].s+1):'Sector '+R.sectorIdx+' · '+R.sector.n}</p>
-  <button class="big" data-a="resume">Resume</button><button class="ghost" data-a="rstats">${bi('book','Run stats')}</button><button class="ghost" data-a="retreat">${R.cl!=null?'Abandon run':'Retreat'}</button>${muteBtn()}`)}
+  <div class="ptabs"><button class="${tab==='stats'?'on':''}" data-a="ptab" data-k="stats">${icon('perk','#ffc83d')}Stats</button><button class="${tab==='gear'?'on':''}" data-a="ptab" data-k="gear">${icon('pack','#9cc0ff')}Equipped</button></div>
+  ${tab==='stats'?statsPanel():equipPanel()}
+  <button class="big" data-a="resume">Resume</button><div class="duo"><button class="ghost" data-a="settings">${bi('sound','Settings')}</button><button class="ghost" data-a="retreat">${R.cl!=null?'Abandon run':'Retreat'}</button></div>`)}
+function statsPanel(){
+  const m=R.mods,pc=v=>(v>=0?'+':'')+Math.round(v*100)+'%',x=v=>'×'+(v>=10?v.toFixed(1):v.toFixed(2));
+  const S=(ic,c,label,val)=>`<div class="pst">${icon(ic,c)}<span><b>${val}</b><small>${label}</small></span></div>`;
+  const grp=(t,a)=>a.filter(Boolean).length?`<h3>${t}</h3><div class="pgrid">${a.filter(Boolean).join('')}</div>`:'';
+  const loss=m.armor*synLoss();
+  return grp('Offense',[S('sharp','#fff1c1','Damage',x(m.dmg*(1+m.pd)*synDmg())),S('rapid','#ffe27a','Fire rate',x(m.rate*(1+m.pr)*synRate())),
+      S('crown','#ffc531','Boss damage',x(m.bossDmg)),m.head?S('goal','#ff8a8a','Crit chance (3×)',Math.round(m.head*100)+'%'):'',
+      m.pierce?S('pierce','#e6e1d0','Pierce',Math.round(m.pierce*100)+'%'):'',m.burn?S('fire','#ff8a4d','Burn per second',Math.round(m.burn*100)+'%'):'',
+      m.chain?S('chain','#7fd8ff','Chain lightning',Math.round(m.chain*100)+'%'):'',m.chillP?S('flake','#9fe8ff','Chill chance',Math.round(m.chillP*100)+'%'):'',
+      (m.aoe&&m.aoe!==1)?S('bomb','#ffb020','Blast radius',x(m.aoe)):'',m.barrel!==1?S('bomb','#ffb020','Barrels and mines',x(m.barrel)):''])
+   +grp('Squad',[S('squad','#7fb2ff','Soldiers',R.n+' / '+capN()),S('shield','#9cc0ff','Losses taken',x(loss)),
+      m.medic?S('heart','#8fd18a','Medic','+1 / '+m.medic.toFixed(1)+'s'):'',S('perk','#ffc83d','Level',R.lvl+' · '+Math.floor(R.xp)+'/'+xpNeed())])
+   +grp('Skill',hasSkill()?[S(SKILLS[save.skill].ic,SKILLS[save.skill].col,SKILLS[save.skill].name+' power',x(skillPow())),S('hourglass','#c9a0ff','Cooldown',(SKILLS[save.skill].cd(1)*m.cd).toFixed(1)+'s')]:[])
+   +grp('Economy',[S('coins','#ffc531','Coins',x(m.coin*(1+m.pg))),S('bricks','#7fb2ff','Gate break speed',x(m.gate)),S('gate','#9cc0ff','Blue gate soldiers',x(m.gateGain)),S('dice','#8fd18a','Rerolls',R.rerolls)])
+   +grp('Enemies',[S('swords','#ff8a8a','Strength',x(hsc())),S('squad','#ff8a8a','Horde size',x(crowdF())),R.heat?S('fire','#ff6b3d','Heat',R.heat):'']);
+}
+function equipPanel(){
+  const T2=(ic,c,name,sub)=>`<div class="pst">${icon(ic,c)}<span><b>${name}</b><small>${sub}</small></span></div>`;
+  const grp=(t,a,one)=>a.length?`<h3>${t}</h3><div class="pgrid${one?' one':''}">${a.join('')}</div>`:'';
+  return grp('Weapons '+R.weps.length+'/'+wepSlots(),R.weps.map(w=>{const wd=weaponDef(w.k);return T2(w.k,wd.col,wd.name+(R.wevo[w.k]?' ★':''),'Lv '+w.lv+' · ×'+(wPow(w)*twPow(w.k)*R.mods.over).toFixed(2))}))
+   +grp('Passives '+Object.keys(R.plv).length+'/'+passSlots(),Object.entries(R.plv).map(([id,l])=>{const q=PASS.find(z=>z.id===id);return T2(q.ic,q.col,q.n+' · Lv '+l,q.v(l))}),1)
+   +grp('Relics',R.relics.map(id=>{const q=relDef(id);return T2(q.ic,relRar(q)[1],q.n,'▲ '+q.up+(q.dn?' ▼ '+q.dn:''))}),1)
+   +grp('Field upgrades',Object.entries(R.fu||{}).map(([id,k])=>{const u=FIELD.find(z=>z.id===id);return T2(u.ic,u.col,u.n+(k>1?' ×'+k:''),u.d)}),1)
+   +grp('Merchant items',Object.keys(R.gear).map(id=>{const q=GEAR.find(z=>z.id===id);return T2(q.ic,'#ffc531',q.n,q.d)}),1)
+   +(R.weps.length||R.relics.length?'':'<p class="hint">Nothing equipped yet.</p>');
+}
 function statsScreen(){
   const m=R.mods,pc=v=>(v>=0?'+':'')+Math.round(v*100)+'%',x=v=>'×'+v.toFixed(2);
   const line=(a,b)=>`<div class="row"><div class="txt"><b>${a}</b></div><span></span><span class="st">${b}</span></div>`;
@@ -1415,7 +1451,7 @@ function statsScreen(){
     ...(m.head?[['Crit chance (3×)',Math.round(m.head*100)+'%']]:[]),...(m.chain?[['Chain lightning',Math.round(m.chain*100)+'%']]:[]),
     ...(m.medic?[['Medic','+1 every '+m.medic.toFixed(1)+'s']]:[]),
     ['Commander rank',(R.crank||0)+1],['Rerolls',R.rerolls],['Enemy strength',x(hsc())]];
-  const weps=[...R.weps.map(w=>{const wd=weaponDef(w.k);return `${wd.name} · Lv ${w.lv}${R.wevo[w.k]?' · evolved':''} · ${x((1+.2*(w.lv-1))*twPow(w.k)*m.over)} power`})];
+  const weps=[...R.weps.map(w=>{const wd=weaponDef(w.k);return `${wd.name} · Lv ${w.lv}${R.wevo[w.k]?' · evolved':''} · ${x(wPow(w)*twPow(w.k)*m.over)} power`})];
   const list=(t,a)=>a.length?`<h3>${t}</h3><p class="sub" style="text-align:left">${a.join('<br>')}</p>`:'';
   show(`<h2>Run stats</h2><div class="stats"><span>${Math.floor(R.dist)} m</span><span>${R.kills} kills</span><span>Bosses ${R.bossKills}</span></div>
   <div class="sgrid">${core.map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join('')}</div>
@@ -1461,13 +1497,13 @@ function update(dt){
   if(keys.ArrowLeft||keys.a)R.tx-=280*dt;if(keys.ArrowRight||keys.d)R.tx+=280*dt;
   const cr=crowdR(R.n);R.tx=clamp(R.tx,cr,W-cr);
   const slide=R.sector.ice||R.ice[laneOf(R.x)]>0;R.x+=(R.tx-R.x)*Math.min(1,dt*(slide?2.6:14)*(R.gear.boots?1.4:1));
-  R.rallies=R.objs.filter(z=>z.el==='rally'&&!z.dead);if(R.rallies.length&&!R.rallyTip){R.rallyTip=1;toast('Rallying: shields its pack','#ffd98a')}
+  R.rallies=R.objs.filter(z=>z.el==='rally'&&!z.dead);if((R.zcT=(R.zcT||0)-dt)<=0){R.zcT=.3;let c=0;for(const o of R.objs)if(o.k==='enemy'&&!o.dead)c++;R.zLive=c}if(R.rallies.length&&!R.rallyTip){R.rallyTip=1;toast('Rallying: shields its pack','#ffd98a')}
   if((R.cntT=(R.cntT||0)-dt)<=0){R.cntT=.25;let b=0,c=0;for(const z of R.objs)if(z.k==='enemy'&&!z.dead&&z.y>-10){if(z.burn)b++;if(z.chill>0)c++}R.burnN=b;R.chillN=c}
   if(R.sector.flood){R.fl=R.fl||{lane:ri(3),t:9,warn:0};const F=R.fl;F.t-=dt;
     if(F.next==null&&F.t<2.5){F.next=pick([0,1,2].filter(l=>l!==F.lane));if(thr('tide',500))noise(.8,.05,500,{type:'lowpass'})}
     if(F.t<=0){F.lane=F.next;F.next=null;F.t=R.boss?rand(7,9):rand(10,13)}
     if(R.boss&&R.boss.id==='kraken'&&R.boss.phase>=1)F.two=1}
-  if(rel('static')&&(R.stT=(R.stT==null?2:R.stT)-dt)<=0){R.stT=2;const ys=sqY();let src=null,bd=1e9;for(const z of R.objs)if(z.k==='enemy'&&!z.dead&&z.y>20&&z.y<ys){const d2=(z.x-R.x)**2+(z.y-ys)**2;if(d2<bd){bd=d2;src=z}}if(src){damage(src,1.5*hsc()*R.mods.dmg*synArc(),true);arc(src,1.5*hsc()*R.mods.dmg,Math.min(12,2+recent(R.arcTs,5)))}}
+  if(rel('static')&&(R.stT=(R.stT==null?2:R.stT)-dt)<=0){R.stT=2;const ys=sqY();let src=null,bd=1e9;for(const z of R.objs)if(z.k==='enemy'&&!z.dead&&z.y>20&&z.y<ys){const d2=(z.x-R.x)**2+(z.y-ys)**2;if(d2<bd){bd=d2;src=z}}if(src){damage(src,1.5*hsc()*R.mods.dmg*synArc(),true);arc(src,1.5*hsc()*R.mods.dmg,Math.round(soft(2+recent(R.arcTs,5),12)))}}
   if(R.gear.sling&&(R.slingT=(R.slingT==null?7:R.slingT)-dt)<=0){R.slingT=7;let best=null,bn=-1;const ys=sqY();for(const z of R.objs){if(z.k!=='enemy'||z.dead||z.y<30||z.y>ys-70)continue;let n=0;for(const q of R.objs)if(q.k==='enemy'&&!q.dead&&Math.abs(q.x-z.x)<50&&Math.abs(q.y-z.y)<50)n++;if(n>bn){bn=n;best=z}}if(best)explode(best.x,best.y,55,5*hsc()*R.mods.dmg,false)}
   R.cd=Math.max(0,R.cd-dt);R.shield=Math.max(0,R.shield-dt);R.screamT=Math.max(0,(R.screamT||0)-dt);R.darkT=Math.max(0,(R.darkT||0)-dt);
 
@@ -1517,9 +1553,9 @@ function update(dt){
   if(R.gear.flask&&R.n<capN()*.5&&(R.flT=(R.flT||0)+dt)>=3){R.flT=0;R.n++;R.pop=.2}
   if(R.mods.medic&&(R.medicT+=dt)>=R.mods.medic){R.medicT=0;if(R.n<capN()){R.n++;R.pop=.25}}
   // firing: every carried weapon, each on its own clock
-  {const ln=laneOf(R.x);if(ln!==R.lastLane){R.lastLane=ln;if(rel('steady')&&R.stillT>.6&&R.n>1){R.n--;float(R.x,sy-40,'-1','#ff9a9d')}R.prevStill=R.stillT;R.swT=R.t;(R.swTs||(R.swTs=[])).push(R.t);R.stillT=0;if(rel('momentum'))R.momT=1.5;if(rel('afterb'))R.abSt=Math.min(5,(R.abSt||0)+1)}else{R.stillT+=dt;if(R.stillT>3)R.abSt=0}R.momT=Math.max(0,R.momT-dt)}
-  const zerk=rel('berserk')&&R.n<capN()*.4,dug=rel('steady')&&holdT()>=3;
-  const base=synDmg()*R.mods.dmg*(1+R.mods.pd)*(R.gear.gilded?1+Math.min(.4,Math.floor(wallet()/15)*.01):1)*(1+.005*T('otrain')*(R.crank||0))*(zerk?1.5:1)*(dug?1.6:1)*(R.cmd==='laststand'?1+(.02+(R.lsB||0))*Math.max(0,capN()-R.n):1)*(R.cmd==='tycoon'?1+(.01+(R.tyB||0))*Math.floor((R.coins+R.chest)/10):1);
+  {const ln=laneOf(R.x);if(ln!==R.lastLane){R.lastLane=ln;if(rel('steady')&&R.stillT>.6&&R.n>1){R.n--;float(R.x,sy-40,'-1','#ff9a9d')}R.prevStill=R.stillT;R.swT=R.t;(R.swTs||(R.swTs=[])).push(R.t);R.stillT=0;if(rel('momentum'))R.momT=1.5;if(rel('afterb'))R.abSt=(R.abSt||0)+1}else{R.stillT+=dt;if(R.stillT>3)R.abSt=0}R.momT=Math.max(0,R.momT-dt)}
+  if(!(R.shield>0))R.shDmg=0;const zerk=rel('berserk')&&R.n<capN()*.4,dug=rel('steady')&&holdT()>=3;
+  const base=synDmg()*R.mods.dmg*(1+R.mods.pd)*(R.gear.gilded?1+soft(Math.floor(wallet()/15)*.01,.4):1)*(1+.005*T('otrain')*(R.crank||0))*(zerk?1.5:1)*(dug?1.6:1)*(1+(R.shDmg||0))*(R.cmd==='laststand'?1+(.02+(R.lsB||0))*Math.max(0,capN()-R.n):1)*(R.cmd==='tycoon'?1+(.01+(R.tyB||0))*Math.floor((R.coins+R.chest)/10):1);
   const rateM=synRate()*R.mods.rate*(1+R.mods.pr)*(R.mods.mrate&&R.stillT<2?1+R.mods.mrate:1)*(zerk?2:1)*(R.momT>0?1.7:1)*(rel('momentum')&&R.stillT>3?.7:1);let shot=0;
   const fire=(src,wp,bps,dmg0,bt,rifle)=>{const vcap=wp.cap||45,over=Math.max(1,bps/vcap);src.acc=(src.acc||0)+Math.min(bps,vcap)*dt;const dmg=dmg0*over;
     while(src.acc>=1){src.acc--;shot=1;SFX.wep(bt);if(wp.zap||wp.snipe){special(wp,dmg,bt);continue}
@@ -1542,7 +1578,7 @@ function update(dt){
     if(wp.line){const dx=tg.x-R.x,dy=tg.y-sy,L2=dx*dx+dy*dy;for(const z of R.objs){if(z===tg||z.dead||(z.k!=='enemy'&&z.k!=='gate'))continue;const t=((z.x-R.x)*dx+(z.y-sy)*dy)/L2;if(t<0||t>1)continue;if(Math.abs((z.x-R.x)*dy-(z.y-sy)*dx)/Math.sqrt(L2)<14)damage(z,dmg*(wp.line>=1?.8:.5),true)}}
     damage(tg,dmg*(tg.k==='boss'?R.mods.bossDmg:1),true)};
   for(const w of R.weps){const wd=weaponDef(w.k),spin=wd.spin?(wd.spin>1?1.3:.45+.9*Math.min(1,R.stillT/2.5)):1;
-    fire(w,wd,(3+R.n*.3)*rateM*wd.rate*spin,base*wd.dmg*(1+.2*(w.lv-1))*twPow(w.k)*R.mods.over*(1+((R.wB&&R.wB[w.k])||0)),w.k,w.k==='rifle')}
+    fire(w,wd,(3+R.n*.3)*rateM*wd.rate*spin,base*wd.dmg*wPow(w)*twPow(w.k)*R.mods.over*(1+((R.wB&&R.wB[w.k])||0)),w.k,w.k==='rifle')}
   if(shot){R.muzzle=.06;SFX.shot();if(R.cas&&R.cas.length<26&&Math.random()<.45){const cr2=crowdR(R.n)*.5;R.cas.push({x:R.x+rand(-cr2,cr2),y:sy+rand(-8,6),vx:rand(25,70)*(Math.random()<.5?-1:1),vy:-rand(60,110),l:.4})}}R.muzzle=Math.max(0,R.muzzle-dt);
   for(const b of R.bul){if(b.lob){b.t2+=dt;if(b.tg&&!b.tg.dead){b.tx=b.tg.x;b.ty=b.tg.y}else b.ty+=R.speed*dt;const q=Math.min(1,b.t2/b.max);b.x=b.sx+(b.tx-b.sx)*q;b.y=b.sy+(b.ty-b.sy)*q;b.q=q;if(q>=1){b.dead=1;explode(b.tx,b.ty,b.aoe,b.dmg,false,true);if(b.tg&&b.tg.k==='boss'&&!b.tg.dead)damage(b.tg,b.dmg*3*R.mods.bossDmg,true);if(thr('mort',90))thump(60,.15,.25)}continue}
     b.x+=b.vx*dt;b.y+=b.vy*dt;b.age+=dt;if(b.life!==undefined&&(b.life-=dt)<=0){b.dead=1;continue}
@@ -1628,7 +1664,7 @@ function update(dt){
   for(const f of R.floats){f.y-=40*dt;f.l-=dt}R.floats=R.floats.filter(f=>f.l>0);
   for(const f of R.fx)f.l-=dt;R.fx=R.fx.filter(f=>f.l>0);
   if(R.air){const A=R.air;A.t+=dt;
-    if(!A.dropped&&A.t>=.28){A.dropped=1;for(let i=0;i<3;i++)for(let k=0;k<5;k++)A.bombs.push({x:LANES[i]+rand(-28,28),y:Hl*(.1+k*.13)+rand(-12,12),t:-(k*.06+i*.035)});sx('whistle',{rate:.9});sx('whistle',{at:.08,rate:1.1})}
+    if(!A.dropped&&A.t>=.28){A.dropped=1;for(let i=0;i<3;i++)for(let k=0;k<(A.rows||5);k++)A.bombs.push({x:LANES[i]+rand(-28,28),y:Hl*(.08+(k%7)*.12)+rand(-14,14),t:-(k*.05+i*.035)});sx('whistle',{rate:.9});sx('whistle',{at:.08,rate:1.1})}
     for(const b of A.bombs){b.t+=dt;if(!b.ex&&b.t>=.3){b.ex=1;R.fx.push({boomspr:1,x:b.x,y:b.y,l:.6});if(thr('airb',55))sx('boom',{x:b.x,v:.55,rate:.9+Math.random()*.35})}}
     if(!A.hit&&A.t>=.62){A.hit=1;shake(14);hitstop(.08);duck(1);R.fx.push({x:W/2,y:Hl/2,r:W,l:.3,flash:1});for(const o of [...R.objs])if(o.k!=='gate'&&o.y>-40)damage(o,o.k==='boss'?A.dm*2:A.dm,true)}
     if(A.t>1.7)R.air=null}
@@ -2480,6 +2516,7 @@ function codex(){
   <div class="rows">${rows}</div><button class="ghost" data-a="menu">Back</button>`);
 }
 let cards=[],pickCtx=null;
+const skillPow=()=>(R.mods.sp||1)*(1+.05*((R.lvl||1)-1))*(1+.1*T('sup'));
 const hasSkill=()=>!!save.skill&&!(R&&R.noSkill);
 const FIELD=[
   {id:'hp',n:'Hollow Points',ic:'sharp',col:'#ff8a5c',d:'+6% damage',f:m=>m.dmg*=1.06},
@@ -2495,7 +2532,7 @@ function rollCards(){
   const nPass=Object.keys(R.plv).length,opts=[
     ...R.weps.filter(w=>w.lv<capLv(w)).map(w=>({w:w.k})),
     ...(R.weps.length<wepSlots()?ownedTW().filter(k=>!R.weps.some(w=>w.k===k)).map(k=>({w:k})):[]),
-    ...PASS.filter(p=>passOpen(p)&&(p.id!=='cd'||hasSkill()||R.weps.some(w=>w.k==='laser'))&&(R.plv[p.id]?R.plv[p.id]<WMAXLV:nPass<passSlots())).map(p=>({p}))];
+    ...PASS.filter(p=>passOpen(p)&&(p.id!=='cd'||hasSkill()||R.weps.some(w=>w.k==='laser'))&&(R.plv[p.id]?true:nPass<passSlots())).map(p=>({p}))];
   const n=3+(R.extraCard?1:0),out=[...ev.slice(0,n),...shuffle(opts)].slice(0,n);
   // the opening pick and the first level-up always offer a weapon, a new one when a slot is free
   if((R.pickN||0)<=2){const nw=opts.filter(o=>o.w&&!R.weps.some(w=>w.k===o.w)),aw=nw.length?nw:opts.filter(o=>o.w);
@@ -2508,8 +2545,8 @@ function cardHTML(c,i){
   const B=(col,ic,tag,name,desc,extra='',f='')=>`<button class="perk" style="--rc:${col}" data-a="perk" data-k="${i}">${icon(ic,col)}<span><em class="rar">${tag}</em>${name}<small>${hl(desc)}</small>${extra}${f}</span></button>`;
   if(c.evo){const e=EVO2[c.evo].a;return B('#ffb020',c.evo,'★ Evolution',WNAME[c.evo]+' → '+e.name,e.d,'',fl('e:'+c.evo)).replace('class="perk"','class="perk evo"')}
   if(c.w){const cur=R.weps.find(x=>x.k===c.w),wd=weaponDef(c.w),lv=cur?cur.lv:0,pp=PASS.find(x=>x.id===EVOW[c.w]);
-    if(cur&&lv>=WMAXLV)return B('#ffb020',c.w,'Overcharge '+(lv-WMAXLV+1)+'/'+(OVLV-WMAXLV),wd.name,`Damage ×${(1+.2*(lv-1)).toFixed(1)} → ×${(1+.2*lv).toFixed(1)}`,'<small class="combo">Only evolved weapons can overcharge</small>');
-    return B(wd.col,c.w,(cur?'Weapon ':'New weapon ')+pips(lv+1),wd.name,cur?`Damage ×${(1+.2*(lv-1)).toFixed(1)} → ×${(1+.2*lv).toFixed(1)}`:wd.d,`<small class="combo">Evolves with ${pp.n}</small>`,cur?'':fl('w:'+c.w))}
+    const ev0=R.wevo[c.w];if(cur&&lv>=WMAXLV)return B('#ffb020',c.w,'Overcharge Lv '+(lv+1),wd.name,`Damage ×${wPowL(lv,ev0).toFixed(2)} → ×${wPowL(lv+1,ev0).toFixed(2)}`,'');
+    return B(wd.col,c.w,(cur?'Weapon ':'New weapon ')+pips(lv+1),wd.name,cur?`Damage ×${wPowL(lv,ev0).toFixed(2)} → ×${wPowL(lv+1,ev0).toFixed(2)}`:wd.d,`<small class="combo">Evolves with ${pp.n}</small>`,cur?'':fl('w:'+c.w))}
   if(c.p){const lv=R.plv[c.p.id]||0,ev=c.p.evo;return B(c.p.col,c.p.ic,(lv?'Passive ':'New passive ')+pips(lv+1),c.p.n,lv?(()=>{const A=c.p.v(lv+1),B=c.p.v(lv).match(/\d+(\.\d+)?/g)||[];let j=0,done=0;return A.replace(/\d+(\.\d+)?/g,s=>{const b=B[j++];if(!done&&b!=null&&b!==s){done=1;return s+'\u0001'+b}return s}).replace(/\u0001([\d.]+)(%?)/,(m,b,u)=>u+' (was '+b+u+')')})():c.p.v(1),ev&&wUnlocked(ev)?`<small class="combo">Evolves the ${WNAME[ev]}</small>`:'',lv?'':fl('p:'+c.p.id))}
   if(c.fu){const k=(R.fu&&R.fu[c.fu.id])||0;return B(c.fu.col,c.fu.ic,'Field upgrade'+(k?' · owned ×'+k:''),c.fu.n,c.fu.d+'. No stack limit','')}
   return '';
@@ -2562,7 +2599,7 @@ function buffState(){const L=[],s=R.stillT||0;
   if(rel('berserk'))L.push({id:'zerk',ic:'fire',c:'#ff5a5f',p:Math.min(1,R.n/(capN()*.4)),on:R.n<capN()*.4,msg:'Berserk!'});
   if(R.mods.still)L.push({id:'skin',ic:'shield',c:'#9cc0ff',p:Math.min(1,s/1),on:s>1,msg:null});
   return L}
-function campIncome(){R.campInt=0;if(R.gear.bond)R.campInt+=Math.min(50,Math.floor(wallet()*.1));if(R.invest){R.campInt+=R.invest;R.invest=0}R.coins+=R.campInt}
+function campIncome(){R.campInt=0;if(R.gear.bond)R.campInt+=Math.floor(soft(wallet()*.1,50));if(R.invest){R.campInt+=R.invest;R.invest=0}R.coins+=R.campInt}
 const ARMORY=[
   {id:'a_dmg',n:'Hollow Points',ic:'dmg',c:60,d:'+6% damage',f:()=>R.mods.dmg*=1.06},
   {id:'a_rate',n:'Oiled Bolts',ic:'rate',c:60,d:'+5% fire rate',f:()=>R.mods.rate*=1.05},
@@ -2594,7 +2631,7 @@ function synCount(){const c={};for(const a in SYNT)c[a]=0;const add=(k,v)=>{for(
   for(const id in (R.arm||{}))add('a:'+id,Math.floor(R.arm[id]/2));
   add('c:'+R.cmd,1);return c}
 const synN=a=>{const now=performance.now();if(!R.synC||now-(R.synT||0)>400){R.synC=synCount();R.synT=now}return R.synC[a]||0};
-const synTier=a=>{const n=synN(a);return n>=7?3:n>=5?2:n>=3?1:0};
+const synTier=a=>{const n=synN(a);return n>=7?3+(n-7)/2:n>=5?2:n>=3?1:0};
 const armTotal=()=>Object.values(R.arm||{}).reduce((a,b)=>a+b,0);
 // relic strength (skill tree), recent-event counters, and the effects themselves
 const rs=()=>1+.1*T('spec')+.01*dimL(T('inf_doc'));
@@ -2610,27 +2647,27 @@ function synDmg(){let m=1;const s=holdT(),hold=s>1,post=(R.stillT||0)<2,k=rs();
   if(hold)m*=1+.1*synTier('fort');
   m*=1+.004*R.n*synTier('horde');
   m*=1+.015*Math.max(0,capN()-R.n)*synTier('last');
-  if(rel('bastion')&&hold)m*=1+.07*k*Math.min(10,s);
-  if(rel('slip')&&post)m*=1+.1*k*Math.min(8,recent(R.swTs,10));
+  if(rel('bastion')&&hold)m*=1+.07*k*soft(s,10);
+  if(rel('slip')&&post)m*=1+.1*k*soft(recent(R.swTs,10),8);
   if(rel('numbers'))m*=1+.005*k*R.n;
   if(rel('martyr'))m*=1+.015*k*(R.lostStage||0);
   if(rel('profiteer'))m*=1+.02*k*armTotal();
   if(rel('trophy'))m*=1+.03*k*(R.bossKills||0);
   return m}
 const inFlood=l=>R.sector.flood&&R.fl&&(R.fl.lane===l||(R.fl.two&&R.fl.next===l));
-function synRate(){let m=1;if(R.sector&&R.sector.flood&&inFlood(laneOf(R.x)))m*=.65;const cut=v=>1-v*(1-.25*T('discip'));if(rel('shatter'))m*=cut(.12);if(rel('static'))m*=cut(.1);if(rel('citadel'))m*=cut(.15);if((R.stillT||0)<2)m*=1+.12*synTier('blitz');if(rel('afterb'))m*=1+.08*rs()*(R.abSt||0);return m}
-function synLoss(){let m=1;const s=holdT(),hold=s>1;if(hold)m*=1-.1*synTier('fort');if(rel('sandbag')&&hold)m*=Math.max(.5,1-.04*rs()*s);if(rel('secondw')&&R.n<capN()*.4)m*=Math.max(.25,1-.5*rs());return m}
+function synRate(){let m=1;if(R.sector&&R.sector.flood&&inFlood(laneOf(R.x)))m*=.65;const cut=v=>1-v*(1-.25*T('discip'));if(rel('shatter'))m*=cut(.12);if(rel('static'))m*=cut(.1);if(rel('citadel'))m*=cut(.15);if((R.stillT||0)<2)m*=1+.12*synTier('blitz');if(rel('afterb'))m*=1+.08*rs()*soft(R.abSt||0,5);return m}
+function synLoss(){let m=1;const s=holdT(),hold=s>1;if(hold)m*=1-.1*synTier('fort');if(rel('sandbag')&&hold)m/=1+.04*rs()*s;if(rel('secondw')&&R.n<capN()*.4)m*=Math.max(.25,1-.5*rs());return m}
 function synTarget(o){let m=1;const burn=!!o.burn,chill=o.chill>0,big=o.k==='boss'||o.el||o.zt==='brute'||o.zt==='giant'||o.zt==='jugg',k=rs();
   if(burn){m*=1+.08*synTier('fire');if(rel('cinder'))m*=1+.25*k}
   if(chill){m*=1+.1*synTier('frost');if(rel('permafrost'))m*=1+.02*k*(R.chillN||0)}
   if(burn&&chill&&rel('thermal'))m*=1+k;
-  if(big){m*=1+.12*synTier('hunt');if(rel('apex'))m*=1+.04*k*Math.min(15,R.bigK||0)}
+  if(big){m*=1+.12*synTier('hunt');if(rel('apex'))m*=1+.04*k*soft(R.bigK||0,15)}
   const cut=v=>1-v*(1-.25*T('discip'));
   if(!burn&&rel('cinder'))m*=cut(.15);if(!chill&&rel('permafrost'))m*=cut(.15);if(!burn&&!chill&&rel('thermal'))m*=cut(.2);
   if(o.k==='boss'&&rel('payload'))m*=cut(.15);if(!big&&rel('apex'))m*=cut(.15);
   return m}
 const synBurn=()=>(1+.25*synTier('fire'))*(rel('wildfire')?1+.03*rs()*(R.burnN||0):1);
-const synBoom=()=>(1+.15*synTier('boom'))*(rel('chainrx')?1+.1*rs()*Math.min(10,recent(R.boomTs,3)):1);
+const synBoom=()=>(1+.15*synTier('boom'))*(rel('chainrx')?1+.1*rs()*soft(recent(R.boomTs,3),10):1);
 const synBoomR=()=>(1+.08*synTier('boom'))*(rel('payload')?1.25:1);
 const synArc=()=>(1+.2*synTier('storm'))*(rel('overcharge')?1+.5*rs():1);
 const synCoin=()=>(1+.15*synTier('gold'))*(rel('midas')?1+.25*rs():1);
@@ -2723,8 +2760,8 @@ const GEAR=[
   {id:'sling',n:'Grenade Sling',d:'Every 7s: grenade on the thickest crowd',ic:'rockets',c:230},
   {id:'napalm',n:'Napalm Canisters',d:'Burns last 2s longer',ic:'fire',c:170},
   {id:'coolant',n:'Coolant Lines',d:'+10% of hits chill',ic:'moon',c:170,f:()=>R.mods.chillP=(R.mods.chillP||0)+.1},
-  {id:'bond',n:'Savings Bond',d:'Each camp: 10% interest on coins held (max 50)',ic:'receipt',c:150},
-  {id:'gilded',n:'Gilded Rounds',d:'+1% damage per 15 coins held (max +40%)',ic:'coins',c:200},
+  {id:'bond',n:'Savings Bond',d:'Each camp: 10% interest on coins held',ic:'receipt',c:150},
+  {id:'gilded',n:'Gilded Rounds',d:'+1% damage per 15 coins held',ic:'coins',c:200},
   {id:'payroll',n:'Payroll',d:'Every 100 coins you spend: +3 squad limit and refill',ic:'bag',c:180},
   {id:'bounty',n:'Bounty Board',d:'Brutes, giants, bomb suits and elites pay +4 coins',ic:'trophy',c:150},
   {id:'insure',n:'Insurance Policy',d:'+2 coins per soldier lost',ic:'umbrella',c:140},
@@ -2743,7 +2780,7 @@ SUPPLIES=[
   {id:'relic',n:'Relic Cache',d:'Choose a boss relic',ic:'relic',c:170,ok:()=>RELICS.some(x=>!R.relics.includes(x.id)),no:'No relics left',f:()=>{R.shopRet=1;relicScreen();return 1}}
 ];
 const restockCost=()=>Math.round(30*(R.gear.haggler?.8:1)*shopMul()*(1-.2*T('rsdeal')));
-const shopMul=()=>(R.cl!=null?1+.05*R.cl:1+.2*Math.max(0,R.sectorIdx-1))*(1-.06*T('haggle'))*(R.cmd==='quarter'?1-.03*Math.min(10,R.crank||0):1);
+const shopMul=()=>(R.cl!=null?1+.05*R.cl:1+.2*Math.max(0,R.sectorIdx-1))*(1-.06*T('haggle'))*(R.cmd==='quarter'?1/(1+.03*(R.crank||0)):1);
 const shopKey=()=>R.cl!=null?'c'+R.cl+(state==='fork'?'f':'s'):R.sectorIdx+(state==='fork'?'f':'s');
 const recruitN=()=>Math.max(4,Math.round(capN()*.2)), recruitCost=n=>{if(n==null){const r=Math.min(recruitN(),capN()-R.n);n=r>0?r:5}return Math.round((R.hm&&R.hm.ration?1.5:1)*n*3*Math.pow(1.12,R.recruits||0)*shopMul()*(rel('blood')?2:1)*(rel('martyr')?2:1))};
 const price=it=>Math.round((rel('midas')?1.2:1)*.7*(R.gear.haggler?.8:1)*it.c*shopMul()*(1+.2*((R.shop&&R.shop.n)||0))*(R.cmd==='tycoon'?1.5:1));
@@ -2871,6 +2908,7 @@ panel.addEventListener('click',e=>{
   else if(a==='shopfork'){shopScreen()}
   else if(a==='resume')resume();
   else if(a==='rstats')statsScreen();
+  else if(a==='ptab'){R.pTab=k;showPause()}
   else if(a==='pauseback')showPause();
   else if(a==='retreat')gameOver(true);
 });
