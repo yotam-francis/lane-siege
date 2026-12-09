@@ -275,7 +275,7 @@ const ZT={
   jugg:{n:'Bomb Suit',hp:7,sp:15,pow:4,coin:5,s:1.55,armor:.4,nokb:1,plate:1,skin:'#7f9a62',cloth:'#454b55',d:'Someone welded a bomb suit shut around it. Nothing knocks it back, and pellets and bullets lose most of their bite on the plating.',tip:'Knockback does nothing here. Lasers, saws, fire and explosions cut straight through.'},
   frost:{n:'Frostbitten',hp:2.2,sp:12,pow:1,coin:2,s:1.05,skin:'#5f93ab',cloth:'#2f4656',d:'Sat frozen in a ditch for weeks, then got up. Slow and very stubborn.',tip:'Fire rate beats raw damage against these.'}
 };
-const ELITE={shield:{n:'Shielded',c:'#5fa8ff'},split:{n:'Splitter',c:'#c6f24e'},fast:{n:'Swift',c:'#ff8a2a'}};
+const ELITE={shield:{n:'Shielded',c:'#5fa8ff'},split:{n:'Splitter',c:'#c6f24e'},fast:{n:'Swift',c:'#ff8a2a'},rally:{n:'Rallying',c:'#ffd98a'}};
 
 // ---------- bosses ----------
 const BOSS={
@@ -289,9 +289,9 @@ const BOSS={
   wraith:{n:'Wraith',hp:.85,col:'#2a3040',skin:'#9aa8b0',atk:['spit','slam','summon'],ghost:1,sum:'stalker',d:'Fades from sight between attacks.',tip:'The weak point always glows. Aim there.'},
   glacier:{n:'Glacier',hp:1.1,col:'#4a6a80',skin:'#9cc9d9',atk:['freeze','slam','spit'],sum:'frost',feat:'ice',d:'Freezes the lane you stand in.',tip:'Iced lanes make you slide. Leave them early.'}
 };
-const SIGOF={abom:'wave',brood:'eggs',det:'chain',jugg:'ram',hoard:'toll',bull:'stampede',wraith:'haunt',glacier:'avalanche',earl:'bales',mort:'parcel',pack:'howl',choir:'hymn',sal:'plant',fuse:'kamikaze',dozer:'bulldoze',wirey:'web',fred:'pallets',rat:'plague',clown:'juggle',hoof:'trample',lamp:'snuff',bride:'bouquet',plow:'snowbank',winter:'blizzard'};
-const EXM={abom:'stampede',brood:'plague',det:'plant',jugg:'pallets',hoard:'juggle',bull:'howl',wraith:'snuff',glacier:'snowbank',earl:'kamikaze',mort:'haunt',pack:'stampede',choir:'haunt',sal:'chain',fuse:'parcel',dozer:'web',wirey:'bulldoze',fred:'bales',rat:'eggs',clown:'kamikaze',hoof:'wave',lamp:'bouquet',bride:'snuff',plow:'avalanche',winter:'wave'};
-const ATK={wave:'Crushing Wave',eggs:'Egg Clutch',chain:'Chain Reaction',ram:'Battering Ram',toll:'Toll Booth',stampede:'Stampede',haunt:'Haunting',avalanche:'Avalanche',bales:'Hay Bales',parcel:'Special Delivery',howl:'Pack Howl',hymn:'Hymn of the Dead',plant:'Minefield',kamikaze:'Short Fuse',bulldoze:'Bulldoze',web:'Barbed Web',pallets:'Pallet Drop',plague:'Plague Tide',juggle:'Juggling Act',trample:'Trample',snuff:'Snuff the Light',bouquet:'Bouquet Toss',snowbank:'Snowbank',blizzard:'Blizzard',slam:'Lane slam',spit:'Acid spit',summon:'Summon',mines:'Mine toss',lunge:'Charge',freeze:'Freeze lane',walls:'Throws walls',rushL:'Calls a stampede',scream:'War cry',teleport:'Blinks between lanes',barrage:'Barrage',wire:'Strings wire',heal:'Feeds to heal',darken:'Snuffs the light'};
+const SIGOF={kraken:'undertow',abom:'wave',brood:'eggs',det:'chain',jugg:'ram',hoard:'toll',bull:'stampede',wraith:'haunt',glacier:'avalanche',earl:'bales',mort:'parcel',pack:'howl',choir:'hymn',sal:'plant',fuse:'kamikaze',dozer:'bulldoze',wirey:'web',fred:'pallets',rat:'plague',clown:'juggle',hoof:'trample',lamp:'snuff',bride:'bouquet',plow:'snowbank',winter:'blizzard'};
+const EXM={kraken:'wave',abom:'stampede',brood:'plague',det:'plant',jugg:'pallets',hoard:'juggle',bull:'howl',wraith:'snuff',glacier:'snowbank',earl:'kamikaze',mort:'haunt',pack:'stampede',choir:'haunt',sal:'chain',fuse:'parcel',dozer:'web',wirey:'bulldoze',fred:'bales',rat:'eggs',clown:'kamikaze',hoof:'wave',lamp:'bouquet',bride:'snuff',plow:'avalanche',winter:'wave'};
+const ATK={undertow:'Undertow',wave:'Crushing Wave',eggs:'Egg Clutch',chain:'Chain Reaction',ram:'Battering Ram',toll:'Toll Booth',stampede:'Stampede',haunt:'Haunting',avalanche:'Avalanche',bales:'Hay Bales',parcel:'Special Delivery',howl:'Pack Howl',hymn:'Hymn of the Dead',plant:'Minefield',kamikaze:'Short Fuse',bulldoze:'Bulldoze',web:'Barbed Web',pallets:'Pallet Drop',plague:'Plague Tide',juggle:'Juggling Act',trample:'Trample',snuff:'Snuff the Light',bouquet:'Bouquet Toss',snowbank:'Snowbank',blizzard:'Blizzard',slam:'Lane slam',spit:'Acid spit',summon:'Summon',mines:'Mine toss',lunge:'Charge',freeze:'Freeze lane',walls:'Throws walls',rushL:'Calls a stampede',scream:'War cry',teleport:'Blinks between lanes',barrage:'Barrage',wire:'Strings wire',heal:'Feeds to heal',darken:'Snuffs the light'};
 Object.assign(BOSS,{
   earl:{n:'Big Earl',reg:'outskirts',sc:.8,hp:1,col:'#4a6a9a',skin:'#8fbf6a',atk:['slam','summon'],sum:'walker',feat:'hat',d:'Farmed the same field for forty years. Still out there working it.',tip:'He telegraphs every slam. Step aside and keep shooting.'},
   mort:{n:'Mailman Mort',reg:'outskirts',sc:.8,hp:1,col:'#3a5a8a',skin:'#9fc07a',atk:['walls','spit','summon'],sum:'runner',feat:'bag',d:'Hurls sacks of undelivered mail into your path. Neither rain nor death stopped him.',tip:'Shoot the mail walls down early or change lanes.'},
@@ -559,7 +559,7 @@ function killFx(o,big){const f=save.cos.fx||'gore',n1=big?14:6,n2=big?8:3;
   const c=FXC[f]||FXC.ash;burst(o.x,o.y,c[0],n1,big?170:120);burst(o.x,o.y,c[1],n2,90)}
 const cosOpen=(cat,id)=>{const it=COS[cat].items[id];if(it.boss)return !!(save.codex.b[it.boss]&&save.codex.b[it.boss].k>0);return it.m?!!save.cosOwn[cat+':'+id]:it.req?it.req():true};
 let CAMO=null,DECO='none';
-const TROPHY={abom:['fx','bile','Abomination Bile',FXC.bile],brood:['trail','brood','Brood Violet',['#c07ae0']],det:['deco','fuse','Lit Fuse',['#ff8a2a']],jugg:['uni','juggplate','Juggernaut Plate',['#5a6470','#353c45'],['#2a3038','#8a949e']],
+const TROPHY={kraken:['trail','kraken','Kraken Ink',['#2e4a5c']],abom:['fx','bile','Abomination Bile',FXC.bile],brood:['trail','brood','Brood Violet',['#c07ae0']],det:['deco','fuse','Lit Fuse',['#ff8a2a']],jugg:['uni','juggplate','Juggernaut Plate',['#5a6470','#353c45'],['#2a3038','#8a949e']],
   hoard:['helm','hoardgold','Hoarder\'s Gold',['#e0b84a']],bull:['deco','bullh','Bull Horns',['#5a3a2a']],wraith:['fx','wisp','Wraith Wisps',FXC.wisp],glacier:['trail','glacier','Glacier Blue',['#bfefff']],
   earl:['deco','straw','Straw Hat',['#e0c070']],mort:['uni','postal','Postal Blue',['#3a5a8a','#26406a']],pack:['fx','fur','Pack Fur',FXC.fur],choir:['deco','candle','Choir Candle',['#ffe27a']],
   sal:['trail','sal','Sapper Orange',['#ff8a2a']],fuse:['fx','spark','Short Fuse Sparks',FXC.spark],dozer:['helm','dozer','Dozer Yellow',['#f0c020']],wirey:['deco','wire','Barbed Band',['#9a9aa8']],
@@ -657,8 +657,8 @@ const ACHV=[
   {id:'run5k',n:'Distance Runner',d:'Reach 5,000 m in Endless',fl:'Our boots are held together by tape and spite.',cmd:'pilot',m:4,t:()=>(save.best||0)>=5000},
   {id:'frosty',n:'Cold Feet',d:'Liberate Frostbite',fl:'Somebody find the guy who said it would warm up.',cmd:'glacia',m:3,t:()=>liberated(7)},
   {id:'heat8',n:'Inferno',d:'Win the campaign at Heat 8',fl:'Half the squad has stopped sweating. That is either good or very bad.',m:8,t:()=>(save.hwin==null?-1:save.hwin)>=8},
-  {id:'heat11',n:'Beyond the Pale',d:'Win the campaign at Heat 9',fl:'There is no Heat 10. We asked.',m:12,t:()=>(save.hwin==null?-1:save.hwin)>=9},
-  {id:'trophies',n:'Trophy Hunter',d:'Defeat all 24 bosses at least once',fl:'The trophy room needs a second trophy room.',m:6,t:()=>Object.keys(BOSS).every(b=>save.codex.b[b]&&save.codex.b[b].k>0)},
+  {id:'heat11',n:'Beyond the Pale',d:'Win the campaign at Heat 9',fl:'Heat 10 and 11 exist. Nobody asked them to.',m:12,t:()=>(save.hwin==null?-1:save.hwin)>=9},
+  {id:'trophies',n:'Trophy Hunter',d:'Defeat every boss at least once, the Kraken included',fl:'The trophy room needs a second trophy room.',m:6,t:()=>Object.keys(BOSS).every(b=>save.codex.b[b]&&save.codex.b[b].k>0)},
   {id:'fullkit',n:'Fully Loaded',d:'Fill every weapon and passive slot in one run',fl:'There is no more room in the bag. There is no more bag.',m:3,t:()=>R&&R.live&&R.weps.length>=wepSlots()&&Object.keys(R.plv).length>=passSlots()},
   {id:'overch',n:'Overcharged',d:'Overcharge a weapon to level 10',fl:'It hums. It should not hum.',m:4,t:()=>R&&R.weps.some(w=>w.lv>=10)},
   {id:'legend',n:'Legendary',d:'Take a legendary relic',fl:'It was in a shoebox under the boss. Classic.',m:3,t:()=>R&&R.relics.some(id=>LEGEND.find(x=>x.id===id))},
@@ -1192,7 +1192,7 @@ const PATTERNS={
   bait(){const c=ri(3);LANES.forEach((cx,i)=>{if(i===c){spawnGate(cx,goodVal()+4);spawnZombies(cx,5,-40)}else spawnGate(cx,badVal())})}
 };
 function spawnBoss(){R.bhT=null;R.bdF=R.dist;
-  R.bossIdx++;const id=R.cl!=null?CLV[R.cl].boss:R.sector.boss,def=BOSS[id],hp=(R.cl!=null?1100*Math.pow(1.17,R.cl)*Math.pow(1.08,Math.max(0,R.cl-11)):1500*Math.pow(2.1,R.bossIdx-1))*(R.cl!=null&&CLV[R.cl].s===2?1.35:1)*(1+.2*(R.heat||0))*(R.bease||1)*distMul()*def.hp*1.07*R.mods.bossHp*(R.elite?1.25:1)*(R.dd?2:1);
+  R.bossIdx++;const id=R.cl!=null?CLV[R.cl].boss:(R.bossIdx>3&&MINI[R.regId]&&Math.random()<.5?pick(MINI[R.regId]):R.sector.boss),def=BOSS[id],hp=(R.cl!=null?1100*Math.pow(1.17,R.cl)*Math.pow(1.08,Math.max(0,R.cl-11)):1500*Math.pow(2.1,R.bossIdx-1))*(R.cl!=null&&CLV[R.cl].s===2?1.35:1)*(1+.2*(R.heat||0))*(R.bease||1)*distMul()*def.hp*1.07*R.mods.bossHp*(R.elite?1.25:1)*(R.dd?2:1)*(R.wanted?1.3:1);
   R.boss={k:'boss',id,def,x:W/2,tx:W/2,y:-70,w:200*(def.sc||1),h:80*(def.sc||1),hp,max:hp,phase:0,atkT:2.2,moveT:3,enr:45,wp:{dx:0,t:3},lunge:null,seed:0,atkFlash:0,dd:R.dd,brk:0,brkN:0,stun:0,rec:0,deck:[],last:null,remix:(R.heat||0)>=5};R.dd=0;
   R.objs.push(R.boss);R.bossT0=R.t;sx('boss',{wet:.5,v:.6});shake(4);
   const c=save.codex.b;if(!c[id]){c[id]={k:0}}
@@ -1250,7 +1250,8 @@ function brkAdd(o,v){if(!o||!o.land||o.stun>0||o.inv>0||o.hp<=0)return;o.brk+=v;
 function sigAttack(o,a,dm){const def=o.def,yl=o.y+o.h/2,my=laneOf(R.x),others=[0,1,2].filter(l=>l!==my);o.rec=1.6;const p0=o.phase;if(o.remix)o.phase=Math.min(2,o.phase+1);try{sigBody(o,a,dm,def,yl,my,others)}finally{o.phase=p0}}
 function sigBody(o,a,dm,def,yl,my,others){
   const slam=(l,t)=>R.hz.push({k:'slam',lane:l,t,max:t,dmg:dm});
-  if(a==='wave'){const safe=ri(3);[0,1,2].filter(l=>l!==safe).forEach(l=>slam(l,1.4))}
+  if(a==='undertow'){if(R.fl){R.fl.lane=my;R.fl.t=Math.max(R.fl.t||0,4)}others.forEach(l=>slam(l,1.6));for(let i=0;i<3+o.phase;i++)spawnZ('crawler',my*LW+LW/2+rand(-30,30),yl+rand(0,60),false)}
+  else if(a==='wave'){const safe=ri(3);[0,1,2].filter(l=>l!==safe).forEach(l=>slam(l,1.4))}
   else if(a==='eggs'){for(let i=0;i<3+o.phase;i++){const x=rand(30,W-30),hp=6*hsc();const y=yl+rand(10,120);R.objs.push({k:'egg',x,y,w:18,h:22,hp,max:hp,hatch:clamp((sqY()-190-y)/Math.max(R.speed,1),.9,3.2)})}}
   else if(a==='chain'){const y=Hl*.28,gap=ri(3);for(let l=0;l<3;l++)if(l!==gap||o.phase>=2)for(let j=0;j<2;j++)spawnMine(LANES[l]+(j?22:-22),y)}
   else if(a==='ram'){o.ramN=2;o.lunge={st:'tele',t:.9,y0:o.y,hit:0};o.x=o.tx=LANES[my]}
@@ -1319,7 +1320,7 @@ function updateHazards(dt,sy,cr){
 // ---------- combat ----------
 // knockback staggers but fades under sustained fire, so a zombie always keeps creeping in
 function kbPush(o,a){if(o.def.nokb)return;o.kbN=(o.kbN||0)*Math.exp(-(R.t-(o.kbT||R.t))*.5);o.kbT=R.t;o.y-=a/(1+o.kbN);o.kbN+=1}
-function damage(o,dmg,pen,quiet){
+function damage(o,dmg,pen,quiet){if(o.k==='enemy'&&o.el!=='rally'&&R.rallies&&R.rallies.length){for(const r of R.rallies)if(!r.dead&&Math.abs(r.x-o.x)<110&&Math.abs(r.y-o.y)<110){dmg*=.7;break}}
   if(o.dead||o.nohit)return;
   if(o.k==='boss'&&o.inv>0){if(thr('binv',140)){burst(o.x+rand(-30,30),o.y+rand(-10,20),'#cfe4ff',3,90);sx('blip',{v:.3,rate:1.6})}return}
   if(o.el==='shield')dmg*=.5;
@@ -1341,7 +1342,7 @@ function damage(o,dmg,pen,quiet){
   if(o.max>20)o.dacc=(o.dacc||0)+dmg;
   if(o.hp>0){if(!quiet)SFX.hit(o.x);return}
   o.dead=true;
-  if(o.k==='enemy'){
+  if(o.k==='enemy'){if(o.el==='rally'){for(const z of R.objs)if(z.k==='enemy'&&!z.dead&&Math.hypot(z.x-o.x,z.y-o.y)<130)kbPush(z,4);float(o.x,o.y-20,'RALLY BROKEN','#ffd98a');shake(3)}
     const big=o.zt==='brute'||o.zt==='jugg'||o.zt==='giant'||o.el;addKill(o);killFx(o,big);deathAnim(o);
     SFX.death(o);if(big){hitstop(.05);shake(4)}
     if(o.def.burst)explode(o.x,o.y,55,6*hsc(),true);
@@ -1360,7 +1361,7 @@ function damage(o,dmg,pen,quiet){
   else if(o.k==='wall'){SFX.wall();shake(5);for(let i=-2;i<=2;i++)burst(o.x+i*22,o.y,C.stone,4,130,3.4)}
   else if(o.k==='boss'){
     const c=Math.round(12*bTier()*R.secCoin*(1+.25*T('bounty'))*(o.def.coin||1)*(o.dd?3:1)*(R.contract?3:1));R.contract=0;if(R.gear.drums)R.mods.rate*=1.12;R.coins+=c;float(W/2,o.y,'+'+c+' coins',C.gold);
-    if(R.n<=5)R.flags.odds=1;R.bossKills++;R.rerolls++;cmdRankUp();float(W/2,o.y+30,'+1 reroll','#8fd18a');stat('boss');if(R.weps.length)R.flags.swboss=1;if(R.elite)R.flags.elite=1;
+    if(R.n<=5)R.flags.odds=1;R.bossKills++;R.rerolls++;if(R.wanted){R.wanted=0;R.coins+=120;R.rerolls++;float(W/2,o.y+56,'Bounty: +120 coins, +1 reroll','#ffd76a')}cmdRankUp();float(W/2,o.y+30,'+1 reroll','#8fd18a');stat('boss');if(R.weps.length)R.flags.swboss=1;if(R.elite)R.flags.elite=1;
     const cb=save.codex.b[o.id]||(save.codex.b[o.id]={k:0});cb.k++;if(cb.k===1&&TROPHY[o.id]){const tr=TROPHY[o.id];setTimeout(()=>note('Boss trophy: '+tr[2],'New '+COS[tr[0]].t.toLowerCase()+' in Style',iconImg('crown','#ffd23d'),'#ffd23d'),1600)}if(cb.k===3)save.medals++;if(cb.k===1||cb.k===3)note(cb.k===3?'Boss mastered · +1 medal':'Codex updated',o.def.n,portImg('b'+o.id),'#c9d6c4');
     R.hz=[];R.ice=[0,0,0];
     R.boss=null;R.nextBoss=R.t+50;SFX.bossDie();hitstop(.3);shake(16);R.kslow=1.1;vib([40,60,80]);stinger([0,4,7,12],.11,.07);R.fx.push({x:W/2,y:o.y,r:W,l:.25,flash:1});R.fx.push({ring:1,x:o.x,y:o.y,r:300,l:.7,c:'#ffd23d'});for(let i=0;i<24;i++)R.parts&&R.parts.push({x:o.x+rand(-40,40),y:o.y,vx:rand(-160,160),vy:rand(-320,-120),l:rand(.8,1.3),c:C.gold,s:3.5,g:1});for(let i=-3;i<=3;i++)burst(o.x+i*35,o.y,i%2?C.zskinD:'#5a2b2b',10,220,3.5);
@@ -1457,6 +1458,7 @@ function update(dt){
   if(keys.ArrowLeft||keys.a)R.tx-=280*dt;if(keys.ArrowRight||keys.d)R.tx+=280*dt;
   const cr=crowdR(R.n);R.tx=clamp(R.tx,cr,W-cr);
   const slide=R.sector.ice||R.ice[laneOf(R.x)]>0;R.x+=(R.tx-R.x)*Math.min(1,dt*(slide?2.6:14)*(R.gear.boots?1.4:1));
+  R.rallies=R.objs.filter(z=>z.el==='rally'&&!z.dead);if(R.rallies.length&&!R.rallyTip){R.rallyTip=1;toast('Rallying zombie: its pack shrugs off hits. Kill it first','#ffd98a')}
   if((R.cntT=(R.cntT||0)-dt)<=0){R.cntT=.25;let b=0,c=0;for(const z of R.objs)if(z.k==='enemy'&&!z.dead&&z.y>-10){if(z.burn)b++;if(z.chill>0)c++}R.burnN=b;R.chillN=c}
   if(R.sector.flood){R.fl=R.fl||{lane:ri(3),t:9,warn:0};const F=R.fl;F.t-=dt;
     if(F.next==null&&F.t<2.5){F.next=pick([0,1,2].filter(l=>l!==F.lane));if(thr('tide',500))noise(.8,.05,500,{type:'lowpass'})}
@@ -2648,7 +2650,7 @@ function cardHTML(c,i){
   if(c.w){const cur=R.weps.find(x=>x.k===c.w),wd=weaponDef(c.w),lv=cur?cur.lv:0,pp=PASS.find(x=>x.id===EVOW[c.w]);
     if(cur&&lv>=WMAXLV)return B('#ffb020',c.w,'Overcharge '+(lv-WMAXLV+1)+'/'+(OVLV-WMAXLV),wd.name,`Damage ×${(1+.2*(lv-1)).toFixed(1)} → ×${(1+.2*lv).toFixed(1)}`,'<small class="combo">Only evolved weapons can overcharge</small>');
     return B(wd.col,c.w,(cur?'Weapon ':'New weapon ')+pips(lv+1),wd.name,cur?`Damage ×${(1+.2*(lv-1)).toFixed(1)} → ×${(1+.2*lv).toFixed(1)}`:wd.d,`<small class="combo">Evolves with ${pp.n}</small>`,cur?'':fl('w:'+c.w))}
-  if(c.p){const lv=R.plv[c.p.id]||0,ev=c.p.evo;return B(c.p.col,c.p.ic,(lv?'Passive ':'New passive ')+pips(lv+1),c.p.n,lv?c.p.v(lv+1)+' (was '+((c.p.v(lv).match(/\d+/)||[''])[0])+')':c.p.v(1),ev&&wUnlocked(ev)?`<small class="combo">Evolves the ${WNAME[ev]}</small>`:'',lv?'':fl('p:'+c.p.id))}
+  if(c.p){const lv=R.plv[c.p.id]||0,ev=c.p.evo;return B(c.p.col,c.p.ic,(lv?'Passive ':'New passive ')+pips(lv+1),c.p.n,lv?(()=>{const A=c.p.v(lv+1),B=c.p.v(lv).match(/\d+(\.\d+)?/g)||[];let j=0,done=0;return A.replace(/\d+(\.\d+)?/g,s=>{const b=B[j++];if(!done&&b!=null&&b!==s){done=1;return s+' (was '+b+')'}return s})})():c.p.v(1),ev&&wUnlocked(ev)?`<small class="combo">Evolves the ${WNAME[ev]}</small>`:'',lv?'':fl('p:'+c.p.id))}
   if(c.fu){const k=(R.fu&&R.fu[c.fu.id])||0;return B(c.fu.col,c.fu.ic,'Field upgrade'+(k?' · owned ×'+k:''),c.fu.n,c.fu.d+'. Stacks with no limit','')}
   return '';
 }
@@ -2667,7 +2669,7 @@ function renderPerks(){
 function forkScreen(){
   state='fork';skillBtn.hidden=pauseBtn.hidden=true;
   if(!R.forkOpen)campIncome();
-  if(!R.forkOpen){R.drilled=0;R.evtRes=null;{const okE=EVENTS.filter(e=>e.id!==R.lastEvt&&e.c.filter(c=>!c.ok||c.ok()).length>=2);R.evt=Math.random()<.6&&(R.campN=(R.campN||0)+1)>1&&okE.length?pick(okE).id:null}if(R.evt)R.lastEvt=R.evt}
+  if(!R.forkOpen){R.drilled=0;R.evtRes=null;{const okE=EVENTS.filter(e=>e.id!==R.lastEvt&&e.c.filter(c=>!c.ok||c.ok()).length>=2);R.evt=(R.campN=(R.campN||0)+1)>1&&Math.random()<.6&&okE.length?pick(okE).id:null}if(R.evt)R.lastEvt=R.evt}
   if(R.cl!=null){if(!R.forkOpen){R.forkOpen=1;R.campDone=0;if(R.phoenixUsed)R.noRecruit=0;if(T('supnet')&&CLV[R.cl].s===2){const u=gainField(pick(FIELD).id);note('Supply Network',u.n+' · '+u.d,iconImg(u.ic,u.col),u.col)}}}
   else if(!R.forkOpen){let pool=sectorPool();if(pool.length<2)pool=[...new Set([...pool,...Object.keys(REG).filter(x=>x!=='outskirts'&&x!==R.regId&&save.codex.r[x])])];if(pool.length<2)pool=Object.keys(REG).filter(x=>x!=='outskirts'&&x!==R.regId);
     const [a,b]=shuffle(pool.slice());R.fork={a,b,elite:'b'};R.forkOpen=1;R.campDone=0}
@@ -2809,7 +2811,20 @@ const EVENTS=[
    {t:'Leave it be',s:()=>'Nothing happens',f:()=>'You salute and move on'}]},
  {id:'gate',ic:'flag',n:'Strange gate',d:'A gate standing alone in a field, flickering between blue and red.',c:[
    {t:'March through',s:()=>`Half the time +${Math.ceil(R.n*.25)} soldiers, otherwise −${Math.ceil(R.n*.15)}`,ok:()=>R.n>12,f:()=>{if(Math.random()<.5){const g=Math.ceil(R.n*.25);R.n+=g;return '+'+g+' soldiers'}const l=Math.ceil(R.n*.15);R.n-=l;return '−'+l+' soldiers'}},
-   {t:'Go around',s:()=>'Nothing happens',f:()=>'The long way round'}]}];
+   {t:'Go around',s:()=>'Nothing happens',f:()=>'The long way round'}]},
+ {id:'cache',ic:'chest',n:'Buried cache',d:'Fresh earth and a painted stake. Someone hid supplies here and never came back.',c:[
+   {t:'Dig it up',s:()=>'Lose 3 soldiers to the work, gain 2 field upgrades now',ok:()=>R.n>8,f:()=>{R.n-=3;const a=gainField(pick(FIELD).id),b=gainField(pick(FIELD).id);return a.n+' and '+b.n}},
+   {t:'Mark the map',s:()=>'Collect 60 coins at the next camp',ok:()=>!R.invest,f:()=>{R.invest=60;return 'Marked. 60 coins wait at the next camp'}},
+   {t:'Leave it',s:()=>'Nothing happens',f:()=>'Someone else\'s luck'}]},
+ {id:'kitchen',ic:'heart',n:'Field kitchen',d:'A cook with a working stove and opinions about your rations.',c:[
+   {t:'Feast',s:()=>'Spend 2 rerolls, squad refilled to the limit',ok:()=>(R.rerolls||0)>=2&&R.n<capN(),f:()=>{R.rerolls-=2;const g=capN()-R.n;R.n=capN();return '+'+g+' soldiers back on their feet'}},
+   {t:'Ration it',s:()=>'+4 squad limit for the rest of the run',f:()=>{R.capBonus+=4;return 'Squad limit +4'}}]},
+ {id:'wanted',ic:'goal',n:'Wanted poster',d:'A bounty on the next big one, signed by somebody who can still pay.',c:[
+   {t:'Take the job',s:()=>'The next boss has 30% more health. Kill it for +120 coins and +1 reroll',f:()=>{R.wanted=1;return 'Contract signed'}},
+   {t:'Tear it down',s:()=>'Nothing happens',f:()=>'Not your fight'}]},
+ {id:'marksman',ic:'sniper',n:'Rooftop marksman',d:'A sniper waves from a water tower. He has a spare rifle and no ammo left.',c:[
+   {t:'Buy his rifle',s:()=>'−50 coins, +1 level to your Hunting Rifle (or gain one)',ok:()=>wallet()>=50&&(R.weps.some(w=>w.k==='sniper'&&w.lv<capLv(w))||(!R.weps.some(w=>w.k==='sniper')&&R.weps.length<wepSlots()&&wUnlocked('sniper'))),f:()=>{pay(50);const w=R.weps.find(w=>w.k==='sniper');if(w){w.lv++;return 'Hunting Rifle is now level '+w.lv}R.weps.push({k:'sniper',lv:1,acc:0});return 'Hunting Rifle joins the squad'}},
+   {t:'Recruit him',s:()=>'+3 soldiers',f:()=>{R.n+=3;return 'One more sharp eye, and two of his friends'}}]}];
 function evtHTML(){const E=R.evt&&EVENTS.find(e=>e.id===R.evt);if(!E)return '';
   if(R.evtRes)return `<h3>${E.n}</h3><div class="row">${icon(E.ic||'flag','#ffd76a')}<div class="txt"><b>${R.evtRes}</b></div></div>`;
   return `<h3>${E.n}</h3><p class="sub" style="text-align:left">${E.d}</p><div class="rows">${E.c.map((c,i)=>{const no=c.ok&&!c.ok();return `<div class="row${no?' locked':''}">${icon(E.ic||'flag','#ffd76a')}<div class="txt"><b>${c.t}</b><span>${hl(c.s())}</span></div><button data-a="evt" data-k="${i}" ${no?'disabled':''}>${no?'Not now':'Choose'}</button></div>`}).join('')}</div>`}
