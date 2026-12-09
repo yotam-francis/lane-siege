@@ -355,7 +355,7 @@ const TREE={
     {id:'eng',n:'Sandbags',ic:'cap',max:3,d:l=>`Walls, wire and mines cost ${8*l}% fewer soldiers`},
     {id:'s_rally',n:'Rally',ic:'rally',max:1,cost:2,eq:1,d:()=>'Skill: +10 soldiers instantly (30s cooldown)'},
     {id:'legion',n:'Eternal Legion',ic:'crown',max:1,cost:3,cap:1,d:()=>'+12 squad limit and +6 starting soldiers'},
-    {id:'inf_squad',n:'Endless Ranks',ic:'squad',inf:1,d:l=>`+${Math.floor(dimL(l))} squad limit, +${Math.floor(dimL(l)/3)} starting soldiers${l>10?' (past level 10 each level adds less)':''}`}]},
+    {id:'inf_squad',n:'Endless Ranks',ic:'squad',inf:1,d:l=>`+${Math.floor(dimL(l))} squad limit${Math.floor(dimL(l)/3)?', +'+Math.floor(dimL(l)/3)+' starting soldiers':''}${l>10?' (past level 10 each level adds less)':''}`}]},
   fire:{n:'Firepower',col:'#ff8a5c',nodes:[
     {id:'rdmg',n:'Live Fire Drill',ic:'dmg',max:5,d:l=>`All weapons deal +${8*l}% damage`},
     {id:'rrate',n:'Trigger Discipline',ic:'rate',max:5,d:l=>`All weapons fire ${6*l}% faster`},
@@ -1198,7 +1198,7 @@ function spawnBoss(){R.bhT=null;R.bdF=R.dist;
   R.boss={k:'boss',id,def,x:W/2,tx:W/2,y:-70,w:200*(def.sc||1),h:80*(def.sc||1),hp,max:hp,phase:0,atkT:2.2,moveT:3,enr:45,wp:{dx:0,t:3},lunge:null,seed:0,atkFlash:0,dd:R.dd,brk:0,brkN:0,stun:0,rec:0,deck:[],last:null,remix:(R.heat||0)>=5};R.dd=0;
   R.objs.push(R.boss);R.bossT0=R.t;if(R.hm.champ&&def.sum&&ZT[def.sum])for(let i=0;i<2;i++)spawnZ(def.sum,W/2+(i?60:-60),-40,true);sx('boss',{wet:.5,v:.6});shake(4);
   const c=save.codex.b;if(!c[id]){c[id]={k:0}}
-  if(def.tip&&!(c[id].k>=2))note(def.n,def.tip,null,'#ffd98a')
+  if(def.tip&&!(c[id].k>=2))note(def.n,def.tip,iconImg('crown','#ffd98a'),'#ffd98a')
 }
 const bTier=()=>R.cl!=null?1+R.cl*.22:R.bossIdx;
 const sectorPool=()=>Object.keys(REG).filter(id=>id!=='outskirts'&&id!==R.regId&&regionOpen(id));
@@ -1637,8 +1637,8 @@ function update(dt){
   if(R.n>overN())R.n=overN();
   if(R.n>capN()){if(!R.flags.over){R.flags.over=1;toast('Over the limit! Extra soldiers fade back down',C.gold)}R.ovAcc=(R.ovAcc||0)+((R.n-capN())*.13+.6)*dt;while(R.ovAcc>=1&&R.n>capN()){R.n--;R.ovAcc--}}else R.ovAcc=0;
   if(R.n<=0){if(R.mods.wind){R.mods.wind=0;R.n=15;R.shield=2;toast('Second Wind!',C.gold);SFX.skill();shake(8)}else if(R.mods.phoenix){R.mods.phoenix=0;R.n=capN();R.phoenixUsed=1;R.noRecruit=0;R.shield=2;toast('Phoenix Feather!','#ffb020');SFX.skill();shake(8)}else if(state==='perk'){R.n=0;SFX.over();gameOver()}else if(state==='play'&&!R.dieT){R.n=0;SFX.over();shake(14);R.dieT=1.4;R.hurt=1;float(R.x,sqY()-50,'OVERRUN','#ff5a4a')}}
-  if(R.campT>0&&state==='play'&&(R.campT-=dt)<=0){R.campT=0;relicScreen();return}
-  if(R.winT>0&&state==='play'&&(R.winT-=dt)<=0){R.winT=0;stageClear();return}
+  if(R.campT>0&&state==='play'&&!R.dieT&&(R.campT-=dt)<=0){R.campT=0;relicScreen();return}
+  if(R.winT>0&&state==='play'&&!R.dieT&&(R.winT-=dt)<=0){R.winT=0;stageClear();return}
   if(R.lvlPend>0&&state==='play'&&!R.campT&&!R.winT){R.lvlPend--;SFX.combo();perkPick('Level '+R.lvl)}
   if(save.skill){skillBtn.style.setProperty('--p',R.cdMax?1-R.cd/R.cdMax:1);skillBtn.disabled=R.cd>0;
     skillBtn.textContent=R.cd>0?Math.ceil(R.cd)+'s':SKILLS[save.skill].name}
@@ -2367,7 +2367,7 @@ const FL={
   't:wind':'"Up, soldier. We\'re not done here."',
   't:inf_tactics':'The whiteboard has been wiped and redrawn two hundred times.',
   // heat: the contract
-  'h:swarm':'Clause 1. The dead may bring friends.','h:hard':'Clause 2. The dead have been eating well.','h:haste':'Clause 3. Nobody said they had to walk.',
+  'h:swarm':'Clause 1. The dead may bring friends.','h:hard':'Clause 2. The dead have been eating well.','h:ration':'Clause 9. Tighten your belts. Then tighten them again.','h:champ':'Clause 10. Some of them brought friends. Big ones.','h:haste':'Clause 3. Nobody said they had to walk.',
   'h:aust':'Clause 4. Gus is unavailable at this time.','h:norr':'Clause 5. All decisions are final.','h:tyrant':'Clause 6. Bosses get seconds.',
   'h:fragile':'Clause 7. Bring more bandages.','h:black':'Clause 8. Lights out.'
 };
@@ -2536,7 +2536,7 @@ function heatScreen(){
   state='heat';
   if(!heatOpen()){show(`<h2>Heat</h2><p class="sub">Liberate 4 regions to unlock Heat.</p><p class="hint">Heat adds optional modifiers that make runs harder and pay more.</p><button class="ghost" data-a="menu">Back</button>`);return}
   const v=heatVal();
-  show(`<h2>Heat</h2><p class="heatv">${v}</p><p class="sub">+${15*v}% coins · Best cleared: ${save.heatBest}</p>
+  show(`<h2>Heat</h2><p class="heatv">${v}</p><p class="sub">+${8*v}% coins · +${15*v}% XP · Best cleared: ${save.heatBest}</p>
   <div class="rows">${HEAT.map(h=>`<div class="row${save.heatSel[h.id]?' on':''}">${icon(HEATIC[h.id],save.heatSel[h.id]?'#ff8a4d':'#6f776d')}<div class="txt"><b>${h.n} · +${h.p}</b><span>${hl(h.d)}</span>${fl('h:'+h.id)}</div><button class="${save.heatSel[h.id]?'':'ghost'}" data-a="htog" data-k="${h.id}">${save.heatSel[h.id]?'On':'Off'}</button></div>`).join('')}</div>
   <div class="duo"><button class="big gold" data-a="camprun">Campaign · Heat ${v}</button><button class="big" data-a="play">Endless · Heat ${v}</button></div><p class="hint">Best campaign win: ${save.hwin==null?'none yet':'Heat '+save.hwin}. ${nextHeatTxt()}</p><button class="ghost" data-a="menu">Back</button>`);
 }
@@ -2652,7 +2652,7 @@ function cardHTML(c,i){
   if(c.w){const cur=R.weps.find(x=>x.k===c.w),wd=weaponDef(c.w),lv=cur?cur.lv:0,pp=PASS.find(x=>x.id===EVOW[c.w]);
     if(cur&&lv>=WMAXLV)return B('#ffb020',c.w,'Overcharge '+(lv-WMAXLV+1)+'/'+(OVLV-WMAXLV),wd.name,`Damage ×${(1+.2*(lv-1)).toFixed(1)} → ×${(1+.2*lv).toFixed(1)}`,'<small class="combo">Only evolved weapons can overcharge</small>');
     return B(wd.col,c.w,(cur?'Weapon ':'New weapon ')+pips(lv+1),wd.name,cur?`Damage ×${(1+.2*(lv-1)).toFixed(1)} → ×${(1+.2*lv).toFixed(1)}`:wd.d,`<small class="combo">Evolves with ${pp.n}</small>`,cur?'':fl('w:'+c.w))}
-  if(c.p){const lv=R.plv[c.p.id]||0,ev=c.p.evo;return B(c.p.col,c.p.ic,(lv?'Passive ':'New passive ')+pips(lv+1),c.p.n,lv?(()=>{const A=c.p.v(lv+1),B=c.p.v(lv).match(/\d+(\.\d+)?/g)||[];let j=0,done=0;return A.replace(/\d+(\.\d+)?/g,s=>{const b=B[j++];if(!done&&b!=null&&b!==s){done=1;return s+' (was '+b+')'}return s})})():c.p.v(1),ev&&wUnlocked(ev)?`<small class="combo">Evolves the ${WNAME[ev]}</small>`:'',lv?'':fl('p:'+c.p.id))}
+  if(c.p){const lv=R.plv[c.p.id]||0,ev=c.p.evo;return B(c.p.col,c.p.ic,(lv?'Passive ':'New passive ')+pips(lv+1),c.p.n,lv?(()=>{const A=c.p.v(lv+1),B=c.p.v(lv).match(/\d+(\.\d+)?/g)||[];let j=0,done=0;return A.replace(/\d+(\.\d+)?/g,s=>{const b=B[j++];if(!done&&b!=null&&b!==s){done=1;return s+'\u0001'+b}return s}).replace(/\u0001([\d.]+)(%?)/,(m,b,u)=>u+' (was '+b+u+')')})():c.p.v(1),ev&&wUnlocked(ev)?`<small class="combo">Evolves the ${WNAME[ev]}</small>`:'',lv?'':fl('p:'+c.p.id))}
   if(c.fu){const k=(R.fu&&R.fu[c.fu.id])||0;return B(c.fu.col,c.fu.ic,'Field upgrade'+(k?' · owned ×'+k:''),c.fu.n,c.fu.d+'. Stacks with no limit','')}
   return '';
 }
@@ -2935,7 +2935,7 @@ function gameOver(retreat){musicStop();
   let assistTip='';if(R.cl!=null&&!retreat){const fl=save.fails||(save.fails={});fl[R.cl]=(fl[R.cl]||0)+1;const T2=save.tips||(save.tips={});if(fl[R.cl]>=3&&!ST().assist&&!T2.assist){T2.assist=1;assistTip='<p class="hint">Stuck here? Settings has Assist options. Use them freely.</p>'}persist()}
   setTimeout(()=>show(`<h1>${retreat?(R.cl!=null?'Abandoned':'Retreated'):(R.cl!=null?'Run over':'Overrun')}</h1><div class="stats"><span>${Math.floor(R.dist+(R.runDist||0))} m</span><span>${R.cl!=null?'Stage '+(R.cl+1)+' / 24':'Sector '+R.sectorIdx}</span><span>Bosses ${R.bossKills}</span></div>
   <p class="sub">${CMDS[R.cmd].n}${R.heat?' · Heat '+R.heat:''}</p>${hc?`<p class="gain">New Heat record: 5 bosses down at Heat ${R.heat}</p>`:''}
-  ${R.cl!=null?`<p class="sub">The run ended in ${REG[R.regId].n}, stage ${CLV[R.cl].s+1}. ${R.boss?R.boss.def.n+' had '+Math.ceil(R.boss.hp/R.boss.max*100)+'% health left.':(CLV[R.cl].len-R.dist>1?Math.ceil(CLV[R.cl].len-R.dist)+' m short of the boss.':'Overrun as the boss arrived.')}</p><p class="hint">Best clear: ${bestStage()>=0?REG[CLV[bestStage()].r].n+' '+(CLV[bestStage()].s+1):'none yet'}</p>`:''}
+  ${R.cl!=null?`<p class="sub">The run ended in ${REG[R.regId].n}, stage ${CLV[R.cl].s+1}. ${R.boss?R.boss.def.n+' had '+Math.ceil(R.boss.hp/R.boss.max*100)+'% health left.':(CLV[R.cl].len-R.dist>1?Math.ceil(CLV[R.cl].len-R.dist)+' m short of the boss.':R.bossKills&&(R.winT||!R.boss||R.boss.dead)?'Overrun just after the boss fell.':'Overrun as the boss arrived.')}</p><p class="hint">Best clear: ${bestStage()>=0?REG[CLV[bestStage()].r].n+' '+(CLV[bestStage()].s+1):'none yet'}</p>`:''}
   ${(()=>{const L=Object.entries(R.lossBy||{}).sort((a,b)=>b[1]-a[1]).slice(0,3).filter(x=>x[1]>=1);if(!L.length)return '';const tot=Object.values(R.lossBy).reduce((a,b)=>a+b,0);
     return `<div class="rows"><div class="row">${icon('heart','#ff8a8a')}<div class="txt"><b>Where your soldiers went</b>${L.map(([k,v])=>`<span>${Math.round(v/tot*100)}% · ${k.startsWith('z:')?ZT[k.slice(2)].n+'s reaching the squad':LOSSN[k]||k}</span>`).join('')}</div></div></div>`})()}
   ${dl}${nb?'<p class="sub">New best distance</p>':''}<p class="gain">+${xp} XP</p>${assistTip}${rw.length?`<p class="gain" style="font-size:16px">${rw.join('<br>')}</p>`:''}${ptsLeft()>0?`<button class="carrot" data-a="store">${icon('perk','#ffc83d')}<span><b>${ptsLeft()} skill point${ptsLeft()>1?'s':''} to spend</b><small>Open the Skill Tree</small></span></button>`:''}
