@@ -54,7 +54,7 @@ canvas{display:block;width:100%;height:100%}
 .ic svg{width:24px;height:24px;fill:currentColor}
 .pt{width:56px;height:56px;border-radius:16px;background:var(--ink);object-fit:contain;display:block}
 .pt.wide{width:72px}
-.pt.sil{filter:brightness(0) opacity(.6)}
+.pt.sil{filter:grayscale(1) brightness(.45) contrast(1.2);background:#3a2c4c}
 .unk{width:56px;height:56px;border-radius:16px;background:var(--ink);display:grid;place-items:center;font-family:var(--display);font-size:24px;color:var(--muted)}
 .row span.grow{color:#9cd8ff;font-weight:800}
 .row span.stw{display:flex;align-items:center;gap:5px;color:#ffd76a;font-weight:800;margin:2px 0}.stw svg{width:15px;height:15px;fill:currentColor;flex:none}
@@ -1406,7 +1406,7 @@ function statsScreen(){
     ['Squad',R.n+' / '+capN()+(R.n>capN()?' (fading)':'')],['Level',R.lvl+' · '+Math.floor(R.xp)+'/'+xpNeed()+' XP'],
     ['Damage',x(m.dmg*(1+m.pd))],['Fire rate',x(m.rate*(1+m.pr))],
     ['Losses taken',pc(m.armor-1)],['Gate break speed',x(m.gate)],['Coins',x(m.coin*(1+m.pg))],
-    ['Boss damage',x(m.bossDmg)],['Skill cooldown',x(m.cd)],
+    ['Boss damage',x(m.bossDmg)],['Skill cooldown',m.cd<1?Math.round((1-m.cd)*100)+'% shorter':m.cd>1?Math.round((m.cd-1)*100)+'% longer':'normal'],
     ...(m.burn?[['Burn',Math.round(m.burn*100)+'%']]:[]),...(m.pierce?[['Pierce chance',Math.round(m.pierce*100)+'%']]:[]),
     ...(m.head?[['Crit chance (3×)',Math.round(m.head*100)+'%']]:[]),...(m.chain?[['Chain lightning',Math.round(m.chain*100)+'%']]:[]),
     ...(m.medic?[['Medic','+1 every '+m.medic.toFixed(1)+'s']]:[]),
