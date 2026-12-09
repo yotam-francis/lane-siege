@@ -5,7 +5,7 @@
 @media (max-height:880px){#ov .perk .flav{display:none}}
 #ov button[data-a=restock],#ov button[data-a=cmds]{white-space:nowrap}
 .ptabs{display:flex;gap:8px;margin:8px 0}.ptabs button{flex:1;display:flex;align-items:center;gap:8px;justify-content:center;background:#ffffff10;border:2px solid #ffffff18;border-radius:12px;padding:6px;color:#d8c8f0;font-weight:800}.ptabs button.on{background:#ffc83d22;border-color:#ffc83d;color:#fff}.ptabs .ic{width:28px;height:28px;border-radius:9px}
-.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pgrid.one{grid-template-columns:1fr}.pst{display:flex;align-items:center;gap:8px;background:#ffffff0d;border-radius:10px;padding:6px 8px;text-align:left;min-width:0}.pst .ic{width:30px;height:30px;border-radius:9px;flex-shrink:0}.pst .ic svg{width:18px;height:18px}.pst b{display:block;font-size:14px;line-height:1.15}.pst small{display:block;font-size:11px;color:#bfb2d6;line-height:1.2;overflow-wrap:anywhere}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pgrid.one{grid-template-columns:1fr}.pst{display:flex;align-items:center;gap:8px;background:#ffffff0d;border-radius:10px;padding:6px 8px;text-align:left;min-width:0}.pst .ic{width:30px;height:30px;border-radius:9px;flex-shrink:0}.pst .ic svg{width:18px;height:18px}.pst b{display:block;font-size:14px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pst small{display:block;font-size:11px;color:#bfb2d6;line-height:1.2;overflow-wrap:anywhere}
 </style></head><body>
 <title>Lane Siege</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -441,15 +441,15 @@ const PASS=[
   {id:'dmg',n:'Sharp Rounds',ic:'sharp',col:'#fff1c1',v:l=>`+${20*l}% damage to anything above half health`,f:m=>m.fresh=(m.fresh||0)+.2,evo:'sniper'},
   {id:'rate',n:'Trigger Happy',ic:'rapid',col:'#ffe27a',v:l=>`+${16*l}% fire rate for 2s after you change lanes`,f:m=>m.mrate=(m.mrate||0)+.16,evo:'rifle'},
   {id:'inc',n:'Incendiary',ic:'fire',col:'#ff8a4d',v:l=>`Hits ignite: burn deals ${40*l}% of the hit every second`,f:m=>m.burn+=.08,evo:'flame'},
-  {id:'pierce',n:'Piercing Rounds',ic:'pierce',col:'#e6e1d0',v:l=>`${15*l}% of bullets punch through an extra zombie`,f:m=>m.pierce+=.15,lock:'pk_pierce',evo:'saw'},
-  {id:'chain',n:'Chain Lightning',ic:'chain',col:'#7fd8ff',v:l=>`${8*l}% of hits arc to 2 more zombies`,f:m=>m.chain+=.08,lock:'pk_chain',evo:'tesla'},
+  {id:'pierce',n:'Piercing Rounds',ic:'pierce',col:'#e6e1d0',v:l=>`${100-Math.round(100*.85**l)}% of bullets punch through an extra zombie`,f:m=>m.pierce=1-(1-m.pierce)*.85,lock:'pk_pierce',evo:'saw'},
+  {id:'chain',n:'Chain Lightning',ic:'chain',col:'#7fd8ff',v:l=>`${100-Math.round(100*.92**l)}% of hits arc to 2 more zombies`,f:m=>m.chain=1-(1-m.chain)*.92,lock:'pk_chain',evo:'tesla'},
   {id:'boom',n:'Demolition',ic:'bomb',col:'#ffb020',v:l=>`Barrels, mines and rockets: +${25*l}% blast, +${12*l}% radius`,f:m=>{m.barrel*=1.25;m.aoe=(m.aoe||1)*1.12},lock:'pk_boom',evo:'rockets'},
   {id:'skin',n:'Thick Skin',ic:'shield',col:'#9cc0ff',v:l=>`Hold a lane for 1s: lose ${100-Math.round(100*.84**l)}% fewer soldiers`,f:m=>m.still=(m.still||0)+1,evo:'minigun'},
   {id:'gate',n:'Gate Breaker',ic:'bricks',col:'#7fb2ff',v:l=>`Gates break ${25*l}% faster. Blue gates give +${15*l}%`,f:m=>{m.gate+=.25;m.gateGain+=.15},evo:'shotgun'},
-  {id:'cd',n:'Overclock',ic:'hourglass',col:'#c9a0ff',v:l=>`Skill recharges ${100-Math.round(100*.88**l)}% faster, +${15*l}% skill power`,f:m=>{m.cd*=.88;m.sp+=.15},evo:'laser'},
+  {id:'cd',n:'Overclock',ic:'hourglass',col:'#c9a0ff',v:l=>`Skill cooldown −${100-Math.round(100*.88**l)}%, +${15*l}% skill power`,f:m=>{m.cd*=.88;m.sp+=.15},evo:'laser'},
   {id:'spot',n:'Spotter',ic:'binoc',col:'#e0b070',v:l=>`+${10*l}% damage to zombies in the far half of the road`,f:m=>m.far=(m.far||0)+.1,evo:'mortar'},
-  {id:'tips',n:'Hardened Tips',ic:'tips',col:'#c8ccd2',v:l=>`${8*l}% of hits bounce on to another zombie`,f:m=>m.tips=(m.tips||0)+.08,evo:'nail'},
-  {id:'snap',n:'Cold Snap',ic:'flake',col:'#9fe8ff',v:l=>`${8*l}% of hits chill (half speed). Chilled zombies take +${10*l}% damage`,f:m=>{m.snap=(m.snap||0)+.1;m.chillP=(m.chillP||0)+.08},evo:'cryo'},
+  {id:'tips',n:'Hardened Tips',ic:'tips',col:'#c8ccd2',v:l=>`${100-Math.round(100*.92**l)}% of hits bounce on to another zombie`,f:m=>m.tips=1-(1-(m.tips||0))*.92,evo:'nail'},
+  {id:'snap',n:'Cold Snap',ic:'flake',col:'#9fe8ff',v:l=>`${100-Math.round(100*.92**l)}% of hits chill (half speed). Chilled zombies take +${10*l}% damage`,f:m=>{m.snap=(m.snap||0)+.1;m.chillP=1-(1-(m.chillP||0))*.92},evo:'cryo'},
   {id:'game',n:'Big Game',ic:'trophy',col:'#d9b48a',v:l=>`+${12*l}% damage to brutes, giants, bomb suits, elites and bosses`,f:m=>m.big=(m.big||0)+.12,evo:'harpoon'},
   {id:'watch',n:'Overwatch',ic:'eye',col:'#7fffd4',v:l=>`+${12*l}% damage to zombies outside your lane`,f:m=>m.watch=(m.watch||0)+.12,evo:'drone'}
 ];
@@ -1085,7 +1085,7 @@ function newRun(cl=null){
 }
 const easeFor=i=>{const a=[.5,.65,.8,.82,.88,.94][i],b=[.6,.8,.95,.9,.95,1][i];if(a==null)return 1;const k=Math.min(1,(save.cruns||0)/12);return a+(b-a)*k};
 const bDist=()=>R.boss&&R.bdF!=null?R.bdF:R.dist;
-const diff=()=>(bDist()+(R.dOff||0))/(R.cl!=null?520:680);
+const diff=()=>(bDist()+(R.dOff||0))/(R.cl!=null?520:900);
 // campaign stages grow exponentially; Endless ramps by boss count
 const crowdF=()=>(R.cl!=null?1+.1*R.cl+.006*R.cl*R.cl:1+.3*Math.max(0,(R.bossIdx||1)-1))*(1+.05*(R.heat||0));
 const stageMul=()=>R.cl!=null?Math.pow(1.075,R.cl)*Math.pow(1.04,Math.max(0,R.cl-5))*Math.pow(1.06,Math.max(0,R.cl-15)):Math.pow(1.12,Math.max(0,(R.bossIdx||0)-1));
@@ -1155,7 +1155,7 @@ const goodVal=()=>Math.round(rand(2,5+diff()*4)), badVal=()=>{const v=Math.round
 function spawnZ(id,x,y,elite){
   const d=diff(),z=ZT[id],em=R.elite?1.4:1,el=elite?pick(Object.keys(ELITE)):null;
   const aff=!el&&id!=='brute'?rollAff():null;
-  const hp=2.85*(1+.7*d+.3*d*d)*distMul()*stageMul()*(1+.3*(R.heat||0))*z.hp*em*(el?14:1)*(aff==='hulk'?2:1)*(R.hm.hard?1.4:1)*R.mods.zhp*(R.ease||1)*(R._hb||1),sz=14*z.s*(el?1.2:aff==='hulk'?1.15:1);
+  const hp=2.85*(1+.7*d+.3*d*d)*distMul()*stageMul()*(1+.15*(R.heat||0))*z.hp*em*(el?14:1)*(aff==='hulk'?2:1)*(R.hm.hard?1.4:1)*R.mods.zhp*(R.ease||1)*(R._hb||1),sz=14*z.s*(el?1.2:aff==='hulk'?1.15:1);
   const o={k:'enemy',zt:id,def:z,x:clamp(x,12,W-12),y,w:sz,h:z.low?sz*.6:sz,hp,max:hp,pow:z.pow+(el?3:aff==='hulk'?1:0),coin:z.coin+(el?10:aff?1:0),
     sp:(el==='fast'?80:z.sp)*(aff==='swift'?1.5:1)*R.mods.zsp*(1+Math.min(.6,d*.06)),el,aff,seed:rand(0,6.28),cloth:z.cloth||pick(CLOTH)};
   R.objs.push(o);seeZ(id);if(el)seeZ('elite');if(aff)save.affSeen=1;return o;
@@ -1164,7 +1164,7 @@ function spawnZombies(cx,cnt,yo=0){
   const d=diff(),zt=Object.assign({},R.sector.zt);
   if(R.t<20)delete zt.brute;else zt.brute*=Math.min(3,1+d*.6);
   if(d>2.4)zt.jugg=Math.min(14,4+(d-2.4)*5);
-  if(R.elite)cnt++;cnt=cnt*crowdF();{const L=R.zLive||0;R._hb=1;if(L>140){const k2=Math.max(1,cnt*140/L);R._hb=cnt/k2;cnt=k2}}cnt=Math.floor(cnt)+(Math.random()<cnt%1?1:0);if(R.ease)cnt=Math.max(1,Math.round(cnt*R.ease));
+  if(R.elite)cnt++;cnt=cnt*crowdF();{const L=R.zLive||0,CAPZ=(navigator.hardwareConcurrency||8)<=4?100:130;R._hb=1;if(L>=CAPZ){R.zBank=(R.zBank||0)+cnt;return}if(R.zBank){const add=Math.min(R.zBank,cnt*3);R._hb=(cnt+add)/cnt;R.zBank-=add}}cnt=Math.floor(cnt)+(Math.random()<cnt%1?1:0);if(R.ease)cnt=Math.max(1,Math.round(cnt*R.ease));
   if(R.hm.swarm)cnt=Math.round(cnt*1.3+Math.random()*.4);
   const eliteP=((R.sectorIdx>=2||R.t>90)?Math.min(.025,.004+.004*d)+(R.elite?.015:0):0)*(R.hm.champ?3:1),eliteP2=R.gear.charm?eliteP*2:eliteP;
   for(let j=0;j<cnt;j++){
@@ -1202,7 +1202,7 @@ const PATTERNS={
   bait(){const c=ri(3);LANES.forEach((cx,i)=>{if(i===c){spawnGate(cx,goodVal()+4);spawnZombies(cx,5,-40)}else spawnGate(cx,badVal())})}
 };
 function spawnBoss(){R.bhT=null;R.bdF=R.dist;
-  R.bossIdx++;const id=R.cl!=null?CLV[R.cl].boss:(R.bossIdx>3&&MINI[R.regId]&&Math.random()<.5?pick(MINI[R.regId]):R.sector.boss),def=BOSS[id],hp=(R.cl!=null?1100*Math.pow(1.18,R.cl)*Math.pow(1.1,Math.max(0,R.cl-9)):1500*Math.pow(2.1,R.bossIdx-1))*(R.cl!=null&&CLV[R.cl].s===2?1.35:1)*(1+.3*(R.heat||0))*(R.bease||1)*distMul()*def.hp*1.07*R.mods.bossHp*(R.elite?1.25:1)*(R.dd?2:1)*(R.wanted?1.3:1);
+  R.bossIdx++;const id=R.cl!=null?CLV[R.cl].boss:(R.bossIdx>3&&MINI[R.regId]&&Math.random()<.5?pick(MINI[R.regId]):R.sector.boss),def=BOSS[id],hp=(R.cl!=null?1100*Math.pow(1.18,R.cl)*Math.pow(1.1,Math.max(0,R.cl-9)):1500*Math.pow(2.1,R.bossIdx-1))*(R.cl!=null&&CLV[R.cl].s===2?1.35:1)*(1+.15*(R.heat||0))*(R.bease||1)*distMul()*def.hp*1.07*R.mods.bossHp*(R.elite?1.25:1)*(R.dd?2:1)*(R.wanted?1.3:1);
   R.boss={k:'boss',id,def,x:W/2,tx:W/2,y:-70,w:200*(def.sc||1),h:80*(def.sc||1),hp,max:hp,phase:0,atkT:2.2,moveT:3,enr:45,wp:{dx:0,t:3},lunge:null,seed:0,atkFlash:0,dd:R.dd,brk:0,brkN:0,stun:0,rec:0,deck:[],last:null,remix:(R.heat||0)>=5};R.dd=0;
   R.objs.push(R.boss);R.bossT0=R.t;if(R.hm.champ&&def.sum&&ZT[def.sum])for(let i=0;i<2;i++)spawnZ(def.sum,W/2+(i?60:-60),-40,true);sx('boss',{wet:.5,v:.6});shake(4);
   const c=save.codex.b;if(!c[id]){c[id]={k:0}}
@@ -1391,7 +1391,7 @@ function explode(x,y,r,dmg,hurt,small){
 function useSkill(){
   if(!save.skill||R.noSkill||R.cd>0||state!=='play')return;
   const k=save.skill,l=1+T('sup');SFX.skill();
-  const sp=skillPow();if(k==='air'){R.air={t:0,dm:7*hsc()*sp,rows:5+Math.floor(2*(sp-1)),bombs:[]};sx('jet',{wet:.4});shake(3)}
+  const sp=skillPow();if(k==='air'){R.air={t:0,dm:7*hsc()*stageMul()*(1+.15*(R.heat||0))*sp,rows:5+Math.floor(2*(sp-1)),bombs:[]};sx('jet',{wet:.4});shake(3)}
   else if(k==='shield'){R.shield=(3+l)*(1+.5*(sp-1));R.shDmg=.25*sp;sx('shieldup',{wet:.4});R.fx.push({ring:1,x:R.x,y:sqY(),r:crowdR(R.n)+40,l:.4,c:'#cfe4ff'})}
   else{const a=Math.round((6+4*l)*sp+.08*capN()*(sp-1));R.n+=a;R.pop=.4;float(R.x,sqY()-40,'+'+a,C.blue);R.rally={t:0,n:Math.min(8,a),x:R.x+(R.x<W/2?58:-58)};sx('horn');sx('horn',{at:.22})}
   R.cd=SKILLS[k].cd(l)*R.mods.cd;R.cdMax=R.cd;
@@ -1418,13 +1418,13 @@ function statsPanel(){
   const S=(ic,c,label,val)=>`<div class="pst">${icon(ic,c)}<span><b>${val}</b><small>${label}</small></span></div>`;
   const grp=(t,a)=>a.filter(Boolean).length?`<h3>${t}</h3><div class="pgrid">${a.filter(Boolean).join('')}</div>`:'';
   const loss=m.armor*synLoss();
-  return grp('Offense',[S('sharp','#fff1c1','Damage',x(m.dmg*(1+m.pd)*synDmg())),S('rapid','#ffe27a','Fire rate',x(m.rate*(1+m.pr)*synRate())),
+  return grp('Offense',[S('sharp','#fff1c1','Damage now',x(m.dmg*(1+m.pd)*synDmg())),S('rapid','#ffe27a','Fire rate now',x(m.rate*(1+m.pr)*synRate())),
       S('crown','#ffc531','Boss damage',x(m.bossDmg)),m.head?S('goal','#ff8a8a','Crit chance (3×)',Math.round(m.head*100)+'%'):'',
       m.pierce?S('pierce','#e6e1d0','Pierce',Math.round(m.pierce*100)+'%'):'',m.burn?S('fire','#ff8a4d','Burn per second',Math.round(m.burn*100)+'%'):'',
       m.chain?S('chain','#7fd8ff','Chain lightning',Math.round(m.chain*100)+'%'):'',m.chillP?S('flake','#9fe8ff','Chill chance',Math.round(m.chillP*100)+'%'):'',
       (m.aoe&&m.aoe!==1)?S('bomb','#ffb020','Blast radius',x(m.aoe)):'',m.barrel!==1?S('bomb','#ffb020','Barrels and mines',x(m.barrel)):''])
    +grp('Squad',[S('squad','#7fb2ff','Soldiers',R.n+' / '+capN()),S('shield','#9cc0ff','Losses taken',x(loss)),
-      m.medic?S('heart','#8fd18a','Medic','+1 / '+m.medic.toFixed(1)+'s'):'',S('perk','#ffc83d','Level',R.lvl+' · '+Math.floor(R.xp)+'/'+xpNeed())])
+      m.medic?S('heart','#8fd18a','Medic','+1 / '+m.medic.toFixed(1)+'s'):'',S('perk','#ffc83d',Math.round(100*R.xp/xpNeed())+'% to next','Lv '+R.lvl)])
    +grp('Skill',hasSkill()?[S(SKILLS[save.skill].ic,SKILLS[save.skill].col,SKILLS[save.skill].name+' power',x(skillPow())),S('hourglass','#c9a0ff','Cooldown',(SKILLS[save.skill].cd(1)*m.cd).toFixed(1)+'s')]:[])
    +grp('Economy',[S('coins','#ffc531','Coins',x(m.coin*(1+m.pg))),S('bricks','#7fb2ff','Gate break speed',x(m.gate)),S('gate','#9cc0ff','Blue gate soldiers',x(m.gateGain)),S('dice','#8fd18a','Rerolls',R.rerolls)])
    +grp('Enemies',[S('swords','#ff8a8a','Strength',x(hsc())),S('squad','#ff8a8a','Horde size',x(crowdF())),R.heat?S('fire','#ff6b3d','Heat',R.heat):'']);
@@ -1433,6 +1433,7 @@ function equipPanel(){
   const T2=(ic,c,name,sub)=>`<div class="pst">${icon(ic,c)}<span><b>${name}</b><small>${sub}</small></span></div>`;
   const grp=(t,a,one)=>a.length?`<h3>${t}</h3><div class="pgrid${one?' one':''}">${a.join('')}</div>`:'';
   return grp('Weapons '+R.weps.length+'/'+wepSlots(),R.weps.map(w=>{const wd=weaponDef(w.k);return T2(w.k,wd.col,wd.name+(R.wevo[w.k]?' ★':''),'Lv '+w.lv+' · ×'+(wPow(w)*twPow(w.k)*R.mods.over).toFixed(2))}))
+   +(hasSkill()?grp('Skill',[T2(SKILLS[save.skill].ic,SKILLS[save.skill].col,SKILLS[save.skill].name,'Power ×'+skillPow().toFixed(2)+' · '+(SKILLS[save.skill].cd(1)*R.mods.cd).toFixed(1)+'s cooldown')],1):'')
    +grp('Passives '+Object.keys(R.plv).length+'/'+passSlots(),Object.entries(R.plv).map(([id,l])=>{const q=PASS.find(z=>z.id===id);return T2(q.ic,q.col,q.n+' · Lv '+l,q.v(l))}),1)
    +grp('Relics',R.relics.map(id=>{const q=relDef(id);return T2(q.ic,relRar(q)[1],q.n,'▲ '+q.up+(q.dn?' ▼ '+q.dn:''))}),1)
    +grp('Field upgrades',Object.entries(R.fu||{}).map(([id,k])=>{const u=FIELD.find(z=>z.id===id);return T2(u.ic,u.col,u.n+(k>1?' ×'+k:''),u.d)}),1)
@@ -2430,7 +2431,7 @@ function heatScreen(){
   state='heat';
   if(!heatOpen()){show(`<h2>Heat</h2><p class="sub">Liberate 4 regions to unlock Heat.</p><p class="hint">Harder runs, bigger rewards.</p><button class="ghost" data-a="menu">Back</button>`);return}
   const v=heatVal();
-  show(`<h2>Heat</h2><p class="heatv">${v}</p><p class="sub">Zombies +${30*v}% health, +${6*v}% losses, +${(1.5*v).toFixed(1)}% speed, +${5*v}% more of them</p><p class="sub">+${8*v}% coins · +${15*v}% XP · Best cleared: ${save.heatBest}</p>
+  show(`<h2>Heat</h2><p class="heatv">${v}</p><p class="sub">Zombies +${15*v}% health, +${6*v}% losses, +${(1.5*v).toFixed(1)}% speed, +${5*v}% more of them</p><p class="sub">+${8*v}% coins · +${15*v}% XP · Best cleared: ${save.heatBest}</p>
   <div class="rows">${HEAT.map(h=>`<div class="row${save.heatSel[h.id]?' on':''}">${icon(HEATIC[h.id],save.heatSel[h.id]?'#ff8a4d':'#6f776d')}<div class="txt"><b>${h.n} · +${h.p}</b><span>${hl(h.d)}</span>${fl('h:'+h.id)}</div><button class="${save.heatSel[h.id]?'':'ghost'}" data-a="htog" data-k="${h.id}">${save.heatSel[h.id]?'On':'Off'}</button></div>`).join('')}</div>
   <div class="duo"><button class="big gold" data-a="camprun">Campaign · Heat ${v}</button><button class="big" data-a="play">Endless · Heat ${v}</button></div><p class="hint">Best campaign win: ${save.hwin==null?'none yet':'Heat '+save.hwin}. ${nextHeatTxt()}</p><button class="ghost" data-a="menu">Back</button>`);
 }
