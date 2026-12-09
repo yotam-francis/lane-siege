@@ -1195,6 +1195,7 @@ function spawnBoss(){R.bhT=null;R.bdF=R.dist;
   R.boss={k:'boss',id,def,x:W/2,tx:W/2,y:-70,w:200*(def.sc||1),h:80*(def.sc||1),hp,max:hp,phase:0,atkT:2.2,moveT:3,enr:45,wp:{dx:0,t:3},lunge:null,seed:0,atkFlash:0,dd:R.dd,brk:0,brkN:0,stun:0,rec:0,deck:[],last:null,remix:(R.heat||0)>=5};R.dd=0;
   R.objs.push(R.boss);R.bossT0=R.t;sx('boss',{wet:.5,v:.6});shake(4);
   const c=save.codex.b;if(!c[id]){c[id]={k:0}}
+  if(def.tip&&!(c[id].k>=2))note(def.n,def.tip,null,'#ffd98a')
 }
 const bTier=()=>R.cl!=null?1+R.cl*.22:R.bossIdx;
 const sectorPool=()=>Object.keys(REG).filter(id=>id!=='outskirts'&&id!==R.regId&&regionOpen(id));
@@ -2137,7 +2138,7 @@ function draw(){
   else if(R.warn){const q=.5+.5*Math.sin(R.t*9),gr=ctx.createLinearGradient(0,0,0,Hl*.3);gr.addColorStop(0,'rgba(224,72,61,'+(.18+.22*q)+')');gr.addColorStop(1,'rgba(224,72,61,0)');ctx.fillStyle=gr;ctx.fillRect(0,0,W,Hl*.3)}
   if(R.banner){const a=Math.min(1,R.banner.t*2,(2.6-R.banner.t)*4);ctx.globalAlpha=Math.max(0,a);
     ctx.fillStyle='#2a1838d8';ctx.beginPath();ctx.roundRect(24,Hl*.24-26,W-48,52,26);ctx.fill();ctx.strokeStyle=R.elite?C.tang||'#ff8a3d':'#fff6ea55';ctx.lineWidth=2.5;ctx.stroke();label(R.banner.a,W/2,Hl*.24,26,R.elite?'#ffb020':'#fff');ctx.globalAlpha=1}
-  R.toasts.forEach((tt,i)=>{ctx.globalAlpha=Math.min(1,tt.l);label(tt.txt,W/2,Hl*.15+i*24,15,tt.c,'#000c')});ctx.globalAlpha=1;
+  {const ty0=Math.max(Hl*.15,R.boss&&!R.boss.dead?128:0);R.toasts.forEach((tt,i)=>{ctx.globalAlpha=Math.min(1,tt.l);label(tt.txt,W/2,ty0+i*24,15,tt.c,'#000c')})}ctx.globalAlpha=1;
   R.notes.forEach((n,i)=>{const nw=Math.min(W-16,330);if(n.lines==null){ctx.font='800 11px Nunito,system-ui,sans-serif';const ws=String(n.sub||'').split(' ');n.lines=[''];for(const w of ws){const t=(n.lines[n.lines.length-1]+' '+w).trim();if(ctx.measureText(t).width>nw-52&&n.lines[n.lines.length-1])n.lines.push(w);else n.lines[n.lines.length-1]=t}n.lines=n.lines.slice(0,3)}const nh=30+n.lines.length*13,age=4.2-n.l,sl=1-Math.min(1,age*5),x=W-8-nw+sl*(nw+16),y=Hl*.3+i*48;
     ctx.globalAlpha=Math.min(1,n.l*2);ctx.fillStyle='#2a1838ee';ctx.beginPath();ctx.roundRect(x,y,nw,nh,16);ctx.fill();ctx.strokeStyle=n.c;ctx.lineWidth=2;ctx.stroke();
     ctx.fillStyle='#ffffff14';ctx.beginPath();ctx.roundRect(x+5,y+5,32,32,11);ctx.fill();
